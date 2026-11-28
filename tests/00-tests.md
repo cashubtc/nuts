@@ -199,6 +199,15 @@ and the input's key-path witness over its `input_digest` is:
 }
 ```
 
+The same witness with a member the verifier does not recognize, or with a `null` member, **MUST** be rejected:
+
+```json
+{
+  "unknown_member": "{\"signatures\":[\"3c2ce5dc36aea01a9b9f44287ef12e67a7fb0e0113720c3a000b5942835426e6635b09c087dbd30bde77ddf03b43b87858b3d2bf29d4b3ca7895f73e4839d3c2\"],\"memo\":\"x\"}",
+  "null_member": "{\"signatures\":[\"3c2ce5dc36aea01a9b9f44287ef12e67a7fb0e0113720c3a000b5942835426e6635b09c087dbd30bde77ddf03b43b87858b3d2bf29d4b3ca7895f73e4839d3c2\"],\"leaf\":null}"
+}
+```
+
 **Multiple proof inputs.** The swap above plus a second proof (the [NUT-13 V3](13-tests.md) counter `1` secret), with outputs of `8` and `4`:
 
 ```json
@@ -363,6 +372,14 @@ The mint vector with its quote locked to a script-only key, spent by a script-pa
   "input_digest": "7c0b3967b3b7ba4e5daa7e8ea11607cff36062d6ff24863c8bdf31ee8346f8e4",
   "script_digest": "d522db4366f326e882d0a83986b918e3c618ced7b0a503201a5254ace168141f",
   "signature": "{\"leaf\":\"00010200010104002102f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\",\"control\":{\"K\":\"028edfebd6fdea3e1d89359af20868a2e76315b36cdb1a79de497a1757ca7bd407\",\"path\":[]},\"signatures\":[\"96cc784d9030631c04fab051b404f070fa42dcf856f99f31dcc420b1f3876c27fd36f3360fe92ba532e54330be9cbc26cd6c8581fec4ff4e2ba65dfa5ce7cd3c\"]}"
+}
+```
+
+The same key's signature over `input_digest` instead of `script_digest` **MUST NOT** verify on the script path:
+
+```json
+{
+  "signature": "{\"leaf\":\"00010200010104002102f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\",\"control\":{\"K\":\"028edfebd6fdea3e1d89359af20868a2e76315b36cdb1a79de497a1757ca7bd407\",\"path\":[]},\"signatures\":[\"b0656dbde143bd6825e141551cae68f1428a62ee1d74c0f8df8f735d5841471d6f20f3946658bdad225b6b30dc90cea956a0aede132edf6eb1415f95afb30ca2\"]}"
 }
 ```
 

@@ -181,6 +181,22 @@ Paying it with ephemeral key `5` and `u` = scalar `7` blinds the leaf key at slo
 }
 ```
 
+Paid instead with the payer's own key (test key `6`) in the blind-me slot, the proof still reconstructs and its tree matches the request one-to-one. The owner of key `4` **MUST** reject it, since none of its slot keys reproduces the substituted key:
+
+```json
+{
+  "secret": "02d8c1a2b8dfb450e12c7bbabf07b26b14c06d8bf695a2fa36a813b6eac64be6e7",
+  "spend_info": {
+    "E": "022f8bde4d1a07209355b4a7250a5c5128e88b84bddc619ab7cba8d569b240efe4",
+    "K": "028edfebd6fdea3e1d89359af20868a2e76315b36cdb1a79de497a1757ca7bd407",
+    "u": "0000000000000000000000000000000000000000000000000000000000000007",
+    "tree": [
+      "00020200010104002103fff97bd5755eeea420453a14355235d382f6472f8568a18b2f057a146029755606000468a3be80"
+    ]
+  }
+}
+```
+
 The same request without its `b` entry blinds nothing, so no ephemeral is picked and none travels: spend info **MUST** omit `E`. Paid with `u` = scalar `9`, the requested leaf comes back verbatim:
 
 ```json

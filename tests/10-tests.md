@@ -208,7 +208,81 @@ A `commit` leaf with any other field is malformed, eg with `n = 1`:
 }
 ```
 
+A leaf missing a field of its type is malformed: `threshold_1of1_key3` without `n`, and its fields under `after` and `hashlock` without `time` or `hash`. So is `n = 0`, and a 2-of-2 over `02 || x` and `03 || x` of key `3`, where one signature would count for both keys:
+
+```json
+{
+  "threshold_missing_n": "000104002102f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9",
+  "after_missing_time": "00020200010104002102f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9",
+  "hashlock_missing_hash": "00030200010104002102f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9",
+  "threshold_n_zero": "000102000004002102f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9",
+  "threshold_same_x_keys": "00010200010204004202f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f903f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9"
+}
+```
+
 Listing Carol's key-path signature twice, or Alice's script-path signature twice (her leaf lists one key), makes each witness above invalid.
+
+Receive-time verification **MUST** reject each of these spend infos. The first three are on the bearer proof of [NUT-13 V3](13-tests.md) counter `0`, the rest on the [commit leaf](#worked-example-a-commit-leaf) proof:
+
+```json
+{
+  "k_with_E": {
+    "secret": "0240c186f3e19f6f8cd00db81c5266d5c74ddca48ff848efd0e3e125b2846f30d9",
+    "spend_info": {
+      "k": "930c88ad9dc8531c147862d4ef9c0981200ff1f510c0a9e1c024db725a1d56c6",
+      "E": "022f8bde4d1a07209355b4a7250a5c5128e88b84bddc619ab7cba8d569b240efe4"
+    }
+  },
+  "k_with_u": {
+    "secret": "0240c186f3e19f6f8cd00db81c5266d5c74ddca48ff848efd0e3e125b2846f30d9",
+    "spend_info": {
+      "k": "930c88ad9dc8531c147862d4ef9c0981200ff1f510c0a9e1c024db725a1d56c6",
+      "u": "0000000000000000000000000000000000000000000000000000000000000007"
+    }
+  },
+  "k_with_other_K": {
+    "secret": "0240c186f3e19f6f8cd00db81c5266d5c74ddca48ff848efd0e3e125b2846f30d9",
+    "spend_info": {
+      "k": "930c88ad9dc8531c147862d4ef9c0981200ff1f510c0a9e1c024db725a1d56c6",
+      "K": "02f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9"
+    }
+  },
+  "empty_tree": {
+    "secret": "028f86ae14b1a813b7093473faf7b1024979dd6da4db0790126daa2922331afce0",
+    "spend_info": {
+      "K": "028edfebd6fdea3e1d89359af20868a2e76315b36cdb1a79de497a1757ca7bd407",
+      "u": "0000000000000000000000000000000000000000000000000000000000000007",
+      "tree": []
+    }
+  },
+  "u_without_tree": {
+    "secret": "028f86ae14b1a813b7093473faf7b1024979dd6da4db0790126daa2922331afce0",
+    "spend_info": {
+      "K": "028edfebd6fdea3e1d89359af20868a2e76315b36cdb1a79de497a1757ca7bd407",
+      "u": "0000000000000000000000000000000000000000000000000000000000000007"
+    }
+  },
+  "u_without_K": {
+    "secret": "028f86ae14b1a813b7093473faf7b1024979dd6da4db0790126daa2922331afce0",
+    "spend_info": {
+      "u": "0000000000000000000000000000000000000000000000000000000000000007",
+      "tree": [
+        "00010200010104002102f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9",
+        "000408002064451ff981aa92887b070762e97302df00a0ab97a853c323394b0a9cfaf46fae"
+      ]
+    }
+  },
+  "tree_without_key": {
+    "secret": "028f86ae14b1a813b7093473faf7b1024979dd6da4db0790126daa2922331afce0",
+    "spend_info": {
+      "tree": [
+        "00010200010104002102f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9",
+        "000408002064451ff981aa92887b070762e97302df00a0ab97a853c323394b0a9cfaf46fae"
+      ]
+    }
+  }
+}
+```
 
 ## Empty tweak
 
