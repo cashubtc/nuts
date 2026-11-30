@@ -1710,6 +1710,7 @@ The transport can be empty! If the transport is empty, we implicitly assume that
 </code></pre></div>
 
 <p>Here, <code>id</code> is the payment id (corresponding to <code>i</code> in request), <code>memo</code> is an optional memo to be sent to the receiver with the payment, <code>mint</code> is the mint URL from which the ecash is from, <code>unit</code> is the unit of the payment, and <code>proofs</code> is an array of proofs (see <a href="../00/">NUT-00</a>, can also include DLEQ proofs).</p>
+<p>Payers SHOULD omit <code>id</code> and <code>memo</code> when they have no value, rather than encode them as JSON <code>null</code>. Receivers MUST treat a <code>null</code> <code>id</code> or <code>memo</code> as if the member were omitted.</p>
 <h2 id="encoded-request">Encoded Request<a class="headerlink" href="#encoded-request" title="Permanent link">&para;</a></h2>
 <p>The payment request is serialized using CBOR, encoded in <code>base64_urlsafe</code>, together with a prefix <code>creq</code> and a version <code>A</code>:</p>
 <p><code>"creq" + "A" + base64_urlsafe(CBOR(PaymentRequest))</code></p>
