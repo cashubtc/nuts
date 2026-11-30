@@ -21,7 +21,7 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -1514,6 +1514,7 @@
 <p><code>["pubkeys"]</code> - a tag with the key, <code>"pubkeys"</code> and no tag values ("key only").\
 <code>["pubkeys", "021..."]</code> - a tag with the key, <code>"pubkeys"</code> and ONE tag value.\
 <code>["pubkeys", "021...", "022..."]</code> - a tag with the key, <code>"pubkeys"</code> and TWO tag values.</p>
+<p>These examples only show the tag format. The NUT that defines a tag can still restrict it: for example, <a href="../11/">NUT-11</a> treats a key-only <code>pubkeys</code> tag as malformed.</p>
 <p><strong>Examples of invalid tags:</strong></p>
 <p><code>[]</code> - a tag array must contain at least <strong>ONE</strong> or more strings\
 <code>["locktime", 1765300829]</code> - a tag must contain <strong>strings</strong> only\
