@@ -384,7 +384,7 @@ The [NUT-06][06] `GET /v1/info` response signals availability of v4 post-quantum
 
 ## References
 
-- **PoMFRIT (VOLE-in-the-Head blind signatures):** C. Baum, J. Beckmann, W. Beullens, P. Mukherjee, C. Rechberger, _Concretely Efficient Blind Signatures Based on VOLE-in-the-Head Proofs and the MAYO Trapdoor_ — [ePrint 2026/109](https://eprint.iacr.org/2026/109)
+- **PoMFRIT (VOLE-in-the-Head blind signatures):** C. Baum, M. Beckmann, W. Beullens, S. Mukherjee, C. Rechberger, _Concretely Efficient Blind Signatures Based on VOLE-in-the-Head Proofs and the MAYO Trapdoor_ — [ePrint 2026/109](https://eprint.iacr.org/2026/109)
 - **PoMFRIT-UOV reference implementation:** Cloudflare Research, [`vole-mole`](https://github.com/cloudflareresearch/vole-mole)
 - **UOV (`ov-Ip-pkc`):** A. Kipnis, J. Patarin, L. Goubin, _Unbalanced Oil and Vinegar Signature Schemes_ (EUROCRYPT 1999) — [DOI 10.1007/3-540-48910-X_15](https://doi.org/10.1007/3-540-48910-X_15), and NIST specification at [uovsig.org](https://www.uovsig.org)
 - **MAYO (`MAYO-1`):** W. Beullens, _MAYO: Practical Post-Quantum Signatures from Oil-and-Vinegar Maps_ — [ePrint 2021/1144](https://eprint.iacr.org/2021/1144), and NIST specification at [pqmayo.org](https://pqmayo.org)
