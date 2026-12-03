@@ -362,12 +362,6 @@ V4 keysets follow all [v3 Nutroot transaction rules](00.md#04---transactions-v3-
 
 As with `B_`, a transaction **MUST NOT** contain duplicate `B_pq` values across its outputs, and a mint **MUST** reject any previously-seen `B_pq` on a non-restore request (error `10003`, or idempotent return via [NUT-09][09]). Mints **MUST** accept transactions that mix v3 (`02`) and v4 (`03`) inputs and outputs (or pre-v3 inputs to v4 outputs on `/v1/swap`), so users can upgrade old ecash to v4 in a single swap.
 
-## Security Considerations
-
-1. **What this NUT protects (and what comes next):** This NUT makes Cashu's **blind signatures** post-quantum safe, stopping a quantum attacker from forging ecash or linking past blinded issuance to spent proofs. User-side **spend locks** (`Proof.secret` `secp256k1` keys, BIP-340 Schnorr witnesses, [NUT-20][20] quote locks, and [NUT-28][28] P2BK) still use classical `secp256k1` in this specification. If a quantum attacker learns a proof's `secp256k1` public key `secret`, they could derive its private key and spend it via the key path (even bypassing a [NUT-10](10.md#the-internal-key) NUMS script tree). Wallets **SHOULD** keep bearer secrets private until spending; post-quantum spend witnesses and P2BK are left to a follow-up NUT.
-2. **Independent blinding randomness:** Reusing `r` or deriving `r_pq` from `r` breaks independence between the two halves. Wallets **MUST** derive `r_pq` with [NUT-13](13.md#v4-pq-blinding-factor) type `0x04` (or a separate 32-byte CSPRNG draw).
-3. **Request size limits:** Because each v4 `Proof.C_pq` is `~4.3 KB` (`~8.6 KB` hex in JSON), mints supporting NUT-XX **SHOULD** increase HTTP request body limits and tune [NUT-06][06] `max_array_length` accordingly, and allow HTTP headers of at least `16 KB` when using [NUT-22][22] `authB` tokens.
-
 ## Mint info setting
 
 The [NUT-06][06] `GET /v1/info` response signals availability of v4 post-quantum keysets under `"nuts"`:
@@ -416,6 +410,5 @@ The [NUT-06][06] `GET /v1/info` response signals availability of v4 post-quantum
 [19]: 19.md
 [20]: 20.md
 [22]: 22.md
-[28]: 28.md
 [errors]: error_codes.md
 [tests]: tests/XX-tests.md
