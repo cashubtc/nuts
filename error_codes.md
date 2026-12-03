@@ -3,6 +3,8 @@
 | Code  | Description                                     | Relevant nuts                                          |
 | ----- | ----------------------------------------------- | ------------------------------------------------------ |
 | 10001 | Proof verification failed                       | [NUT-03][03], [NUT-05][05]                             |
+| 10002 | Post-quantum proof verification failed          | [NUT-03][03], [NUT-05][05], [NUT-22][22], [NUT-XX][XX] |
+| 10003 | Missing or malformed post-quantum field         | [NUT-03][03], [NUT-04][04], [NUT-05][05], [NUT-XX][XX] |
 | 11001 | Proofs already spent                            | [NUT-03][03], [NUT-05][05]                             |
 | 11002 | Proofs are pending                              | [NUT-03][03], [NUT-05][05]                             |
 | 11003 | Outputs already signed                          | [NUT-03][03], [NUT-04][04], [NUT-05][05]               |
@@ -23,6 +25,7 @@
 | 12001 | Keyset is not known                             | [NUT-02][02], [NUT-04][04]                             |
 | 12002 | Keyset is inactive, cannot sign messages        | [NUT-02][02], [NUT-03][03], [NUT-04][04]               |
 | 12003 | Keyset has expired                              | [NUT-02][02], [NUT-03][03], [NUT-04][04], [NUT-05][05] |
+| 12004 | Cipher suite is not supported                   | [NUT-02][02], [NUT-XX][XX]                             |
 | 20001 | Quote request is not paid                       | [NUT-04][04]                                           |
 | 20002 | Quote has already been issued                   | [NUT-04][04]                                           |
 | 20003 | Minting is disabled                             | [NUT-04][04]                                           |
@@ -56,3 +59,4 @@
 [21]: 21.md
 [22]: 22.md
 [29]: 29.md
+[XX]: XX.md

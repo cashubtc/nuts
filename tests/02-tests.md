@@ -67,3 +67,37 @@ Keys:
   "1": "8d0273f6bf31ed37c3b8d68083ec3d8e20b5f2cc170fa24b9b5be35b34ed013f9a921f1cad1644d4bdb14674247234c8049cd1dbb2d2c3581e54c088135fef36505a6823d61b859437bfc79b617030dc8b40e32bad1fa85b9c0f368af6d38d3c"
 }
 ```
+
+## Version 4
+
+The following hybrid post-quantum keysets ([NUT-02](../02.md#keyset-id-v4), [NUT-XX](../XX.md)) use the same BLS12-381 G2 keys as Version 3 above and the deterministic `pq_key` fixtures in [NUT-XX test vectors](XX-tests.md#synthetic-pq-public-key-fixtures). As in Version 3, `final_expiry` is not committed.
+
+### Vector 1 (`sat`, fee `0`, `HYBRID_BLS12_381_POMFRIT_UOV_128S`)
+
+- Keyset id: `030cbda30f6aa98e27af4b299e4d93c14d398d643ab22cd47f74b172c6d0257d94`
+- Unit: `sat`
+- Cipher suite: `HYBRID_BLS12_381_POMFRIT_UOV_128S`
+- `pq_key_hash`: `11d0976d541bc6a439af0d0ef1a2dddb9e2d6e4c09bc8c7f53e6d61870dbbc8c`
+
+### Vector 2 (`sat`, fee `100`, `HYBRID_BLS12_381_POMFRIT_UOV_128S`)
+
+- Keyset id: `03ea6a8c0e2edc28a2aecc459a878a0f05c76b9ded7d4d2c9ea87b1a1ad676cee7`
+- Unit: `sat`
+- Input fee ppk: `100`
+- Final expiry: `2000000000`
+- Cipher suite: `HYBRID_BLS12_381_POMFRIT_UOV_128S`
+- `pq_key_hash`: `11d0976d541bc6a439af0d0ef1a2dddb9e2d6e4c09bc8c7f53e6d61870dbbc8c`
+
+### Vector 3 (`sat`, fee `0`, `HYBRID_BLS12_381_POMFRIT_MAYO1_128S`)
+
+- Keyset id: `037fcae3caf231e54dd14c737f3c303129a4750f3fa5327327ebbb2f2407752132`
+- Unit: `sat`
+- Cipher suite: `HYBRID_BLS12_381_POMFRIT_MAYO1_128S`
+- `pq_key_hash`: `598c66998df7045cf96be1ca1476b30122d15e185c52eee3bc8370c2ca25f1f2`
+
+### Vector 4 (`auth`, amount `1` only, `HYBRID_BLS12_381_POMFRIT_UOV_128S`)
+
+- Keyset id: `03610e1854f964b331447124f7ed424df83dcc8fbec7a5268a9be06a842511e4b3`
+- Unit: `auth`
+- Cipher suite: `HYBRID_BLS12_381_POMFRIT_UOV_128S`
+- `pq_key_hash`: `11d0976d541bc6a439af0d0ef1a2dddb9e2d6e4c09bc8c7f53e6d61870dbbc8c`
