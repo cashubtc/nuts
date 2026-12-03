@@ -88,14 +88,7 @@ The following hybrid post-quantum keysets ([NUT-02](../02.md#keyset-id-v4), [NUT
 - Cipher suite: `HYBRID_BLS12_381_POMFRIT_UOV_128S`
 - `pq_key_hash`: `11d0976d541bc6a439af0d0ef1a2dddb9e2d6e4c09bc8c7f53e6d61870dbbc8c`
 
-### Vector 3 (`sat`, fee `0`, `HYBRID_BLS12_381_POMFRIT_MAYO1_128S`)
-
-- Keyset id: `037fcae3caf231e54dd14c737f3c303129a4750f3fa5327327ebbb2f2407752132`
-- Unit: `sat`
-- Cipher suite: `HYBRID_BLS12_381_POMFRIT_MAYO1_128S`
-- `pq_key_hash`: `598c66998df7045cf96be1ca1476b30122d15e185c52eee3bc8370c2ca25f1f2`
-
-### Vector 4 (`auth`, amount `1` only, `HYBRID_BLS12_381_POMFRIT_UOV_128S`)
+### Vector 3 (`auth`, amount `1` only, `HYBRID_BLS12_381_POMFRIT_UOV_128S`)
 
 - Keyset id: `03610e1854f964b331447124f7ed424df83dcc8fbec7a5268a9be06a842511e4b3`
 - Unit: `auth`
