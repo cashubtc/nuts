@@ -119,8 +119,8 @@ Using `keyset_id = 03610e1854f964b331447124f7ed424df83dcc8fbec7a5268a9be06a84251
 Implementations **MUST** reject all of the following:
 
 - A v4 (`03`) `BlindedMessage` missing `B_pq`, or a v3 (`02`) `BlindedMessage` carrying `B_pq` (error `10003`).
-- A v4 (`03`) `Proof` missing `C_pq`, carrying `dleq`, or failing either the BLS12-381 pairing check (`10001`) or `PoMFRIT.Verify` (`10002`).
+- A v4 (`03`) `Proof` missing `C_pq`, carrying `dleq`, or failing either the BLS12-381 pairing check (`10001`) or `pomfrit_verify` (`10002`).
 - A v4 (`03`) `Proof` whose `C_pq` was generated for a different `amount` or `keyset_id` than stated in the proof (`10002`).
-- A v4 (`03`) keyset whose fetched `pq_key` has `SHA256(pq_key) != pq_key_hash`, whose recomputed ID disagrees with `id`, or whose `cipher_suite` is unknown (`12004`).
+- A v4 (`03`) keyset whose `pq_key` in `GetKeysResponse` has `SHA256(base64url_decode(pq_key)) != pq_key_hash`, whose recomputed ID disagrees with `id`, or whose `cipher_suite` is unknown (`12004`).
 - A v4 (`03`) swap/mint transaction whose `0x21` output TLV omits field `04` (`B_pq`), or whose `0x11` input TLV omits field `05` (`SHA256(C_pq)`).
 - [NUT-13](../13.md) type `0x04` derivation invoked with a non-33-byte scope (e.g. short keyset ID `030cbda30f6aa98e`) or a non-`03` keyset ID.
