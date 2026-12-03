@@ -12,10 +12,6 @@ To keep test vectors compact while pinning exact byte lengths and SHA-256 key co
 # UOV ov-Ip-pkc (43,576 bytes)
 pq_key_uov      = SHAKE256(b"Cashu_TestVector_UOV_ov_Ip_pkc_PK_v1", 43576)
 pq_key_uov_hash = 11d0976d541bc6a439af0d0ef1a2dddb9e2d6e4c09bc8c7f53e6d61870dbbc8c
-
-# MAYO-1 (1,420 bytes)
-pq_key_mayo      = SHAKE256(b"Cashu_TestVector_MAYO1_PK_v1", 1420)
-pq_key_mayo_hash = 598c66998df7045cf96be1ca1476b30122d15e185c52eee3bc8370c2ca25f1f2
 ```
 
 ## Keyset ID V4 (`03`)
@@ -33,12 +29,7 @@ cipher_suite: HYBRID_BLS12_381_POMFRIT_UOV_128S
 pq_key_hash:  11d0976d541bc6a439af0d0ef1a2dddb9e2d6e4c09bc8c7f53e6d61870dbbc8c
 keyset_id:    03ea6a8c0e2edc28a2aecc459a878a0f05c76b9ded7d4d2c9ea87b1a1ad676cee7
 
-# Vector 3: sat, fee=0, HYBRID_BLS12_381_POMFRIT_MAYO1_128S
-cipher_suite: HYBRID_BLS12_381_POMFRIT_MAYO1_128S
-pq_key_hash:  598c66998df7045cf96be1ca1476b30122d15e185c52eee3bc8370c2ca25f1f2
-keyset_id:    037fcae3caf231e54dd14c737f3c303129a4750f3fa5327327ebbb2f2407752132
-
-# Vector 4: auth (amount 1 only), fee=0, HYBRID_BLS12_381_POMFRIT_UOV_128S
+# Vector 3: auth (amount 1 only), fee=0, HYBRID_BLS12_381_POMFRIT_UOV_128S
 cipher_suite: HYBRID_BLS12_381_POMFRIT_UOV_128S
 pq_key_hash:  11d0976d541bc6a439af0d0ef1a2dddb9e2d6e4c09bc8c7f53e6d61870dbbc8c
 keyset_id:    03610e1854f964b331447124f7ed424df83dcc8fbec7a5268a9be06a842511e4b3
