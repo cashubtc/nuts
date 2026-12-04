@@ -94,6 +94,32 @@ Mint `https://mint.test`, unit `sat`, short keyset ID `030cbda30f6aa98e`, counte
 }
 ```
 
+### Aggregated TokenV4 (`cashuB`) with Top-Level `"pq"`
+
+Two v4 bearer proofs (`amount = 8` counter `0` and `amount = 4` counter `1`) on `https://mint.test` omitting per-proof `"cpq"` and sharing one top-level `"pq"` (`0xcd` repeated 32 times for readability; with a realistic 6,400-byte 2-note aggregated proof, the same `cashuB` string is **9,050 characters** / 6,783 CBOR bytes):
+
+```json
+{
+  "cbor_hex": "a4616d7168747470733a2f2f6d696e742e74657374617563736174617481a2616948030cbda30f6aa98e617082a46161086173784230326462613033613962343537313565343437343461323933363064636233363339333739396337313362323939616336666364353061653933333835646463343561635830a33dd4de26ea950060ae5c45bdc408d72aaf51ba9f4ccdeee4a040df067ca87c799a406fec88c2a328b75b290e27f7b6627369a1616b582065b5b26053c8246fb68a0370ea2d197a2fbb011866b5f4929b0f6c02bb5768d3a461610461737842303364346638343265393838313931306266613130646436316262643630363563326366373763393430633837666136366335323861663763663439616132373838616358308f1c7a49e0b123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef012345627369a1616b5820167589457a87ed477c03d2c0171f87ea52d3e54d14806599df6926643a4cfc786270715820cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+  "token": "cashuBpGFtcWh0dHBzOi8vbWludC50ZXN0YXVjc2F0YXSBomFpSAMMvaMPaqmOYXCCpGFhCGFzeEIwMmRiYTAzYTliNDU3MTVlNDQ3NDRhMjkzNjBkY2IzNjM5Mzc5OWM3MTNiMjk5YWM2ZmNkNTBhZTkzMzg1ZGRjNDVhY1gwoz3U3ibqlQBgrlxFvcQI1yqvUbqfTM3u5KBA3wZ8qHx5mkBv7IjCoyi3WykOJ_e2YnNpoWFrWCBltbJgU8gkb7aKA3DqLRl6L7sBGGa19JKbD2wCu1do06RhYQRhc3hCMDNkNGY4NDJlOTg4MTkxMGJmYTEwZGQ2MWJiZDYwNjVjMmNmNzdjOTQwYzg3ZmE2NmM1MjhhZjdjZjQ5YWEyNzg4YWNYMI8cekngsSNFZ4mrze8BI0VniavN7wEjRWeJq83vASNFZ4mrze8BI0VniavN7wEjRWJzaaFha1ggFnWJRXqH7Ud8A9LAFx-H6lLT5U0UgGWZ32kmZDpM_HhicHFYIM3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3N"
+}
+```
+
+### Aggregated 2-Input Swap TLV Transcript
+
+Spending those two v4 proofs (`amount = 8` and `amount = 4`, both covered by `pq_proofs = [{"indices": [0, 1], "proof": SHAKE256(b"Cashu_TestVector_Aggregated_PoMFRIT_2Notes_v1", 6400)}]`, `SHA256(proof) = 8427846bfaaa911922c285153d7feb0805b7719c23a1b1a8a43a7bac31efbefe`) into one 12-sat output (`B_ = b42a0bcc39598db1dca617aeea6bc367f2566636826dc961a54faae15b3b8d10afc1cb0206e70ab3b0e12c2b9478cd55`, `B_pq = 5c9060d7f48f4662211c6c60ab7e84e2e1aaa761a84e97ed645510720fad740f5d3b0ff64258bdf58a63764763a121c6`):
+
+```json
+{
+  "input_0_tlv": "1100b101000108020021030cbda30f6aa98e27af4b299e4d93c14d398d643ab22cd47f74b172c6d0257d9403003090f53b3088936b80ecfcc065a0746c5c1843ffd4527dbe3b9aba5a6109aed338ddc0f109511e9dfd37342aa99dd816d8040030a33dd4de26ea950060ae5c45bdc408d72aaf51ba9f4ccdeee4a040df067ca87c799a406fec88c2a328b75b290e27f7b60500208427846bfaaa911922c285153d7feb0805b7719c23a1b1a8a43a7bac31efbefe",
+  "input_1_tlv": "1100b101000104020021030cbda30f6aa98e27af4b299e4d93c14d398d643ab22cd47f74b172c6d0257d940300308494982a38f5f8960c3f8736d51268b16765362c029394fedc9a9278b12f6135ca66cb97674b52210b06c9118c21a04a0400308f1c7a49e0b123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123450500208427846bfaaa911922c285153d7feb0805b7719c23a1b1a8a43a7bac31efbefe",
+  "output_0_tlv": "21007e0100010c020021030cbda30f6aa98e27af4b299e4d93c14d398d643ab22cd47f74b172c6d0257d94030020567b4ba980dd0c51c80919633b384c0764b30e5250c4a8b8e3957c9f4208cdee0400305c9060d7f48f4662211c6c60ab7e84e2e1aaa761a84e97ed645510720fad740f5d3b0ff64258bdf58a63764763a121c6",
+  "transaction_digest": "fe6a9ce6acfc5493d2fb785d734b138d05442f4ab3ea4f953135109dba13084b",
+  "input_0_digest": "a5c421cc77fb96cb8d59f57814cd7d86f659f1662501c7666b3f8b9f9a8ccfca",
+  "input_1_digest": "ef9136eba0fcfa7151a8682932819868b31f2bc6fa76fb58bf8956d274e08f64"
+}
+```
+
 ### NUT-22 `authB` CBOR BAT
 
 Using `keyset_id = 03610e1854f964b331447124f7ed424df83dcc8fbec7a5268a9be06a842511e4b3` (`unit = auth`) and the secret & witness from [NUT-22 test vectors](22-tests.md):
@@ -110,7 +136,8 @@ Using `keyset_id = 03610e1854f964b331447124f7ed424df83dcc8fbec7a5268a9be06a84251
 Implementations **MUST** reject all of the following:
 
 - A v4 (`03`) `BlindedMessage` missing `B_pq`, or a v3 (`02`) `BlindedMessage` carrying `B_pq` (error `10003`).
-- A v4 (`03`) `Proof` missing `C_pq`, carrying `dleq`, or failing either the BLS12-381 pairing check (`10001`) or `pomfrit_verify` (`10002`).
+- A v4 (`03`) `Proof` covered by neither `C_pq` nor an aggregated proof, or covered by both (error `10003`), or carrying `dleq`, or failing either the BLS12-381 pairing check (`10001`) or `pomfrit_verify` (`10002`).
+- A `pq_proofs` entry with duplicate, out-of-range, overlapping, or non-v4 `indices` (`10003`).
 - A v4 (`03`) `Proof` whose `C_pq` was generated for a different `amount` or `keyset_id` than stated in the proof (`10002`).
 - A v4 (`03`) keyset whose `pq_key` in `GetKeysResponse` has `SHA256(base64url_decode(pq_key)) != pq_key_hash`, whose recomputed ID disagrees with `id`, or whose `cipher_suite` is unknown (`12004`).
 - A v4 (`03`) swap/mint transaction whose `0x21` output TLV omits field `04` (`B_pq`), or whose `0x11` input TLV omits field `05` (`SHA256(C_pq)`).
