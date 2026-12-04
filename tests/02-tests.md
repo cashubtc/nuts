@@ -70,27 +70,27 @@ Keys:
 
 ## Version 4
 
-The following hybrid post-quantum keysets ([NUT-02](../02.md#keyset-id-v4), [NUT-XX](../XX.md)) use the same BLS12-381 G2 keys as Version 3 above and the deterministic NIST Round 3 UOV `ov-Ip-pkc` public key (`46,591` bytes) in [NUT-XX test vectors](XX-tests.md#deterministic-uov-ov-ip-pkc-keypair). As in Version 3, `final_expiry` is not committed.
+The following hybrid post-quantum keysets ([NUT-02](../02.md#keyset-id-v4), [NUT-501](../501.md)) use the same BLS12-381 G2 keys as Version 3 above and the deterministic NIST Round 3 UOV `ov-Ip-pkc` public key (`46,591` bytes) in [NUT-501 test vectors](501-tests.md#deterministic-uov-ov-ip-pkc-keypair). As in Version 3, `final_expiry` is not committed.
 
 ### Vector 1 (`sat`, fee `0`, `HYBRID_BLS12_381_POMFRIT_UOV_128S`)
 
-- Keyset id: `03d9c01c82dce38d89e2d427426eec20b81c69a300e7d56db4567b0e9c009679fe`
+- Keyset id: `03350d9860aacab906457e2e2b19e1ee0e1f7e84defb840137758d5c2f720405d6`
 - Unit: `sat`
 - Cipher suite: `HYBRID_BLS12_381_POMFRIT_UOV_128S`
-- `pq_key_hash`: `e663348ee8fc8b7c203a73c607d08ca993a106f78c1e82b59e726e23ef2b7fa7`
+- `pq_key_hash`: `cf66f49f1d9d2a3ed1218a0925ae568e11cb4cc1004f5140cbf9d722e2855e2c`
 
 ### Vector 2 (`sat`, fee `100`, `HYBRID_BLS12_381_POMFRIT_UOV_128S`)
 
-- Keyset id: `03d329aaec01885e6908d359885a529efb554027fd1c89b9beafaf2765ed3ebd63`
+- Keyset id: `0355c254047678322b7a2254fb49b3898a28c53e090d02215d17192187016e6d2c`
 - Unit: `sat`
 - Input fee ppk: `100`
 - Final expiry: `2000000000`
 - Cipher suite: `HYBRID_BLS12_381_POMFRIT_UOV_128S`
-- `pq_key_hash`: `e663348ee8fc8b7c203a73c607d08ca993a106f78c1e82b59e726e23ef2b7fa7`
+- `pq_key_hash`: `cf66f49f1d9d2a3ed1218a0925ae568e11cb4cc1004f5140cbf9d722e2855e2c`
 
 ### Vector 3 (`auth`, amount `1` only, `HYBRID_BLS12_381_POMFRIT_UOV_128S`)
 
-- Keyset id: `03368deb3c0d5cec0acf7467ea9cda26904fac1dd5c74cbb40cfd2b80cf5cef744`
+- Keyset id: `0301547e7e77d37464436236b4161537697c80d02acb38848dec2921b32816a227`
 - Unit: `auth`
 - Cipher suite: `HYBRID_BLS12_381_POMFRIT_UOV_128S`
-- `pq_key_hash`: `e663348ee8fc8b7c203a73c607d08ca993a106f78c1e82b59e726e23ef2b7fa7`
+- `pq_key_hash`: `cf66f49f1d9d2a3ed1218a0925ae568e11cb4cc1004f5140cbf9d722e2855e2c`
