@@ -70,27 +70,27 @@ Keys:
 
 ## Version 4
 
-The following hybrid post-quantum keysets ([NUT-02](../02.md#keyset-id-v4), [NUT-XX](../XX.md)) use the same BLS12-381 G2 keys as Version 3 above and the deterministic `pq_key` fixtures in [NUT-XX test vectors](XX-tests.md#synthetic-pq-public-key-fixtures). As in Version 3, `final_expiry` is not committed.
+The following hybrid post-quantum keysets ([NUT-02](../02.md#keyset-id-v4), [NUT-XX](../XX.md)) use the same BLS12-381 G2 keys as Version 3 above and the deterministic NIST Round 3 UOV `ov-Ip-pkc` public key (`46,591` bytes) in [NUT-XX test vectors](XX-tests.md#deterministic-uov-ov-ip-pkc-keypair). As in Version 3, `final_expiry` is not committed.
 
 ### Vector 1 (`sat`, fee `0`, `HYBRID_BLS12_381_POMFRIT_UOV_128S`)
 
-- Keyset id: `030cbda30f6aa98e27af4b299e4d93c14d398d643ab22cd47f74b172c6d0257d94`
+- Keyset id: `03d9c01c82dce38d89e2d427426eec20b81c69a300e7d56db4567b0e9c009679fe`
 - Unit: `sat`
 - Cipher suite: `HYBRID_BLS12_381_POMFRIT_UOV_128S`
-- `pq_key_hash`: `11d0976d541bc6a439af0d0ef1a2dddb9e2d6e4c09bc8c7f53e6d61870dbbc8c`
+- `pq_key_hash`: `e663348ee8fc8b7c203a73c607d08ca993a106f78c1e82b59e726e23ef2b7fa7`
 
 ### Vector 2 (`sat`, fee `100`, `HYBRID_BLS12_381_POMFRIT_UOV_128S`)
 
-- Keyset id: `03ea6a8c0e2edc28a2aecc459a878a0f05c76b9ded7d4d2c9ea87b1a1ad676cee7`
+- Keyset id: `03d329aaec01885e6908d359885a529efb554027fd1c89b9beafaf2765ed3ebd63`
 - Unit: `sat`
 - Input fee ppk: `100`
 - Final expiry: `2000000000`
 - Cipher suite: `HYBRID_BLS12_381_POMFRIT_UOV_128S`
-- `pq_key_hash`: `11d0976d541bc6a439af0d0ef1a2dddb9e2d6e4c09bc8c7f53e6d61870dbbc8c`
+- `pq_key_hash`: `e663348ee8fc8b7c203a73c607d08ca993a106f78c1e82b59e726e23ef2b7fa7`
 
 ### Vector 3 (`auth`, amount `1` only, `HYBRID_BLS12_381_POMFRIT_UOV_128S`)
 
-- Keyset id: `03610e1854f964b331447124f7ed424df83dcc8fbec7a5268a9be06a842511e4b3`
+- Keyset id: `03368deb3c0d5cec0acf7467ea9cda26904fac1dd5c74cbb40cfd2b80cf5cef744`
 - Unit: `auth`
 - Cipher suite: `HYBRID_BLS12_381_POMFRIT_UOV_128S`
-- `pq_key_hash`: `11d0976d541bc6a439af0d0ef1a2dddb9e2d6e4c09bc8c7f53e6d61870dbbc8c`
+- `pq_key_hash`: `e663348ee8fc8b7c203a73c607d08ca993a106f78c1e82b59e726e23ef2b7fa7`
