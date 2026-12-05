@@ -774,7 +774,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../11/" class="md-nav__link">
+      <a href="../11.md" class="md-nav__link">
         
   
   
@@ -802,7 +802,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../12/" class="md-nav__link">
+      <a href="../12.md" class="md-nav__link">
         
   
   
@@ -858,7 +858,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../14/" class="md-nav__link">
+      <a href="../14.md" class="md-nav__link">
         
   
   
@@ -1114,56 +1114,6 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#example" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Example
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#signing-the-mint-request" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Signing the mint request
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Signing the mint request">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#message-aggregation" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Message aggregation
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#signature-scheme" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Signature scheme
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#minting-tokens" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1175,32 +1125,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#example_1" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Example
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
         Errors
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#settings" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Settings
       
     </span>
   </a>
@@ -1532,14 +1460,10 @@
 
 
 <h1 id="nut-20-signature-on-mint-quote">NUT-20: Signature on Mint Quote<a class="headerlink" href="#nut-20-signature-on-mint-quote" title="Permanent link">&para;</a></h1>
-<p><code>optional</code></p>
+<p><code>mandatory</code></p>
 <p><code>depends on: NUT-04</code></p>
 <hr />
 <p>This NUT defines signature-based authentication for mint quote redemption. When requesting a mint quote, clients provide a public key. The mint will then require a valid signature from the corresponding secret key to process the mint operation.</p>
-<blockquote>
-<p>[!CAUTION]</p>
-<p><a href="../04/">NUT-04</a> mint quotes without a public key can be minted by anyone who knows the mint quote id without providing a signature.</p>
-</blockquote>
 <h2 id="mint-quote">Mint quote<a class="headerlink" href="#mint-quote" title="Permanent link">&para;</a></h2>
 <p>To request a mint quote, the wallet of <code>Alice</code> makes a <code>POST /v1/mint/quote/{method}</code> request where <code>method</code> is the payment method requested. We present an example with the <code>method</code> being <code>bolt11</code> here.</p>
 <div class="codehilite"><pre><span></span><code><span class="err">POST https://mint.host:3338/v1/mint/quote/bolt11</span>
@@ -1550,7 +1474,7 @@
 <span class="w">  </span><span class="nt">"amount"</span><span class="p">:</span><span class="w"> </span><span class="err">&lt;i</span><span class="kc">nt</span><span class="err">&gt;</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">"unit"</span><span class="p">:</span><span class="w"> </span><span class="err">&lt;s</span><span class="kc">tr</span><span class="err">_e</span><span class="kc">nu</span><span class="err">m</span><span class="p">[</span><span class="s2">"sat"</span><span class="p">]</span><span class="err">&gt;</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">"description"</span><span class="p">:</span><span class="w"> </span><span class="err">&lt;s</span><span class="kc">tr</span><span class="err">|</span><span class="kc">null</span><span class="err">&gt;</span><span class="p">,</span><span class="w"> </span><span class="c1">// Optional</span>
-<span class="w">  </span><span class="nt">"pubkey"</span><span class="p">:</span><span class="w"> </span><span class="err">&lt;s</span><span class="kc">tr</span><span class="err">|</span><span class="kc">null</span><span class="err">&gt;</span><span class="w"> </span><span class="c1">// Optional &lt;-- New</span>
+<span class="w">  </span><span class="nt">"pubkey"</span><span class="p">:</span><span class="w"> </span><span class="err">&lt;s</span><span class="kc">tr</span><span class="err">&gt;</span>
 <span class="p">}</span>
 </code></pre></div>
 
@@ -1586,52 +1510,11 @@
 <span class="w">  </span><span class="nt">"updated_at"</span><span class="p">:</span><span class="w"> </span><span class="err">&lt;i</span><span class="kc">nt</span><span class="err">&gt;</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">"state"</span><span class="p">:</span><span class="w"> </span><span class="err">&lt;s</span><span class="kc">tr</span><span class="err">_e</span><span class="kc">nu</span><span class="err">m</span><span class="p">[</span><span class="err">STATE</span><span class="p">]</span><span class="err">&gt;</span><span class="p">,</span><span class="w"> </span><span class="c1">// Deprecated, optional</span>
 <span class="w">  </span><span class="nt">"expiry"</span><span class="p">:</span><span class="w"> </span><span class="err">&lt;i</span><span class="kc">nt</span><span class="err">|</span><span class="kc">null</span><span class="err">&gt;</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">"pubkey"</span><span class="p">:</span><span class="w"> </span><span class="err">&lt;s</span><span class="kc">tr</span><span class="err">|</span><span class="kc">null</span><span class="err">&gt;</span><span class="w"> </span><span class="c1">// Optional &lt;-- New</span>
+<span class="w">  </span><span class="nt">"pubkey"</span><span class="p">:</span><span class="w"> </span><span class="err">&lt;s</span><span class="kc">tr</span><span class="err">&gt;</span>
 <span class="p">}</span>
 </code></pre></div>
 
-<p>The response is the same as the <code>bolt11</code> mint quote response in <a href="../23/">NUT-23</a> except for <code>pubkey</code> which has been provided by the wallet in the previous request.</p>
-<h2 id="example">Example<a class="headerlink" href="#example" title="Permanent link">&para;</a></h2>
-<p>Request of <code>Alice</code> with curl:</p>
-<div class="codehilite"><pre><span></span><code>curl<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>http://localhost:3338/v1/mint/quote/bolt11<span class="w"> </span>-d<span class="w"> </span><span class="s1">'{"amount": 10, "unit": "sat", "pubkey": "03d56ce4e446a85bbdaa547b4ec2b073d40ff802831352b8272b7dd7a4de5a7cac"}'</span><span class="w"> </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span>
-</code></pre></div>
-
-<p>Response of <code>Bob</code>:</p>
-<div class="codehilite"><pre><span></span><code><span class="p">{</span>
-<span class="w">  </span><span class="nt">"quote"</span><span class="p">:</span><span class="w"> </span><span class="s2">"9d745270-1405-46de-b5c5-e2762b4f5e00"</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">"request"</span><span class="p">:</span><span class="w"> </span><span class="s2">"lnbc100n1pj4apw9..."</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">"amount"</span><span class="p">:</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">"unit"</span><span class="p">:</span><span class="w"> </span><span class="s2">"sat"</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">"method"</span><span class="p">:</span><span class="w"> </span><span class="s2">"bolt11"</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">"amount_paid"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">"amount_issued"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">"updated_at"</span><span class="p">:</span><span class="w"> </span><span class="mi">1701704657</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">"state"</span><span class="p">:</span><span class="w"> </span><span class="s2">"UNPAID"</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">"expiry"</span><span class="p">:</span><span class="w"> </span><span class="mi">1701704757</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">"pubkey"</span><span class="p">:</span><span class="w"> </span><span class="s2">"03d56ce4e446a85bbdaa547b4ec2b073d40ff802831352b8272b7dd7a4de5a7cac"</span>
-<span class="p">}</span>
-</code></pre></div>
-
-<h2 id="signing-the-mint-request">Signing the mint request<a class="headerlink" href="#signing-the-mint-request" title="Permanent link">&para;</a></h2>
-<h3 id="message-aggregation">Message aggregation<a class="headerlink" href="#message-aggregation" title="Permanent link">&para;</a></h3>
-<p>To authenticate a mint request, the signer commits to the quote ID and all <code>BlindedMessages</code> (the outputs, see <a href="../00/">NUT-00</a>) of the <code>PostMintBolt11Request</code>, in the order they appear in the request. The message is built over raw bytes:</p>
-<div class="codehilite"><pre><span></span><code>msg_to_sign = b"Cashu_MintQuoteSig_v1"
-              || len32(quote) || quote
-              || for each output i (in request order):
-                   len32(amount_i) || amount_i
-                   || len32(B_i)   || B_i
-</code></pre></div>
-
-<p>Where:</p>
-<ul>
-<li><code>b"Cashu_MintQuoteSig_v1"</code> is the domain-separation tag as raw ASCII bytes, not length-prefixed.</li>
-<li><code>||</code> denotes byte concatenation and <code>len32(x)</code> is the 32-bit (4-byte) big-endian length of the byte array <code>x</code> in bytes.</li>
-<li><code>quote</code> is the UTF-8 quote id from the <code>PostMintQuoteBolt11Response</code>.</li>
-<li><code>amount_i</code> is the output amount as canonical minimal big-endian bytes (e.g. <code>0</code> → empty byte array, <code>1</code> → <code>0x01</code>, <code>256</code> → <code>0x0100</code>); thus <code>len32(amount_i)</code> is its length in bytes as a 32-bit integer (e.g. <code>0</code> for amount <code>0</code>, <code>1</code> for amount <code>1</code>, <code>2</code> for amount <code>256</code>).</li>
-<li><code>B_i</code> is the raw byte representation of the blinded message (e.g. 33-byte compressed secp256k1 or 48-byte BLS12-381 point), decoded from the request's hex string.</li>
-</ul>
-<h3 id="signature-scheme">Signature scheme<a class="headerlink" href="#signature-scheme" title="Permanent link">&para;</a></h3>
-<p>To mint a quote where a public key was provided, the wallet includes a signature on <code>msg_to_sign</code> in the <code>PostMintBolt11Request</code>. We use a <a href="https://github.com/bitcoin/bips/blob/master/bip-0340.mediawiki">BIP340</a> Schnorr signature on the SHA-256 hash of the message to sign as defined above.</p>
+<p>The response is the <code>bolt11</code> mint quote response of <a href="../23/">NUT-23</a>; <code>pubkey</code> is the key the wallet provided in the request.</p>
 <h2 id="minting-tokens">Minting tokens<a class="headerlink" href="#minting-tokens" title="Permanent link">&para;</a></h2>
 <p>After requesting a mint quote and paying the request, the wallet proceeds with minting new tokens by calling the <code>POST /v1/mint/{method}</code> endpoint where <code>method</code> is the payment method requested (here <code>bolt11</code>).</p>
 <div class="codehilite"><pre><span></span><code><span class="err">POST https://mint.host:3338/v1/mint/bolt11</span>
@@ -1641,66 +1524,20 @@
 <div class="codehilite"><pre><span></span><code><span class="p">{</span>
 <span class="w">  </span><span class="nt">"quote"</span><span class="p">:</span><span class="w"> </span><span class="err">&lt;s</span><span class="kc">tr</span><span class="err">&gt;</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">"outputs"</span><span class="p">:</span><span class="w"> </span><span class="err">&lt;Array</span><span class="p">[</span><span class="err">Bli</span><span class="kc">n</span><span class="err">dedMessage</span><span class="p">]</span><span class="err">&gt;</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">"signature"</span><span class="p">:</span><span class="w"> </span><span class="err">&lt;s</span><span class="kc">tr</span><span class="err">|</span><span class="kc">null</span><span class="err">&gt;</span><span class="w"> </span><span class="err">&lt;</span><span class="mi">--</span><span class="w"> </span><span class="err">New</span>
+<span class="w">  </span><span class="nt">"signature"</span><span class="p">:</span><span class="w"> </span><span class="err">&lt;s</span><span class="kc">tr</span><span class="err">&gt;</span>
 <span class="p">}</span>
 </code></pre></div>
 
 <p>with the <code>quote</code> being the quote ID from the previous step and <code>outputs</code> being <code>BlindedMessages</code> as in <a href="../04/">NUT-04</a>.</p>
-<p><code>signature</code> is the signature on the <code>msg_to_sign</code> as defined above.</p>
-<p>The mint responds with a <code>PostMintBolt11Response</code> as in <a href="../04/">NUT-04</a> if all validations are successful.</p>
-<h2 id="example_1">Example<a class="headerlink" href="#example_1" title="Permanent link">&para;</a></h2>
-<p>Request of <code>Alice</code> with curl:</p>
-<div class="codehilite"><pre><span></span><code>curl<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>https://mint.host:3338/v1/mint/bolt11<span class="w"> </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span>-d<span class="w"> </span><span class="se">\</span>
-<span class="s1">'{</span>
-<span class="s1">  "quote": "9d745270-1405-46de-b5c5-e2762b4f5e00",</span>
-<span class="s1">  "outputs": [</span>
-<span class="s1">    {</span>
-<span class="s1">      "amount": 8,</span>
-<span class="s1">      "id": "009a1f293253e41e",</span>
-<span class="s1">      "B_": "035015e6d7ade60ba8426cefaf1832bbd27257636e44a76b922d78e79b47cb689d"</span>
-<span class="s1">    },</span>
-<span class="s1">    {</span>
-<span class="s1">      "amount": 2,</span>
-<span class="s1">      "id": "009a1f293253e41e",</span>
-<span class="s1">      "B_": "0288d7649652d0a83fc9c966c969fb217f15904431e61a44b14999fabc1b5d9ac6"</span>
-<span class="s1">    }</span>
-<span class="s1">  ],</span>
-<span class="s1">  "signature": "d9be080b33179387e504bb6991ea41ae0dd715e28b01ce9f63d57198a095bccc776874914288e6989e97ac9d255ac667c205fa8d90a211184b417b4ffdd24092"</span>
-<span class="s1">}'</span>
-</code></pre></div>
-
-<p>Response of <code>Bob</code>:</p>
-<div class="codehilite"><pre><span></span><code><span class="p">{</span>
-<span class="w">  </span><span class="nt">"signatures"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
-<span class="w">    </span><span class="p">{</span>
-<span class="w">      </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"009a1f293253e41e"</span><span class="p">,</span>
-<span class="w">      </span><span class="nt">"amount"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span>
-<span class="w">      </span><span class="nt">"C_"</span><span class="p">:</span><span class="w"> </span><span class="s2">"0224f1c4c564230ad3d96c5033efdc425582397a5a7691d600202732edc6d4b1ec"</span>
-<span class="w">    </span><span class="p">},</span>
-<span class="w">    </span><span class="p">{</span>
-<span class="w">      </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"009a1f293253e41e"</span><span class="p">,</span>
-<span class="w">      </span><span class="nt">"amount"</span><span class="p">:</span><span class="w"> </span><span class="mi">8</span><span class="p">,</span>
-<span class="w">      </span><span class="nt">"C_"</span><span class="p">:</span><span class="w"> </span><span class="s2">"0277d1de806ed177007e5b94a8139343b6382e472c752a74e99949d511f7194f6c"</span>
-<span class="w">    </span><span class="p">}</span>
-<span class="w">  </span><span class="p">]</span>
-<span class="p">}</span>
-</code></pre></div>
-
+<p><code>signature</code> is the quote's <a href="../00/#witnesses">witness</a> over its input digest, serialized or as a bare key-path signature (<a href="../04/#nutroot-transactions-v3-keysets">NUT-04</a>). A mint request with only pre-v3 outputs follows <a href="../legacy/20/">legacy NUT-20</a>, its NUT-06 setting included.</p>
+<p>The mint responds with a <code>PostMintBolt11Response</code> as in <a href="../04/">NUT-04</a> if all validations are successful. A full <code>bolt11</code> quote and mint request example is in <a href="../23/#example">NUT-23</a>.</p>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p>If the wallet user <code>Alice</code> does not include a signature on the <code>PostMintBolt11Request</code> but did include a <code>pubkey</code> in the <code>PostMintQuoteBolt11Request</code> then <code>Bob</code> <strong>MUST</strong> respond with an error. <code>Alice</code> <strong>CAN</strong> repeat the request with a valid signature.</p>
+<p>If the wallet user <code>Alice</code> does not include a valid signature on the <code>PostMintBolt11Request</code> for a locked quote then <code>Bob</code> <strong>MUST</strong> respond with an error. <code>Alice</code> <strong>CAN</strong> repeat the request with a valid signature.</p>
 <p>See <a href="../error_codes/">Error Codes</a>:</p>
 <ul>
 <li><code>20008</code>: Mint quote with <code>pubkey</code> but no valid <code>signature</code> provided for mint request.</li>
 <li><code>20009</code>: Mint quote requires <code>pubkey</code> but none given or invalid <code>pubkey</code>.</li>
 </ul>
-<h2 id="settings">Settings<a class="headerlink" href="#settings" title="Permanent link">&para;</a></h2>
-<p>The settings for this NUT indicate the support for requiring a signature before minting. They are part of the info response of the mint (<a href="../06/">NUT-06</a>) which in this case reads</p>
-<div class="codehilite"><pre><span></span><code><span class="p">{</span>
-<span class="w">  </span><span class="nt">"20"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="nt">"supported"</span><span class="p">:</span><span class="w"> </span><span class="err">&lt;bool&gt;</span>
-<span class="w">  </span><span class="p">}</span>
-<span class="p">}</span>
-</code></pre></div>
 
 
 

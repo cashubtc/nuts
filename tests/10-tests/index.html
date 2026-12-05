@@ -1,0 +1,1738 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+        <link rel="canonical" href="https://cashubtc.github.io/nuts/tests/10-tests/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>NUT-10 Test Vectors - Cashu NUTs Specifications</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#nut-10-test-vectors" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="Cashu NUTs Specifications" class="md-header__button md-logo" aria-label="Cashu NUTs Specifications" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M16 12c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5m5.45 5.6c-.39-.4-.88-.6-1.45-.6h-7l-2.08-.73.33-.94L13 16h2.8c.35 0 .63-.14.86-.37s.34-.51.34-.82c0-.54-.26-.91-.78-1.12L8.95 11H7v9l7 2 8.03-3c.01-.53-.19-1-.58-1.4M5 11H.984v11H5z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Cashu NUTs Specifications
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              NUT-10 Test Vectors
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7a5 5 0 0 0-5 5 5 5 0 0 0 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1M8 13h8v-2H8zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4a5 5 0 0 0 5-5 5 5 0 0 0-5-5"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 7H7a5 5 0 0 0-5 5 5 5 0 0 0 5 5h10a5 5 0 0 0 5-5 5 5 0 0 0-5-5m0 8a3 3 0 0 1-3-3 3 3 0 0 1 3-3 3 3 0 0 1 3 3 3 3 0 0 1-3 3"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to system preference"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Switch to system preference" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 6H7c-3.31 0-6 2.69-6 6s2.69 6 6 6h10c3.31 0 6-2.69 6-6s-2.69-6-6-6m0 10H7c-2.21 0-4-1.79-4-4s1.79-4 4-4h10c2.21 0 4 1.79 4 4s-1.79 4-4 4M7 9c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+          <a href="javascript:void(0)" class="md-search__icon md-icon" title="Share" aria-label="Share" data-clipboard data-clipboard-text="" data-md-component="search-share" tabindex="-1">
+            
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.15c-.05.21-.08.43-.08.66 0 1.61 1.31 2.91 2.92 2.91s2.92-1.3 2.92-2.91A2.92 2.92 0 0 0 18 16.08"/></svg>
+          </a>
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/cashubtc/nuts/" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    cashubtc/nuts
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+  
+
+<nav class="md-nav md-nav--primary md-nav--integrated" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Cashu NUTs Specifications" class="md-nav__button md-logo" aria-label="Cashu NUTs Specifications" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M16 12c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5m5.45 5.6c-.39-.4-.88-.6-1.45-.6h-7l-2.08-.73.33-.94L13 16h2.8c.35 0 .63-.14.86-.37s.34-.51.34-.82c0-.54-.26-.91-.78-1.12L8.95 11H7v9l7 2 8.03-3c.01-.53-.19-1-.58-1.4M5 11H.984v11H5z"/></svg>
+
+    </a>
+    Cashu NUTs Specifications
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/cashubtc/nuts/" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    cashubtc/nuts
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NUTs
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    NUTs
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_1" id="__nav_2_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mandatory
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Mandatory
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../00/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NUT-00 - Cryptography and Models
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../01/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NUT-01 - Mint public keys
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NUT-02 - Keysets and fees
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../03/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NUT-03 - Swapping tokens
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NUT-04 - Minting tokens
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../05/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NUT-05 - Melting tokens
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../06/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NUT-06 - Mint info
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_2" id="__nav_2_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Optional
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Optional
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../07/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NUT-07 - Token state check
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../08/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NUT-08 - Overpaid Lightning fees
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../09/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NUT-09 - Signature restore
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../10/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NUT-10 - Spending conditions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../11.md" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NUT-11 - Pay-To-Pubkey (P2PK)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../12.md" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NUT-12 - DLEQ proofs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../13/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NUT-13 - Deterministic secrets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../14.md" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NUT-14 - Hashed Timelock Contracts (HTLCs)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../15/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NUT-15 - Partial multi-path payments (MPP)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../16/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NUT-16 - Animated QR codes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../17/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NUT-17 - WebSocket subscriptions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../18/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NUT-18 - Payment requests
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../19/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NUT-19 - Cached Responses
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../20/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NUT-20 - Signature on Mint Quote
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../21/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NUT-21 - Clear authentication
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../22/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NUT-22 - Blind authentication
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../23/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NUT-23 - Payment Method: BOLT11
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../24/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NUT-24 - HTTP 402 Payment Required
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../25/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NUT-25 - Payment Method: BOLT12
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../26/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NUT-26 - Payment Request Bech32m Encoding
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../27/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NUT-27 - Nostr Mint Backup
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../28/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NUT-28 - Pay to Blinded Key (P2BK)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../29/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NUT-29 - Batched Mint
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../30/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NUT-30 - Payment Method: Onchain
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="nut-10-test-vectors">NUT-10 Test Vectors<a class="headerlink" href="#nut-10-test-vectors" title="Permanent link">&para;</a></h1>
+<p>These vectors cover <a href="../../10/#nutroot-secrets-v3-keysets">nutroot secrets</a>. All signatures are BIP-340 with the auxiliary randomness fixed to 32 zero bytes, which makes them reproducible; verifiers <strong>MUST</strong> accept any valid signature.</p>
+<h2 id="conventions">Conventions<a class="headerlink" href="#conventions" title="Permanent link">&para;</a></h2>
+<p>Tag hashes (<a href="../../10/">NUT-10</a>); the NUMS point is <code>0250929b74c1a04954b78b4b6035e97a5e078a5a0f28ec96d547bfee9ace803ac0</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Tag</th>
+<th><code>SHA256(tag)</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Cashu_NutrootLeaf</code></td>
+<td><code>e19ba80c5d6798399efd68b1d3b0e7ad57e79a2777310a9e6334934ee7a0b52b</code></td>
+</tr>
+<tr>
+<td><code>Cashu_NutrootBranch</code></td>
+<td><code>f54194fd19dabbcca1474f329fe5ec065fc54d94063d14ae820788ba5bd8e55e</code></td>
+</tr>
+<tr>
+<td><code>Cashu_NutrootTweak</code></td>
+<td><code>cc14d6872e6d0bc79a3dadb4c43f9362916bb6df512126dda139e65b812facd1</code></td>
+</tr>
+</tbody>
+</table>
+<p>The keys throughout are the well-known small test keys, written <code>key N</code> for the private scalar <code>N</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Compressed public key</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>3</code></td>
+<td><code>02f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9</code></td>
+</tr>
+<tr>
+<td><code>4</code></td>
+<td><code>02e493dbf1c10d80f3581e4904930b1404cc6c13900ee0758474fa94abe8c4cd13</code></td>
+</tr>
+<tr>
+<td><code>5</code></td>
+<td><code>022f8bde4d1a07209355b4a7250a5c5128e88b84bddc619ab7cba8d569b240efe4</code></td>
+</tr>
+<tr>
+<td><code>6</code></td>
+<td><code>03fff97bd5755eeea420453a14355235d382f6472f8568a18b2f057a1460297556</code></td>
+</tr>
+<tr>
+<td><code>7</code></td>
+<td><code>025cbdf0646e5db4eaa398f365f2ea7a0e3d419b7e0330e39ce92bddedcac4f9bc</code></td>
+</tr>
+<tr>
+<td><code>9</code></td>
+<td><code>03acd484e2f0c7f65309ad178a9f559abde09796974c57e714c35f110dfc27ccbe</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="serialized-leaves">Serialized leaves<a class="headerlink" href="#serialized-leaves" title="Permanent link">&para;</a></h2>
+<p>The <code>after</code> leaf used throughout, spelled out (<code>n = 1</code>, <code>keys = [key 4]</code>, <code>time = 1755561600</code>):</p>
+<div class="codehilite"><pre><span></span><code><span class="mf">00</span><span class="w"> </span><span class="mf">02</span><span class="w"> </span><span class="err">|</span><span class="w"> </span><span class="mf">02</span><span class="w"> </span><span class="mf">0001</span><span class="w"> </span><span class="mf">01</span><span class="w"> </span><span class="err">|</span><span class="w"> </span><span class="mf">04</span><span class="w"> </span><span class="mf">0021</span><span class="w"> </span><span class="mf">02</span><span class="n">e493</span><span class="mf">...</span><span class="n">c4cd13</span><span class="w"> </span><span class="err">|</span><span class="w"> </span><span class="mf">06</span><span class="w"> </span><span class="mf">0004</span><span class="w"> </span><span class="mf">68</span><span class="n">a3be80</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"threshold_1of1_key3"</span><span class="p">:</span><span class="w"> </span><span class="s2">"00010200010104002102f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"threshold_2of2_keys3_4"</span><span class="p">:</span><span class="w"> </span><span class="s2">"00010200010204004202f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f902e493dbf1c10d80f3581e4904930b1404cc6c13900ee0758474fa94abe8c4cd13"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"hashlock_hash"</span><span class="p">:</span><span class="w"> </span><span class="s2">"a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"hashlock_1of1_key3"</span><span class="p">:</span><span class="w"> </span><span class="s2">"00030200010104002102f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9080020a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"after_1of1_key4"</span><span class="p">:</span><span class="w"> </span><span class="s2">"00020200010104002102e493dbf1c10d80f3581e4904930b1404cc6c13900ee0758474fa94abe8c4cd1306000468a3be80"</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<h2 id="the-tree-fold">The tree fold<a class="headerlink" href="#the-tree-fold" title="Permanent link">&para;</a></h2>
+<p>A three-leaf tree (<code>threshold_1of1_key3</code>, <code>after_1of1_key4</code>, <code>hashlock_1of1_key3</code>, in transmitted order). Sorted by leaf hash the order is <code>h0, h2, h1</code>: <code>h0</code> and <code>h2</code> pair and <code>h1</code> is promoted, so the path for leaf 2 is <code>[h0, h1]</code>.</p>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"three_leaf_tree"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="s2">"00010200010104002102f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9"</span><span class="p">,</span>
+<span class="w">    </span><span class="s2">"00020200010104002102e493dbf1c10d80f3581e4904930b1404cc6c13900ee0758474fa94abe8c4cd1306000468a3be80"</span><span class="p">,</span>
+<span class="w">    </span><span class="s2">"00030200010104002102f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9080020a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"</span>
+<span class="w">  </span><span class="p">],</span>
+<span class="w">  </span><span class="nt">"root"</span><span class="p">:</span><span class="w"> </span><span class="s2">"3d4fbecf46f5c716d7cebd48863f3c4ab89e675e3beb4b3a28f3bd13b49d43ad"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"path_for_index_2"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="s2">"23e8ff1693496ecad495b7ed3cdd7f8595c52a3adc0b92475835b0fb839116cb"</span><span class="p">,</span>
+<span class="w">    </span><span class="s2">"9ed9c0b8907f7af4fce51cbeac218907bbf80ba40f3342df2406bce30616589a"</span>
+<span class="w">  </span><span class="p">],</span>
+<span class="w">  </span><span class="nt">"internal_key"</span><span class="p">:</span><span class="w"> </span><span class="s2">"03a3e12cc077e5605f36441046f50c114fcc883b079a34028bed66732e3a419e51"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"secret"</span><span class="p">:</span><span class="w"> </span><span class="s2">"022d17fddb224e53e12b40c58ab3e8828d08931640105c52fc4eaf765ed51b9999"</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>The commitment also verifies through <code>path_for_index_2</code> from leaf 2 alone.</p>
+<p>Two copies of <code>threshold_1of1_key3</code> under internal key <code>6</code>: the root is <code>tagged_hash("Cashu_NutrootBranch", h || h)</code>, not the single-leaf <code>h</code>, and either copy spends with <code>path = [h]</code>:</p>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"leaves"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="s2">"00010200010104002102f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9"</span><span class="p">,</span>
+<span class="w">    </span><span class="s2">"00010200010104002102f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9"</span>
+<span class="w">  </span><span class="p">],</span>
+<span class="w">  </span><span class="nt">"leaf_hash"</span><span class="p">:</span><span class="w"> </span><span class="s2">"23e8ff1693496ecad495b7ed3cdd7f8595c52a3adc0b92475835b0fb839116cb"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"merkle_root"</span><span class="p">:</span><span class="w"> </span><span class="s2">"1eaf291448e2f3c3a4fc00bfd591917bbb807e63af0fb905d054002bddd2cbc6"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"internal_key"</span><span class="p">:</span><span class="w"> </span><span class="s2">"03fff97bd5755eeea420453a14355235d382f6472f8568a18b2f057a1460297556"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"secret"</span><span class="p">:</span><span class="w"> </span><span class="s2">"03dd2f11ab23b670222ada50325b5d49cd07e1d7a721d9b52fa2039df1f1b0dbfd"</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>Five <code>commit</code> leaves whose <code>hash</code> is <code>uint256_be(i)</code> for <code>i</code> in <code>0..4</code>. Sorted by leaf hash the order is <code>h0, h1, h4, h3, h2</code>; the levels above keep that order, so <code>h2</code> is promoted twice and its path is one sibling.</p>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"leaves"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="s2">"00040800200000000000000000000000000000000000000000000000000000000000000000"</span><span class="p">,</span>
+<span class="w">    </span><span class="s2">"00040800200000000000000000000000000000000000000000000000000000000000000001"</span><span class="p">,</span>
+<span class="w">    </span><span class="s2">"00040800200000000000000000000000000000000000000000000000000000000000000002"</span><span class="p">,</span>
+<span class="w">    </span><span class="s2">"00040800200000000000000000000000000000000000000000000000000000000000000003"</span><span class="p">,</span>
+<span class="w">    </span><span class="s2">"00040800200000000000000000000000000000000000000000000000000000000000000004"</span>
+<span class="w">  </span><span class="p">],</span>
+<span class="w">  </span><span class="nt">"leaf_hashes"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="s2">"05b902a6c6e5377ac3a3b93e3462fce75f814c3e408f89145f3cf322a003eb0f"</span><span class="p">,</span>
+<span class="w">    </span><span class="s2">"286e16e868323f95501543ee9aae0da89e34c1dfa167ebcb8e746e9babcaf886"</span><span class="p">,</span>
+<span class="w">    </span><span class="s2">"562fc5b49cf68d9f3d8d9d7ddc3e1f52b4df5cae5258def2bdecc1155b01b4b8"</span><span class="p">,</span>
+<span class="w">    </span><span class="s2">"4c780cd9c644de1942c0704a1b5cff776243a6f088c6f688511e2d94004e86ce"</span><span class="p">,</span>
+<span class="w">    </span><span class="s2">"4a1354e62955e17a4b4bda00ee145acb2088b81f4253acf4d8d274b2282cfa86"</span>
+<span class="w">  </span><span class="p">],</span>
+<span class="w">  </span><span class="nt">"merkle_root"</span><span class="p">:</span><span class="w"> </span><span class="s2">"08ded689dfa100f1ef1ad68c4e5696e99670bb5a7d0225f34f2f85f3053cde53"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"paths"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">[</span>
+<span class="w">      </span><span class="s2">"286e16e868323f95501543ee9aae0da89e34c1dfa167ebcb8e746e9babcaf886"</span><span class="p">,</span>
+<span class="w">      </span><span class="s2">"3b9477ce1bb3e0588966ad6d26ac290bf9838abb32915928f9b1d7317fa7d59a"</span><span class="p">,</span>
+<span class="w">      </span><span class="s2">"562fc5b49cf68d9f3d8d9d7ddc3e1f52b4df5cae5258def2bdecc1155b01b4b8"</span>
+<span class="w">    </span><span class="p">],</span>
+<span class="w">    </span><span class="p">[</span>
+<span class="w">      </span><span class="s2">"05b902a6c6e5377ac3a3b93e3462fce75f814c3e408f89145f3cf322a003eb0f"</span><span class="p">,</span>
+<span class="w">      </span><span class="s2">"3b9477ce1bb3e0588966ad6d26ac290bf9838abb32915928f9b1d7317fa7d59a"</span><span class="p">,</span>
+<span class="w">      </span><span class="s2">"562fc5b49cf68d9f3d8d9d7ddc3e1f52b4df5cae5258def2bdecc1155b01b4b8"</span>
+<span class="w">    </span><span class="p">],</span>
+<span class="w">    </span><span class="p">[</span><span class="s2">"9226021183059036a870b19486aa04579b406f4eddf11f8ba432cf92b7d13aa8"</span><span class="p">],</span>
+<span class="w">    </span><span class="p">[</span>
+<span class="w">      </span><span class="s2">"4a1354e62955e17a4b4bda00ee145acb2088b81f4253acf4d8d274b2282cfa86"</span><span class="p">,</span>
+<span class="w">      </span><span class="s2">"99cac68e791a8c74dcd723f39db7cda19170be30ecfa065d803436c1426349f0"</span><span class="p">,</span>
+<span class="w">      </span><span class="s2">"562fc5b49cf68d9f3d8d9d7ddc3e1f52b4df5cae5258def2bdecc1155b01b4b8"</span>
+<span class="w">    </span><span class="p">],</span>
+<span class="w">    </span><span class="p">[</span>
+<span class="w">      </span><span class="s2">"4c780cd9c644de1942c0704a1b5cff776243a6f088c6f688511e2d94004e86ce"</span><span class="p">,</span>
+<span class="w">      </span><span class="s2">"99cac68e791a8c74dcd723f39db7cda19170be30ecfa065d803436c1426349f0"</span><span class="p">,</span>
+<span class="w">      </span><span class="s2">"562fc5b49cf68d9f3d8d9d7ddc3e1f52b4df5cae5258def2bdecc1155b01b4b8"</span>
+<span class="w">    </span><span class="p">]</span>
+<span class="w">  </span><span class="p">]</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<h2 id="worked-example-receiver-keyed-proof-with-a-refund-leaf">Worked example: receiver-keyed proof with a refund leaf<a class="headerlink" href="#worked-example-receiver-keyed-proof-with-a-refund-leaf" title="Permanent link">&para;</a></h2>
+<p>Alice pays Carol, refundable to Alice after <code>time</code>. Carol's static key is key <code>3</code>, Alice's refund key is key <code>4</code>, Alice's ephemeral is key <code>5</code>. The internal key is Carol's static key blinded at slot 0 (<a href="../../28/#nutroot-secrets-v3-keysets">NUT-28</a>); the tree is the single <code>after</code> leaf.</p>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"carol_static"</span><span class="p">:</span><span class="w"> </span><span class="s2">"02f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"ephemeral_E"</span><span class="p">:</span><span class="w"> </span><span class="s2">"022f8bde4d1a07209355b4a7250a5c5128e88b84bddc619ab7cba8d569b240efe4"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"slot0_r"</span><span class="p">:</span><span class="w"> </span><span class="s2">"7dfb649b0edda814f7cf0feb889e5657eb2083a528aa60a3a943fe0cea066181"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"internal_key"</span><span class="p">:</span><span class="w"> </span><span class="s2">"03a3e12cc077e5605f36441046f50c114fcc883b079a34028bed66732e3a419e51"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"leaf"</span><span class="p">:</span><span class="w"> </span><span class="s2">"00020200010104002102e493dbf1c10d80f3581e4904930b1404cc6c13900ee0758474fa94abe8c4cd1306000468a3be80"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"merkle_root"</span><span class="p">:</span><span class="w"> </span><span class="s2">"9ed9c0b8907f7af4fce51cbeac218907bbf80ba40f3342df2406bce30616589a"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"tweak"</span><span class="p">:</span><span class="w"> </span><span class="s2">"b3b7846b14be0650bb03272d179931221637744d1997df80bf27d2df5effe8a4"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"secret"</span><span class="p">:</span><span class="w"> </span><span class="s2">"02d310a4d661e3158e7d360617e739d6bacbf015431b24a43168db0ab99ef8f828"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"keypath_priv"</span><span class="p">:</span><span class="w"> </span><span class="s2">"31b2e906239bae65b2d23718a037877b46a91b0b92f99fe8a899725f78d008e7"</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p><code>keypath_priv</code> is the key Carol signs with.</p>
+<p>The witnesses below sign an <strong>illustrative</strong> input digest, <code>SHA256("illustrative transaction transcript")</code> = <code>e1d7170b89a2b6eedec90453e32b6c320dfadd590e6a6454bddec95a0e3834cd</code>. Carol's key-path witness:</p>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"signatures"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="s2">"619e0726595b5adff06cc3e6ea1c409f10f7b064cf8888f0eed0efbac854eabf4632642930bdc7c4d7d983379301a4f263991dbd19d96e5ebcfab9e8583bd510"</span>
+<span class="w">  </span><span class="p">]</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>Alice's script-path witness after the locktime, over the script digest <code>e3b48916cf9e794ad1242edf3120d354cdd252057e2f685f4afef082fe9b5545</code>:</p>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"leaf"</span><span class="p">:</span><span class="w"> </span><span class="s2">"00020200010104002102e493dbf1c10d80f3581e4904930b1404cc6c13900ee0758474fa94abe8c4cd1306000468a3be80"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"control"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"K"</span><span class="p">:</span><span class="w"> </span><span class="s2">"03a3e12cc077e5605f36441046f50c114fcc883b079a34028bed66732e3a419e51"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"path"</span><span class="p">:</span><span class="w"> </span><span class="p">[]</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"signatures"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="s2">"8e78d060669184b2aad25d26dc7b332c3c75c4f669d3cfcb39c203e84ebaa8db61e8b28e161b2009b524c3bd8f554aaa498e7bf583b2870948b2c17bbca0dc7e"</span>
+<span class="w">  </span><span class="p">]</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>For contrast, a bearer proof with no conditions: private key <code>7</code> travels as spend info <code>k</code>, and the secret is its bare public key <code>025cbdf0646e5db4eaa398f365f2ea7a0e3d419b7e0330e39ce92bddedcac4f9bc</code>.</p>
+<h2 id="worked-example-a-commit-leaf">Worked example: a commit leaf<a class="headerlink" href="#worked-example-a-commit-leaf" title="Permanent link">&para;</a></h2>
+<p>A NUMS offset <code>u = 7</code> (the offset of the <a href="../18-tests/">NUT-18 vectors</a>) over a <code>threshold</code> leaf <code>n = 1</code> for key <code>3</code> and a <code>commit</code> leaf whose <code>hash</code> is <code>SHA256("external data")</code>. Key <code>3</code> spends through the <code>threshold</code> leaf with <code>path = [leaf_hash_commit]</code>; a witness revealing <code>leaf_commit</code> <strong>MUST</strong> be rejected.</p>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"K"</span><span class="p">:</span><span class="w"> </span><span class="s2">"028edfebd6fdea3e1d89359af20868a2e76315b36cdb1a79de497a1757ca7bd407"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"hash"</span><span class="p">:</span><span class="w"> </span><span class="s2">"64451ff981aa92887b070762e97302df00a0ab97a853c323394b0a9cfaf46fae"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"leaf_threshold"</span><span class="p">:</span><span class="w"> </span><span class="s2">"00010200010104002102f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"leaf_commit"</span><span class="p">:</span><span class="w"> </span><span class="s2">"000408002064451ff981aa92887b070762e97302df00a0ab97a853c323394b0a9cfaf46fae"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"leaf_hash_threshold"</span><span class="p">:</span><span class="w"> </span><span class="s2">"23e8ff1693496ecad495b7ed3cdd7f8595c52a3adc0b92475835b0fb839116cb"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"leaf_hash_commit"</span><span class="p">:</span><span class="w"> </span><span class="s2">"20cccc22a45ddfdbec0647032487870dbeadb03471164eb6767b1234f9914f27"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"merkle_root"</span><span class="p">:</span><span class="w"> </span><span class="s2">"a23cd934664be4637fd2d9a16febca5ed06e7e3d0adef2231eeb7bcacaa156cd"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"tweak"</span><span class="p">:</span><span class="w"> </span><span class="s2">"26992654d7ef6a6422bc84867ce87e7c641a59dacf86e2b339e434a92af374cf"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"secret"</span><span class="p">:</span><span class="w"> </span><span class="s2">"028f86ae14b1a813b7093473faf7b1024979dd6da4db0790126daa2922331afce0"</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<h2 id="rejection-vectors">Rejection vectors<a class="headerlink" href="#rejection-vectors" title="Permanent link">&para;</a></h2>
+<p><code>threshold_1of1_key3</code> with a four-byte field <code>0x09</code> appended is malformed. The same leaf's bytes under the never-allocated type <code>0xff</code> parse to nothing: a tree containing it still commits, but a witness revealing it <strong>MUST</strong> be rejected.</p>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"leaf_unknown_field"</span><span class="p">:</span><span class="w"> </span><span class="s2">"00010200010104002102f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9090004deadbeef"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"leaf_unknown_type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"00ff0200010104002102f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9"</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>A <code>commit</code> leaf with any other field is malformed, eg with <code>n = 1</code>:</p>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"leaf_commit_with_n"</span><span class="p">:</span><span class="w"> </span><span class="s2">"00040200010108002064451ff981aa92887b070762e97302df00a0ab97a853c323394b0a9cfaf46fae"</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>A leaf missing a field of its type is malformed: <code>threshold_1of1_key3</code> without <code>n</code>, and its fields under <code>after</code> and <code>hashlock</code> without <code>time</code> or <code>hash</code>. So is <code>n = 0</code>, and a 2-of-2 over <code>02 || x</code> and <code>03 || x</code> of key <code>3</code>, where one signature would count for both keys:</p>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"threshold_missing_n"</span><span class="p">:</span><span class="w"> </span><span class="s2">"000104002102f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"after_missing_time"</span><span class="p">:</span><span class="w"> </span><span class="s2">"00020200010104002102f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"hashlock_missing_hash"</span><span class="p">:</span><span class="w"> </span><span class="s2">"00030200010104002102f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"threshold_n_zero"</span><span class="p">:</span><span class="w"> </span><span class="s2">"00010200010004002102f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"threshold_same_x_keys"</span><span class="p">:</span><span class="w"> </span><span class="s2">"00010200010204004202f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f903f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9"</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>Listing Carol's key-path signature twice, or Alice's script-path signature twice (her leaf lists one key), makes each witness above invalid.</p>
+<p>Receive-time verification <strong>MUST</strong> reject each of these spend infos. The first three are on the bearer proof of <a href="../13-tests/">NUT-13 V3</a> counter <code>0</code>, the rest on the <a href="#worked-example-a-commit-leaf">commit leaf</a> proof:</p>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"k_with_E"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"secret"</span><span class="p">:</span><span class="w"> </span><span class="s2">"0240c186f3e19f6f8cd00db81c5266d5c74ddca48ff848efd0e3e125b2846f30d9"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"spend_info"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">"k"</span><span class="p">:</span><span class="w"> </span><span class="s2">"930c88ad9dc8531c147862d4ef9c0981200ff1f510c0a9e1c024db725a1d56c6"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"E"</span><span class="p">:</span><span class="w"> </span><span class="s2">"022f8bde4d1a07209355b4a7250a5c5128e88b84bddc619ab7cba8d569b240efe4"</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"k_with_u"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"secret"</span><span class="p">:</span><span class="w"> </span><span class="s2">"0240c186f3e19f6f8cd00db81c5266d5c74ddca48ff848efd0e3e125b2846f30d9"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"spend_info"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">"k"</span><span class="p">:</span><span class="w"> </span><span class="s2">"930c88ad9dc8531c147862d4ef9c0981200ff1f510c0a9e1c024db725a1d56c6"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"u"</span><span class="p">:</span><span class="w"> </span><span class="s2">"0000000000000000000000000000000000000000000000000000000000000007"</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"k_with_other_K"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"secret"</span><span class="p">:</span><span class="w"> </span><span class="s2">"0240c186f3e19f6f8cd00db81c5266d5c74ddca48ff848efd0e3e125b2846f30d9"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"spend_info"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">"k"</span><span class="p">:</span><span class="w"> </span><span class="s2">"930c88ad9dc8531c147862d4ef9c0981200ff1f510c0a9e1c024db725a1d56c6"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"K"</span><span class="p">:</span><span class="w"> </span><span class="s2">"02f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9"</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"empty_tree"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"secret"</span><span class="p">:</span><span class="w"> </span><span class="s2">"028f86ae14b1a813b7093473faf7b1024979dd6da4db0790126daa2922331afce0"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"spend_info"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">"K"</span><span class="p">:</span><span class="w"> </span><span class="s2">"028edfebd6fdea3e1d89359af20868a2e76315b36cdb1a79de497a1757ca7bd407"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"u"</span><span class="p">:</span><span class="w"> </span><span class="s2">"0000000000000000000000000000000000000000000000000000000000000007"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"tree"</span><span class="p">:</span><span class="w"> </span><span class="p">[]</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"u_without_tree"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"secret"</span><span class="p">:</span><span class="w"> </span><span class="s2">"028f86ae14b1a813b7093473faf7b1024979dd6da4db0790126daa2922331afce0"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"spend_info"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">"K"</span><span class="p">:</span><span class="w"> </span><span class="s2">"028edfebd6fdea3e1d89359af20868a2e76315b36cdb1a79de497a1757ca7bd407"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"u"</span><span class="p">:</span><span class="w"> </span><span class="s2">"0000000000000000000000000000000000000000000000000000000000000007"</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"u_without_K"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"secret"</span><span class="p">:</span><span class="w"> </span><span class="s2">"028f86ae14b1a813b7093473faf7b1024979dd6da4db0790126daa2922331afce0"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"spend_info"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">"u"</span><span class="p">:</span><span class="w"> </span><span class="s2">"0000000000000000000000000000000000000000000000000000000000000007"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"tree"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">        </span><span class="s2">"00010200010104002102f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9"</span><span class="p">,</span>
+<span class="w">        </span><span class="s2">"000408002064451ff981aa92887b070762e97302df00a0ab97a853c323394b0a9cfaf46fae"</span>
+<span class="w">      </span><span class="p">]</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"tree_without_key"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"secret"</span><span class="p">:</span><span class="w"> </span><span class="s2">"028f86ae14b1a813b7093473faf7b1024979dd6da4db0790126daa2922331afce0"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"spend_info"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">"tree"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">        </span><span class="s2">"00010200010104002102f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9"</span><span class="p">,</span>
+<span class="w">        </span><span class="s2">"000408002064451ff981aa92887b070762e97302df00a0ab97a853c323394b0a9cfaf46fae"</span>
+<span class="w">      </span><span class="p">]</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<h2 id="empty-tweak">Empty tweak<a class="headerlink" href="#empty-tweak" title="Permanent link">&para;</a></h2>
+<p>The empty tweak, <code>t = tagged_hash("Cashu_NutrootTweak", K)</code> with no merkle root, for <code>K</code> = public key of <code>3</code>:</p>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"internal_key"</span><span class="p">:</span><span class="w"> </span><span class="s2">"02f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"tweak"</span><span class="p">:</span><span class="w"> </span><span class="s2">"764c0e0da0d17acb5cc863fbe939211869e04e522c017171a0b71e91d5b69908"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"secret"</span><span class="p">:</span><span class="w"> </span><span class="s2">"03b2bb251c006ae42d9c19f3157d02b3c347b1fb6512885225a8699a06d9233aee"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"keypath_priv"</span><span class="p">:</span><span class="w"> </span><span class="s2">"764c0e0da0d17acb5cc863fbe939211869e04e522c017171a0b71e91d5b6990b"</span>
+<span class="p">}</span>
+</code></pre></div>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://x.com/cashubtc" target="_blank" rel="noopener" title="x.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M357.2 48h70.6L273.6 224.2 455 464H313L201.7 318.6 74.5 464H3.8l164.9-188.5L-5.2 48h145.6l100.5 132.9zm-24.8 373.8h39.1L119.1 88h-42z"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.expand", "navigation.sections", "navigation.top", "search.highlight", "search.share", "toc.integrate", "content.code.copy", "content.tabs.link", "announce.dismiss"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

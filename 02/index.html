@@ -597,30 +597,13 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#keyset-id-v2" class="md-nav__link">
+  <a href="#keyset-id-v3" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Keyset ID V2
+        Keyset ID V3
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="Keyset ID V2">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#v1-keysets-deprecated" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        V1 Keysets (deprecated)
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
         
@@ -1011,7 +994,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../11/" class="md-nav__link">
+      <a href="../11.md" class="md-nav__link">
         
   
   
@@ -1039,7 +1022,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../12/" class="md-nav__link">
+      <a href="../12.md" class="md-nav__link">
         
   
   
@@ -1095,7 +1078,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../14/" class="md-nav__link">
+      <a href="../14.md" class="md-nav__link">
         
   
   
@@ -1635,46 +1618,49 @@
 <p>Here, the <code>//</code> operator in <code>(sum_fees + 999) // 1000</code> denotes an integer division operator (aka floor division operator) that rounds down <code>sum_fees + 999</code> to the next lower integer. Alternatively, we could round up the sum using a floating point division with <code>ceil(sum_fees / 1000)</code> although it is not recommended to do so due to the non-deterministic behavior of floating point division.</p>
 <p>Notice that since transactions can spend inputs from different keysets, the sum considers the fee for each <code>Proof</code> indexed by the keyset ID individually.</p>
 <h3 id="deriving-the-keyset-id">Deriving the keyset ID<a class="headerlink" href="#deriving-the-keyset-id" title="Permanent link">&para;</a></h3>
-<h4 id="keyset-id-v2">Keyset ID V2<a class="headerlink" href="#keyset-id-v2" title="Permanent link">&para;</a></h4>
-<p>Keyset IDs are 33 byte hex strings with a version byte (two hexadecimal characters). The currently used version byte is <code>01</code>.</p>
-<p>Keyset IDs are derived from public data. To derive the keyset ID of a keyset, execute the following steps:</p>
-<div class="codehilite"><pre><span></span><code><span class="mf">1</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">sort</span><span class="w"> </span><span class="n">public</span><span class="w"> </span><span class="n">keys</span><span class="w"> </span><span class="n">by</span><span class="w"> </span><span class="n">their</span><span class="w"> </span><span class="n">amount</span><span class="w"> </span><span class="n">in</span><span class="w"> </span><span class="nb">asc</span><span class="kr">end</span><span class="n">ing</span><span class="w"> </span><span class="n">numerical</span><span class="w"> </span><span class="ow">or</span><span class="n">der</span>
-<span class="mf">2</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">concatenate</span><span class="w"> </span><span class="n">each</span><span class="w"> </span><span class="n">amount</span><span class="w"> </span><span class="ow">and</span><span class="w"> </span><span class="n">its</span><span class="w"> </span><span class="n">corresponding</span><span class="w"> </span><span class="n">lowercase</span><span class="w"> </span><span class="n">public</span><span class="w"> </span><span class="n">key</span><span class="w"> </span><span class="n">hex</span><span class="w"> </span><span class="n">string</span><span class="w"> </span><span class="p">(</span><span class="n">as</span><span class="w"> </span><span class="s">"amount:publickey_hex"</span><span class="p">)</span><span class="w"> </span><span class="kr">to</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="nb">sin</span><span class="n">gle</span><span class="w"> </span><span class="n">byte</span><span class="w"> </span><span class="n">array</span><span class="p">,</span><span class="w"> </span><span class="n">separating</span><span class="w"> </span><span class="n">each</span><span class="w"> </span><span class="n">pair</span><span class="w"> </span><span class="n">with</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="n">comma</span><span class="w"> </span><span class="p">(</span><span class="s">","</span><span class="p">)</span>
-<span class="mf">3</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">add</span><span class="w"> </span><span class="n">the</span><span class="w"> </span><span class="n">lowercase</span><span class="w"> </span><span class="n">UTF8</span><span class="o">-</span><span class="n">encoded</span><span class="w"> </span><span class="n">unit</span><span class="w"> </span><span class="n">string</span><span class="w"> </span><span class="n">prefixed</span><span class="w"> </span><span class="n">with</span><span class="w"> </span><span class="s">"|unit:"</span><span class="w"> </span><span class="kr">to</span><span class="w"> </span><span class="n">the</span><span class="w"> </span><span class="n">byte</span><span class="w"> </span><span class="n">array</span><span class="w"> </span><span class="p">(</span><span class="n">e</span><span class="mf">.</span><span class="n">g</span><span class="mf">.</span><span class="w"> </span><span class="s">"|unit:sat"</span><span class="p">)</span>
-<span class="mf">4</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="kr">If</span><span class="w"> </span><span class="kr">input</span><span class="n">_fee_ppk</span><span class="w"> </span><span class="n">is</span><span class="w"> </span><span class="n">specified</span><span class="w"> </span><span class="ow">and</span><span class="w"> </span><span class="n">non</span><span class="o">-</span><span class="n">zero</span><span class="p">,</span><span class="w"> </span><span class="n">add</span><span class="w"> </span><span class="n">the</span><span class="w"> </span><span class="n">UTF8</span><span class="o">-</span><span class="n">encoded</span><span class="w"> </span><span class="n">string</span><span class="w"> </span><span class="n">prefixed</span><span class="w"> </span><span class="n">with</span><span class="w"> </span><span class="s">"|input_fee_ppk:"</span><span class="w"> </span><span class="p">(</span><span class="n">e</span><span class="mf">.</span><span class="n">g</span><span class="mf">.</span><span class="w"> </span><span class="s">"|input_fee_ppk:100"</span><span class="p">)</span><span class="mf">.</span><span class="w"> </span><span class="kr">If</span><span class="w"> </span><span class="kr">input</span><span class="n">_fee_ppk</span><span class="w"> </span><span class="n">is</span><span class="w"> </span><span class="n">omitted</span><span class="p">,</span><span class="w"> </span><span class="n">null</span><span class="p">,</span><span class="w"> </span><span class="ow">or</span><span class="w"> </span><span class="mf">0</span><span class="p">,</span><span class="w"> </span><span class="n">it</span><span class="w"> </span><span class="n">MUST</span><span class="w"> </span><span class="n">be</span><span class="w"> </span><span class="n">omitted</span><span class="w"> </span><span class="n">from</span><span class="w"> </span><span class="n">the</span><span class="w"> </span><span class="n">preimage</span><span class="mf">.</span>
-<span class="mf">5</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="kr">If</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="n">final</span><span class="w"> </span><span class="nb">exp</span><span class="n">iration</span><span class="w"> </span><span class="n">is</span><span class="w"> </span><span class="n">specified</span><span class="p">,</span><span class="w"> </span><span class="n">add</span><span class="w"> </span><span class="n">the</span><span class="w"> </span><span class="n">UTF8</span><span class="o">-</span><span class="n">encoded</span><span class="w"> </span><span class="n">string</span><span class="w"> </span><span class="n">prefixed</span><span class="w"> </span><span class="n">with</span><span class="w"> </span><span class="s">"|final_expiry:"</span><span class="w"> </span><span class="p">(</span><span class="n">e</span><span class="mf">.</span><span class="n">g</span><span class="mf">.</span><span class="w"> </span><span class="s">"|final_expiry:1896187313"</span><span class="p">)</span>
-<span class="mf">6</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">HASH_SHA256</span><span class="w"> </span><span class="n">the</span><span class="w"> </span><span class="n">concatenated</span><span class="w"> </span><span class="n">byte</span><span class="w"> </span><span class="n">array</span>
-<span class="mf">7</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">prefix</span><span class="w"> </span><span class="n">it</span><span class="w"> </span><span class="n">with</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="n">keyset</span><span class="w"> </span><span class="n">ID</span><span class="w"> </span><span class="n">version</span><span class="w"> </span><span class="n">byte</span><span class="w"> </span><span class="s">"01"</span>
+<p>Three keyset ID versions are defined: V3 (version byte <code>02</code>, current), V2 (<code>01</code>) and V1 (<code>00</code>), both deprecated and specified in <a href="../legacy/02/">legacy NUT-02</a>.</p>
+<h4 id="keyset-id-v3">Keyset ID V3<a class="headerlink" href="#keyset-id-v3" title="Permanent link">&para;</a></h4>
+<p>V3 keyset IDs are 33 byte hex strings with version byte <code>02</code>. V3 identifies keysets that use the BLS12-381 blinding protocol defined in <a href="../00/#pairing-based-bls-blind-signatures">Pairing-based BLS blind signatures</a>.</p>
+<p>A <strong>v3 keyset</strong> is one with version byte <code>02</code>; <strong>pre-v3 keysets</strong> have version byte <code>00</code> or <code>01</code>. A keyset with any other version byte <strong>MUST NOT</strong> be used.</p>
+<p>For keysets with version byte <code>02</code>, the <code>unit</code> string <strong>MUST</strong> match <code>[a-z0-9_-]+</code>.</p>
+<p>Keyset IDs are derived from public data. The preimage is built over raw bytes:</p>
+<div class="codehilite"><pre><span></span><code><span class="nv">keys</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="nv">each</span><span class="w"> </span><span class="nv">key</span><span class="w"> </span><span class="nv">of</span><span class="w"> </span><span class="nv">the</span><span class="w"> </span><span class="nv">keyset</span>,<span class="w"> </span><span class="nv">in</span><span class="w"> </span><span class="nv">ascending</span><span class="w"> </span><span class="nv">numerical</span><span class="w"> </span><span class="nv">order</span><span class="w"> </span><span class="nv">of</span><span class="w"> </span><span class="nv">amount</span>:
+<span class="w">         </span><span class="nv">len32</span><span class="ss">(</span><span class="nv">amount</span><span class="ss">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nv">amount</span>
+<span class="w">         </span><span class="o">||</span><span class="w"> </span><span class="nv">len32</span><span class="ss">(</span><span class="nv">pubkey</span><span class="ss">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nv">pubkey</span>
+
+<span class="nv">preimage</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">len32</span><span class="ss">(</span><span class="nv">keys</span><span class="ss">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nv">keys</span>
+<span class="w">           </span><span class="o">||</span><span class="w"> </span><span class="nv">len32</span><span class="ss">(</span><span class="nv">unit</span><span class="ss">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nv">unit</span>
+<span class="w">           </span><span class="o">||</span><span class="w"> </span><span class="nv">len32</span><span class="ss">(</span><span class="nv">fee</span><span class="ss">)</span><span class="w">  </span><span class="o">||</span><span class="w"> </span><span class="nv">fee</span>
 </code></pre></div>
 
+<p>The keyset ID is the hex-encoded SHA256 hash of the preimage, prefixed with the keyset ID version byte <code>02</code>.</p>
+<p>Where:</p>
+<ul>
+<li><code>||</code> denotes byte concatenation and <code>len32(x)</code> is the 32-bit (4-byte) big-endian length of the byte array <code>x</code> in bytes.</li>
+<li><code>amount</code> and <code>fee</code> are canonical minimal big-endian bytes (e.g. <code>0</code> -&gt; empty byte array, <code>1</code> -&gt; <code>0x01</code>, <code>256</code> -&gt; <code>0x0100</code>).</li>
+<li><code>pubkey</code> is the compressed BLS12-381 G2 public key as raw bytes (96 bytes).</li>
+<li><code>unit</code> is the UTF-8 encoded unit string, matching <code>[a-z0-9_-]+</code>.</li>
+<li><code>fee</code> is the keyset's <code>input_fee_ppk</code>; when <code>input_fee_ppk</code> is omitted, null, or <code>0</code>, <code>fee</code> is the empty byte array. The length prefix is always present, so an empty <code>fee</code> contributes <code>len32(fee) || fee</code> = <code>00 00 00 00</code>.</li>
+</ul>
 <p>An example implementation in Python:</p>
-<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">derive_keyset_id_v2</span><span class="p">(</span><span class="n">keys</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">PublicKey</span><span class="p">],</span> <span class="n">unit</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">input_fee_ppk</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">final_expiry</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">derive_keyset_id_v3</span><span class="p">(</span><span class="n">keys</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">G2PublicKey</span><span class="p">],</span> <span class="n">unit</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">input_fee_ppk</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">minimal_be</span><span class="p">(</span><span class="n">n</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bytes</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">n</span><span class="o">.</span><span class="n">to_bytes</span><span class="p">((</span><span class="n">n</span><span class="o">.</span><span class="n">bit_length</span><span class="p">()</span> <span class="o">+</span> <span class="mi">7</span><span class="p">)</span> <span class="o">//</span> <span class="mi">8</span><span class="p">,</span> <span class="s2">"big"</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">framed</span><span class="p">(</span><span class="n">b</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bytes</span><span class="p">:</span>
+        <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="n">b</span><span class="p">)</span><span class="o">.</span><span class="n">to_bytes</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="s2">"big"</span><span class="p">)</span> <span class="o">+</span> <span class="n">b</span>
+
     <span class="n">sorted_keys</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">keys</span><span class="o">.</span><span class="n">items</span><span class="p">()))</span>
-    <span class="n">keyset_id_bytes</span> <span class="o">=</span> <span class="sa">b</span><span class="s2">","</span><span class="o">.</span><span class="n">join</span><span class="p">(</span>
-        <span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2">:</span><span class="si">{</span><span class="n">v</span><span class="o">.</span><span class="n">serialize</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">sorted_keys</span><span class="o">.</span><span class="n">items</span><span class="p">()]</span>
+    <span class="c1"># v.serialize() returns the compressed G2 bytes (96 bytes).</span>
+    <span class="n">keys_bytes</span> <span class="o">=</span> <span class="sa">b</span><span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span>
+        <span class="p">[</span><span class="n">framed</span><span class="p">(</span><span class="n">minimal_be</span><span class="p">(</span><span class="n">k</span><span class="p">))</span> <span class="o">+</span> <span class="n">framed</span><span class="p">(</span><span class="n">v</span><span class="o">.</span><span class="n">serialize</span><span class="p">())</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">sorted_keys</span><span class="o">.</span><span class="n">items</span><span class="p">()]</span>
     <span class="p">)</span>
-    <span class="n">keyset_id_bytes</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">"|unit:</span><span class="si">{</span><span class="n">unit</span><span class="si">}</span><span class="s2">"</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="s2">"utf-8"</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">input_fee_ppk</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">input_fee_ppk</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
-        <span class="n">keyset_id_bytes</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">"|input_fee_ppk:</span><span class="si">{</span><span class="n">input_fee_ppk</span><span class="si">}</span><span class="s2">"</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="s2">"utf-8"</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">final_expiry</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">final_expiry</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
-        <span class="n">keyset_id_bytes</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">"|final_expiry:</span><span class="si">{</span><span class="n">final_expiry</span><span class="si">}</span><span class="s2">"</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="s2">"utf-8"</span><span class="p">)</span>
-    <span class="k">return</span> <span class="s2">"01"</span> <span class="o">+</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">(</span><span class="n">keyset_id_bytes</span><span class="p">)</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()</span>
-</code></pre></div>
-
-<h5 id="v1-keysets-deprecated">V1 Keysets (deprecated)<a class="headerlink" href="#v1-keysets-deprecated" title="Permanent link">&para;</a></h5>
-<p>V1 keysets are 8 bytes long, including a version byte prefix <code>00</code>.</p>
-<div class="codehilite"><pre><span></span><code><span class="mf">1</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">sort</span><span class="w"> </span><span class="n">public</span><span class="w"> </span><span class="n">keys</span><span class="w"> </span><span class="n">by</span><span class="w"> </span><span class="n">their</span><span class="w"> </span><span class="n">amount</span><span class="w"> </span><span class="n">in</span><span class="w"> </span><span class="nb">asc</span><span class="kr">end</span><span class="n">ing</span><span class="w"> </span><span class="ow">or</span><span class="n">der</span>
-<span class="mf">2</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">concatenate</span><span class="w"> </span><span class="n">all</span><span class="w"> </span><span class="n">public</span><span class="w"> </span><span class="n">keys</span><span class="w"> </span><span class="kr">to</span><span class="w"> </span><span class="kr">on</span><span class="n">e</span><span class="w"> </span><span class="n">byte</span><span class="w"> </span><span class="n">array</span>
-<span class="mf">3</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">HASH_SHA256</span><span class="w"> </span><span class="n">the</span><span class="w"> </span><span class="n">concatenated</span><span class="w"> </span><span class="n">public</span><span class="w"> </span><span class="n">keys</span>
-<span class="mf">4</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">take</span><span class="w"> </span><span class="n">the</span><span class="w"> </span><span class="n">first</span><span class="w"> </span><span class="mf">14</span><span class="w"> </span><span class="n">characters</span><span class="w"> </span><span class="n">of</span><span class="w"> </span><span class="n">the</span><span class="w"> </span><span class="n">hex</span><span class="o">-</span><span class="n">encoded</span><span class="w"> </span><span class="n">hash</span>
-<span class="mf">5</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">prefix</span><span class="w"> </span><span class="n">it</span><span class="w"> </span><span class="n">with</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="n">keyset</span><span class="w"> </span><span class="n">ID</span><span class="w"> </span><span class="n">version</span><span class="w"> </span><span class="n">byte</span>
-</code></pre></div>
-
-<p>An example implementation in Python:</p>
-<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">derive_keyset_id_v1</span><span class="p">(</span><span class="n">keys</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">PublicKey</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-    <span class="n">sorted_keys</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">keys</span><span class="o">.</span><span class="n">items</span><span class="p">()))</span>
-    <span class="n">pubkeys_concat</span> <span class="o">=</span> <span class="sa">b</span><span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">([</span><span class="n">p</span><span class="o">.</span><span class="n">serialize</span><span class="p">()</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">sorted_keys</span><span class="o">.</span><span class="n">values</span><span class="p">()])</span>
-    <span class="k">return</span> <span class="s2">"00"</span> <span class="o">+</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">(</span><span class="n">pubkeys_concat</span><span class="p">)</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()[:</span><span class="mi">14</span><span class="p">]</span>
+    <span class="n">preimage</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">framed</span><span class="p">(</span><span class="n">keys_bytes</span><span class="p">)</span>
+        <span class="o">+</span> <span class="n">framed</span><span class="p">(</span><span class="n">unit</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="s2">"utf-8"</span><span class="p">))</span>
+        <span class="o">+</span> <span class="n">framed</span><span class="p">(</span><span class="n">minimal_be</span><span class="p">(</span><span class="n">input_fee_ppk</span> <span class="ow">or</span> <span class="mi">0</span><span class="p">))</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="s2">"02"</span> <span class="o">+</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">(</span><span class="n">preimage</span><span class="p">)</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()</span>
 </code></pre></div>
 
 <blockquote>
@@ -1716,16 +1702,16 @@ collide with any of the previously added keysets.</p>
 <div class="codehilite"><pre><span></span><code><span class="p">{</span>
 <span class="w">  </span><span class="nt">"keysets"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
 <span class="w">    </span><span class="p">{</span>
-<span class="w">      </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"015ba18a8adcd02e715a58358eb618da4a4b3791151a4bee5e968bb88406ccf76a"</span><span class="p">,</span>
-<span class="w">      </span><span class="nt">"unit"</span><span class="p">:</span><span class="w"> </span><span class="s2">"sat"</span><span class="p">,</span>
-<span class="w">      </span><span class="nt">"active"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
-<span class="w">      </span><span class="nt">"input_fee_ppk"</span><span class="p">:</span><span class="w"> </span><span class="mi">100</span><span class="p">,</span>
-<span class="w">      </span><span class="nt">"final_expiry"</span><span class="p">:</span><span class="w"> </span><span class="mi">2059210353</span>
-<span class="w">    </span><span class="p">},</span>
-<span class="w">    </span><span class="p">{</span>
-<span class="w">      </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"012fbb01a4e200c76df911eeba3b8fe1831202914b24664f4bccbd25852a6708f8"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"027f0dcd008156363a8418b88f38ddd5155a38c46a3f27c15c7eb40ec5f04cb4b3"</span><span class="p">,</span>
 <span class="w">      </span><span class="nt">"unit"</span><span class="p">:</span><span class="w"> </span><span class="s2">"sat"</span><span class="p">,</span>
 <span class="w">      </span><span class="nt">"active"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"input_fee_ppk"</span><span class="p">:</span><span class="w"> </span><span class="mi">100</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"final_expiry"</span><span class="p">:</span><span class="w"> </span><span class="mi">2000000000</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"022546ab0a2dee9f79510f4e20a4e3d9e894a97361047c594902573a7e64f9d701"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"unit"</span><span class="p">:</span><span class="w"> </span><span class="s2">"sat"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"active"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
 <span class="w">      </span><span class="nt">"input_fee_ppk"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
 <span class="w">      </span><span class="nt">"final_expiry"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span>
 <span class="w">    </span><span class="p">}</span>
@@ -1737,29 +1723,30 @@ collide with any of the previously added keysets.</p>
 <p>To receive the public keys of a specific keyset, a wallet can call the <code>GET /v1/keys/{keyset_id}</code> endpoint where <code>keyset_id</code> is the keyset ID.</p>
 <h3 id="example">Example<a class="headerlink" href="#example" title="Permanent link">&para;</a></h3>
 <p>Request of <code>Alice</code>:</p>
-<p>We request the keys for the keyset <code>015ba18a8adcd02e715a58358eb618da4a4b3791151a4bee5e968bb88406ccf76a</code>.</p>
-<div class="codehilite"><pre><span></span><code><span class="err">GET https://mint.host:3338/v1/keys/015ba18a8adcd02e715a58358eb618da4a4b3791151a4bee5e968bb88406ccf76a</span>
+<p>We request the keys for the keyset <code>027f0dcd008156363a8418b88f38ddd5155a38c46a3f27c15c7eb40ec5f04cb4b3</code>.</p>
+<div class="codehilite"><pre><span></span><code><span class="err">GET https://mint.host:3338/v1/keys/027f0dcd008156363a8418b88f38ddd5155a38c46a3f27c15c7eb40ec5f04cb4b3</span>
 </code></pre></div>
 
 <p>With curl:</p>
-<div class="codehilite"><pre><span></span><code>curl<span class="w"> </span>-X<span class="w"> </span>GET<span class="w"> </span>https://mint.host:3338/v1/keys/015ba18a8adcd02e715a58358eb618da4a4b3791151a4bee5e968bb88406ccf76a
+<div class="codehilite"><pre><span></span><code>curl<span class="w"> </span>-X<span class="w"> </span>GET<span class="w"> </span>https://mint.host:3338/v1/keys/027f0dcd008156363a8418b88f38ddd5155a38c46a3f27c15c7eb40ec5f04cb4b3
 </code></pre></div>
 
 <p>Response of <code>Bob</code> (same as <a href="../01/">NUT-01</a>):</p>
 <div class="codehilite"><pre><span></span><code><span class="p">{</span>
-<span class="w">  </span><span class="nt">"keysets"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span>
-<span class="w">    </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"009a1f293253e41e"</span><span class="p">,</span>
-<span class="w">    </span><span class="nt">"unit"</span><span class="p">:</span><span class="w"> </span><span class="s2">"sat"</span><span class="p">,</span>
-<span class="w">    </span><span class="nt">"active"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
-<span class="w">    </span><span class="nt">"input_fee_ppk"</span><span class="p">:</span><span class="w"> </span><span class="mi">100</span><span class="p">,</span>
-<span class="w">    </span><span class="nt">"keys"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<span class="w">        </span><span class="nt">"1"</span><span class="p">:</span><span class="w"> </span><span class="s2">"02194603ffa36356f4a56b7df9371fc3192472351453ec7398b8da8117e7c3e104"</span><span class="p">,</span>
-<span class="w">        </span><span class="nt">"2"</span><span class="p">:</span><span class="w"> </span><span class="s2">"03b0f36d6d47ce14df8a7be9137712c42bcdd960b19dd02f1d4a9703b1f31d7513"</span><span class="p">,</span>
-<span class="w">        </span><span class="nt">"4"</span><span class="p">:</span><span class="w"> </span><span class="s2">"0366be6e026e42852498efb82014ca91e89da2e7a5bd3761bdad699fa2aec9fe09"</span><span class="p">,</span>
-<span class="w">        </span><span class="nt">"8"</span><span class="p">:</span><span class="w"> </span><span class="s2">"0253de5237f189606f29d8a690ea719f74d65f617bb1cb6fbea34f2bc4f930016d"</span><span class="p">,</span>
-<span class="w">        </span><span class="err">...</span>
-<span class="w">    </span><span class="p">},</span>
-<span class="w">  </span><span class="p">},</span><span class="w"> </span><span class="err">...</span>
+<span class="w">  </span><span class="nt">"keysets"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"027f0dcd008156363a8418b88f38ddd5155a38c46a3f27c15c7eb40ec5f04cb4b3"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"unit"</span><span class="p">:</span><span class="w"> </span><span class="s2">"sat"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"active"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"input_fee_ppk"</span><span class="p">:</span><span class="w"> </span><span class="mi">100</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"final_expiry"</span><span class="p">:</span><span class="w"> </span><span class="mi">2000000000</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"keys"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">"1"</span><span class="p">:</span><span class="w"> </span><span class="s2">"8d0273f6bf31ed37c3b8d68083ec3d8e20b5f2cc170fa24b9b5be35b34ed013f9a921f1cad1644d4bdb14674247234c8049cd1dbb2d2c3581e54c088135fef36505a6823d61b859437bfc79b617030dc8b40e32bad1fa85b9c0f368af6d38d3c"</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"2"</span><span class="p">:</span><span class="w"> </span><span class="s2">"8bf78a97086750eb166986ed8e428ca1d23ae3bbf8b2ee67451d7dd84445311e8bc8ab558b0bc008199f577195fc39b7152110e866f1a6e8c5348f6e005dbd93de671b7d0fbfa04d6614bcdd27a3cb2a70f0deacb3608ba95226268481a0be7c"</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"4"</span><span class="p">:</span><span class="w"> </span><span class="s2">"8c60dae92451206390e30b5daa7151d63624dee496753c87dd54eadc92dc9602081fae02a1a53bac97e984a571923a5d0a29e38da2d42fd4712052800c7c8dd6e94fd9f506e946068aaac799d60b94c2d7515769ffdd32ea95d3910330ec47de"</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"8"</span><span class="p">:</span><span class="w"> </span><span class="s2">"a55dafcdf339360f74e3fd32296d062d5e36db3c2570e13a889b38502c0ff71864b19e324bc9c661c29b07c9cc378b5919c1656979648d7c3ef4bd6501fcc96490a34e47fe25afc8b14d60f1c3772138acaf8a0a5e4f940f57206eba74fdc973"</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
 <span class="w">  </span><span class="p">]</span>
 <span class="p">}</span>
 </code></pre></div>

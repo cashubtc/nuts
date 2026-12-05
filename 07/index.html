@@ -893,7 +893,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../11/" class="md-nav__link">
+      <a href="../11.md" class="md-nav__link">
         
   
   
@@ -921,7 +921,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../12/" class="md-nav__link">
+      <a href="../12.md" class="md-nav__link">
         
   
   
@@ -977,7 +977,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../14/" class="md-nav__link">
+      <a href="../14.md" class="md-nav__link">
         
   
   
@@ -1483,7 +1483,7 @@
 
 <h1 id="nut-07-token-state-check">NUT-07: Token state check<a class="headerlink" href="#nut-07-token-state-check" title="Permanent link">&para;</a></h1>
 <p><code>optional</code></p>
-<p><code>used in: NUT-17, NUT-11, NUT-14</code></p>
+<p><code>used in: NUT-17</code></p>
 <hr />
 <p>With the token state check, wallets can ask the mint whether a specific proof is already spent and whether it is in-flight in a transaction. Wallets can also request the witness data that was used to spend a proof.</p>
 <h2 id="token-states">Token states<a class="headerlink" href="#token-states" title="Permanent link">&para;</a></h2>
@@ -1511,7 +1511,7 @@
 <span class="p">}</span>
 </code></pre></div>
 
-<p>Where the elements of the array in <code>Ys</code> are the hexadecimal representation of the compressed point <code>Y = hash_to_curve(secret)</code> of the <code>Proof</code> to check (see <a href="../00/">NUT-00</a>).</p>
+<p>Where the elements of the array in <code>Ys</code> are the hexadecimal representation of the compressed point <code>Y</code> of each <code>Proof</code> to check, computed with the hash-to-curve function of the proof's keyset: <code>Y = hash_to_curve_G1(x)</code> over the <a href="../00/#secret-bytes">secret bytes</a>, a compressed BLS12-381 G1 point (48 bytes / 96 hex characters), on a v3 keyset, and <a href="../legacy/00/#hash_to_curvex-bytes---curve-point-y"><code>hash_to_curve</code></a> on a pre-v3 one.</p>
 <p><strong>Response</strong> of <code>Bob</code>:</p>
 <p><code>Bob</code> responds with a <code>PostCheckStateResponse</code>:</p>
 <div class="codehilite"><pre><span></span><code><span class="p">{</span>
@@ -1519,7 +1519,8 @@
 <span class="w">    </span><span class="p">{</span>
 <span class="w">      </span><span class="nt">"Y"</span><span class="p">:</span><span class="w"> </span><span class="err">&lt;hex_s</span><span class="kc">tr</span><span class="err">&gt;</span><span class="p">,</span>
 <span class="w">      </span><span class="nt">"state"</span><span class="p">:</span><span class="w"> </span><span class="err">&lt;s</span><span class="kc">tr</span><span class="err">_e</span><span class="kc">nu</span><span class="err">m</span><span class="p">[</span><span class="err">STATE</span><span class="p">]</span><span class="err">&gt;</span><span class="p">,</span>
-<span class="w">      </span><span class="nt">"witness"</span><span class="p">:</span><span class="w"> </span><span class="err">&lt;s</span><span class="kc">tr</span><span class="err">|</span><span class="kc">null</span><span class="err">&gt;</span>
+<span class="w">      </span><span class="nt">"witness"</span><span class="p">:</span><span class="w"> </span><span class="err">&lt;s</span><span class="kc">tr</span><span class="err">|</span><span class="kc">null</span><span class="err">&gt;</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"input_digest"</span><span class="p">:</span><span class="w"> </span><span class="err">&lt;hex_s</span><span class="kc">tr</span><span class="err">|</span><span class="kc">null</span><span class="err">&gt;</span>
 <span class="w">    </span><span class="p">},</span>
 <span class="w">    </span><span class="err">...</span>
 <span class="w">  </span><span class="p">]</span>
@@ -1530,13 +1531,14 @@
 <ul>
 <li><code>Y</code> corresponds to the <code>Proof</code> checked in the request.</li>
 <li><code>state</code> is an enum string field with possible values <code>"UNSPENT"</code>, <code>"PENDING"</code>, <code>"SPENT"</code></li>
-<li><code>witness</code> is the serialized witness data that was used to spend the <code>Proof</code> if the token has a <a href="../10/">NUT-10</a> spending condition that requires a witness such as in the case of P2PK (<a href="../11/">NUT-11</a>) or HTLCs (<a href="../14/">NUT-14</a>).</li>
+<li><code>witness</code> is the serialized witness data that was used to spend the <code>Proof</code>, present while <code>PENDING</code> or <code>SPENT</code>. A pre-v3 proof follows <a href="../legacy/07/">legacy NUT-07</a>.</li>
+<li><code>input_digest</code> is the proof's <a href="../00/#the-transaction-transcript">input digest</a> in the transaction that spends it, 32 bytes as hex, present with a v3 <code>witness</code> and null otherwise.</li>
 </ul>
-<p>With curl:</p>
+<p>Example, with curl, for the input spent in the <a href="../tests/00-tests/#transaction-transcripts">NUT-00 swap vector</a>:</p>
 <p><strong>Request</strong> of <code>Alice</code>:</p>
 <div class="codehilite"><pre><span></span><code>curl<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>https://mint.host:3338/v1/checkstate<span class="w"> </span>-H<span class="w"> </span><span class="s1">'Content-Type: application/json'</span><span class="w"> </span>-d<span class="w"> </span><span class="s1">'{</span>
 <span class="s1">  "Ys": [</span>
-<span class="s1">    "02599b9ea0a1ad4143706c2a5a4a568ce442dd4313e1cf1f7f0b58a317c1a355ee"</span>
+<span class="s1">    "90f53b3088936b80ecfcc065a0746c5c1843ffd4527dbe3b9aba5a6109aed338ddc0f109511e9dfd37342aa99dd816d8"</span>
 <span class="s1">  ]</span>
 <span class="s1">}'</span>
 </code></pre></div>
@@ -1545,15 +1547,15 @@
 <div class="codehilite"><pre><span></span><code><span class="p">{</span>
 <span class="w">  </span><span class="nt">"states"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
 <span class="w">    </span><span class="p">{</span>
-<span class="w">      </span><span class="nt">"Y"</span><span class="p">:</span><span class="w"> </span><span class="s2">"02599b9ea0a1ad4143706c2a5a4a568ce442dd4313e1cf1f7f0b58a317c1a355ee"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"Y"</span><span class="p">:</span><span class="w"> </span><span class="s2">"90f53b3088936b80ecfcc065a0746c5c1843ffd4527dbe3b9aba5a6109aed338ddc0f109511e9dfd37342aa99dd816d8"</span><span class="p">,</span>
 <span class="w">      </span><span class="nt">"state"</span><span class="p">:</span><span class="w"> </span><span class="s2">"SPENT"</span><span class="p">,</span>
-<span class="w">      </span><span class="nt">"witness"</span><span class="p">:</span><span class="w"> </span><span class="s2">"{\"signatures\": [\"b2cf120a49cb1ac3cb32e1bf5ccb6425e0a8372affdc1d41912ca35c13908062f269c0caa53607d4e1ac4c8563246c4c8a869e6ee124ea826fd4746f3515dc1e\"]}"</span>
+<span class="w">      </span><span class="nt">"witness"</span><span class="p">:</span><span class="w"> </span><span class="s2">"{\"signatures\":[\"3c2ce5dc36aea01a9b9f44287ef12e67a7fb0e0113720c3a000b5942835426e6635b09c087dbd30bde77ddf03b43b87858b3d2bf29d4b3ca7895f73e4839d3c2\"]}"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"input_digest"</span><span class="p">:</span><span class="w"> </span><span class="s2">"88a664e4f25fbd76baf5846221aa8f9d95beb0341f67d5458332e4f6809abcde"</span>
 <span class="w">    </span><span class="p">}</span>
 <span class="w">  </span><span class="p">]</span>
 <span class="p">}</span>
 </code></pre></div>
 
-<p>Where <code>Y</code> belongs to the provided <code>Proof</code> to check in the request, <code>state</code> indicates its state, and <code>witness</code> is the witness data that was potentially provided in a previous spend operation (can be empty).</p>
 <h2 id="mint-info-setting">Mint info setting<a class="headerlink" href="#mint-info-setting" title="Permanent link">&para;</a></h2>
 <p>The <a href="../06/">NUT-06</a> <code>nuts</code> object indicates support for this feature:</p>
 <div class="codehilite"><pre><span></span><code><span class="p">{</span>

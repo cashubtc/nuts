@@ -774,7 +774,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../11/" class="md-nav__link">
+      <a href="../11.md" class="md-nav__link">
         
   
   
@@ -802,7 +802,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../12/" class="md-nav__link">
+      <a href="../12.md" class="md-nav__link">
         
   
   
@@ -858,7 +858,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../14/" class="md-nav__link">
+      <a href="../14.md" class="md-nav__link">
         
   
   
@@ -1242,6 +1242,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#nutroot-blind-authentication-v3-keysets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Nutroot blind authentication (v3 keysets)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#mint" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1252,17 +1263,6 @@
   
     <nav class="md-nav" aria-label="Mint">
       <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#dleqs" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        DLEQs
-      
-    </span>
-  </a>
-  
-</li>
         
           <li class="md-nav__item">
   <a href="#signaling-protected-endpoints-and-settings" class="md-nav__link">
@@ -1561,7 +1561,7 @@
 
 <h1 id="nut-22-blind-authentication">NUT-22: Blind Authentication<a class="headerlink" href="#nut-22-blind-authentication" title="Permanent link">&para;</a></h1>
 <p><code>optional</code></p>
-<p><code>depends on: NUT-21, NUT-12</code></p>
+<p><code>depends on: NUT-21</code></p>
 <hr />
 <p>This NUT defines a blind authentication scheme that allows mint operators to limit the use of their mint to a set of authorized users while still providing privacy within that anonymity set.</p>
 <p>We use two authentication schemes in conjunction: <em>clear authentication</em> using an external OpenID Connect / OAuth 2.0 service (described in <a href="../21/">NUT-21</a>), and <em>blind authentication</em> with the mint to access its resources. A user's wallet first needs to obtain a clear authentication token (CAT) from an OpenID Connect authority that the mint selected, which is not the subject of this specification. Once the user has obtained the CAT from the OpenID Connect service, they can use it to obtain multiple blind authentication tokens (BAT) from the mint. We describe this process in this document.</p>
@@ -1628,10 +1628,10 @@
 <div class="codehilite"><pre><span></span><code><span class="p">{</span>
 <span class="w">  </span><span class="nt">"keysets"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
 <span class="w">    </span><span class="p">{</span>
-<span class="w">      </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"000e479673849bf6"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"0245806e75095be59688cdbedb9493988f011dd767ed52f4add9bc845bdebb6574"</span><span class="p">,</span>
 <span class="w">      </span><span class="nt">"unit"</span><span class="p">:</span><span class="w"> </span><span class="s2">"auth"</span><span class="p">,</span>
 <span class="w">      </span><span class="nt">"keys"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<span class="w">        </span><span class="nt">"1"</span><span class="p">:</span><span class="w"> </span><span class="s2">"024ec000e31e230e4c59760def29601557c0b1650617dc8f38d3b2cfd21ad0351b"</span>
+<span class="w">        </span><span class="nt">"1"</span><span class="p">:</span><span class="w"> </span><span class="s2">"8d0273f6bf31ed37c3b8d68083ec3d8e20b5f2cc170fa24b9b5be35b34ed013f9a921f1cad1644d4bdb14674247234c8049cd1dbb2d2c3581e54c088135fef36505a6823d61b859437bfc79b617030dc8b40e32bad1fa85b9c0f368af6d38d3c"</span>
 <span class="w">      </span><span class="p">}</span>
 <span class="w">    </span><span class="p">}</span>
 <span class="w">  </span><span class="p">]</span>
@@ -1671,17 +1671,12 @@
 <p>The wallet un-blinds the response to obtain the signatures <code>C</code> as described in <a href="../00/">NUT-00</a>. It then stores the resulting <code>AuthProofs</code> in its database:</p>
 <div class="codehilite"><pre><span></span><code><span class="p">{</span>
 <span class="w">  </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="err">&lt;hex_s</span><span class="kc">tr</span><span class="err">&gt;</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">"secret"</span><span class="p">:</span><span class="w"> </span><span class="err">&lt;s</span><span class="kc">tr</span><span class="err">&gt;</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">"C"</span><span class="p">:</span><span class="w"> </span><span class="err">&lt;hex_s</span><span class="kc">tr</span><span class="err">&gt;</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">"dleq"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="nt">"e"</span><span class="p">:</span><span class="w"> </span><span class="err">&lt;s</span><span class="kc">tr</span><span class="err">&gt;</span><span class="p">,</span>
-<span class="w">    </span><span class="nt">"s"</span><span class="p">:</span><span class="w"> </span><span class="err">&lt;s</span><span class="kc">tr</span><span class="err">&gt;</span><span class="p">,</span>
-<span class="w">    </span><span class="nt">"r"</span><span class="p">:</span><span class="w"> </span><span class="err">&lt;s</span><span class="kc">tr</span><span class="err">&gt;</span>
-<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="nt">"secret"</span><span class="p">:</span><span class="w"> </span><span class="err">&lt;hex_s</span><span class="kc">tr</span><span class="err">&gt;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"C"</span><span class="p">:</span><span class="w"> </span><span class="err">&lt;hex_s</span><span class="kc">tr</span><span class="err">&gt;</span>
 <span class="p">}</span>
 </code></pre></div>
 
-<p>To prevent pinning, wallets MUST validate the DLEQ proofs <code>dleq</code> as defined in <a href="../12/">NUT-12</a>. Should <code>AuthProofs</code> be sent to another user of the mint, it MUST include the <code>dleq</code> proof so that the receiving user can validate it.</p>
+<p>Wallets verify <code>C</code> by the <a href="../00/#pairing-based-bls-blind-signatures">pairing equality</a>.</p>
 <h2 id="using-blind-authentication-tokens">Using blind authentication tokens<a class="headerlink" href="#using-blind-authentication-tokens" title="Permanent link">&para;</a></h2>
 <p>The wallet checks the <code>MintBlindAuthSetting</code> of the mint to determine which endpoints require blind authentication. Similar to <code>NUT-21</code>, the wallet performs a match on the <code>protected_endpoints</code> in the <code>MintBlindAuthSetting</code> before attempting a request to one of the mint's endpoints. If the match is positive, the wallet needs to add a blind authentication token (BAT) to the request header.</p>
 <h3 id="serialization">Serialization<a class="headerlink" href="#serialization" title="Permanent link">&para;</a></h3>
@@ -1691,10 +1686,6 @@
 
 <p>This string is a BAT.</p>
 <p>Note that <code>base64url</code> strings may have padding characters (usually <code>=</code>) at the end, which can be omitted. Mints <strong>MUST</strong> accept and decode both padded and unpadded forms.</p>
-<blockquote>
-<p>[!CAUTION]</p>
-<p>To protect the privacy of the wallet, the BAT MUST NOT contain the <code>dleq</code> proof when it is sent to the mint in the request header.</p>
-</blockquote>
 <h3 id="request-header">Request header<a class="headerlink" href="#request-header" title="Permanent link">&para;</a></h3>
 <p>We add this serialized BAT to the request header:</p>
 <div class="codehilite"><pre><span></span><code>Blind-auth: &lt;BAT&gt;
@@ -1702,9 +1693,35 @@
 
 <p>and make the request as we usually would.</p>
 <p><code>AuthProofs</code> are single-use. The wallet MUST delete the <code>AuthProof</code> after a successful request, and SHOULD delete it even if the request results in an error. If the wallet runs out of <code>AuthProofs</code>, it can <a href="#minting-blind-authentication-tokens">mint new ones</a> using its clear authentication token (CAT).</p>
+<h2 id="nutroot-blind-authentication-v3-keysets">Nutroot blind authentication (v3 keysets)<a class="headerlink" href="#nutroot-blind-authentication-v3-keysets" title="Permanent link">&para;</a></h2>
+<p>A BAT's <code>secret</code> is the <a href="../00/#secret-bytes">point secret</a> of a fresh random keypair per BAT. A BAT signs the request it authorizes, as a <strong>request transcript</strong>. A BAT on a pre-v3 keyset follows <a href="../legacy/22/">legacy NUT-22</a>.</p>
+<p>The transcript holds exactly one authorized-request container (<code>0xF1</code>, <a href="../00/#the-transaction-transcript">NUT-00</a>), its fields <code>01</code> method, <code>02</code> target and <code>03</code> body hash encoded as:</p>
+<ul>
+<li>method: the HTTP method, uppercase ASCII bytes</li>
+<li>target: the request path relative to the mint URL (the endpoint path, eg <code>/v1/swap</code>), plus the query if present, as sent, UTF-8 bytes</li>
+<li>body hash: <code>SHA256</code> over the request body bytes with any content-coding removed; a request without a body hashes the empty byte string</li>
+</ul>
+<p>Its digest is:</p>
+<div class="codehilite"><pre><span></span><code>request_digest = SHA256(authorized_request_container)
+message        = tagged_hash("Cashu_AuthorizedRequest", request_digest)
+</code></pre></div>
+
+<p><code>tagged_hash</code> is <a href="../00/#tagged-hashes">NUT-00</a>'s.</p>
+<p>The serialized <code>AuthProof</code> carries a required <code>witness</code>, the <a href="../00/#key-path">key path</a> shape: one BIP-340 signature over <code>message</code> by the secret's key. The mint MUST reject a version <code>02</code> BAT whose witness is missing or invalid.</p>
+<p>See the <a href="../tests/22-tests/">test vectors</a> for a worked request transcript.</p>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="err">&lt;hex_s</span><span class="kc">tr</span><span class="err">&gt;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"secret"</span><span class="p">:</span><span class="w"> </span><span class="err">&lt;hex_s</span><span class="kc">tr</span><span class="err">&gt;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"C"</span><span class="p">:</span><span class="w"> </span><span class="err">&lt;hex_s</span><span class="kc">tr</span><span class="err">&gt;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"witness"</span><span class="p">:</span><span class="w"> </span><span class="s2">"{\"signatures\": [&lt;hex_str&gt;]}"</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<blockquote>
+<p>[!WARNING]
+An intermediary that rewrites the request body, eg a proxy that re-encodes JSON, invalidates the witness.</p>
+</blockquote>
 <h2 id="mint">Mint<a class="headerlink" href="#mint" title="Permanent link">&para;</a></h2>
-<h3 id="dleqs">DLEQs<a class="headerlink" href="#dleqs" title="Permanent link">&para;</a></h3>
-<p>The mint MUST return DLEQ proofs for every blind signature in <code>PostAuthBlindMintResponse</code> as defined in <a href="../12/">NUT-12</a></p>
 <h3 id="signaling-protected-endpoints-and-settings">Signaling protected endpoints and settings<a class="headerlink" href="#signaling-protected-endpoints-and-settings" title="Permanent link">&para;</a></h3>
 <p>The mint lists each protected endpoint that requires a blind authentication token (BAT) in the <code>MintBlindAuthSetting</code> in its <a href="../06/">NUT-06</a> info response:</p>
 <div class="codehilite"><pre><span></span><code><span class="nt">"22"</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="p">{</span>

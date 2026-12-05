@@ -774,7 +774,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../11/" class="md-nav__link">
+      <a href="../11.md" class="md-nav__link">
         
   
   
@@ -802,7 +802,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../12/" class="md-nav__link">
+      <a href="../12.md" class="md-nav__link">
         
   
   
@@ -858,7 +858,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../14/" class="md-nav__link">
+      <a href="../14.md" class="md-nav__link">
         
   
   
@@ -1085,10 +1085,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#locking-conditions" class="md-nav__link">
+  <a href="#nutroot-locking-v3-keysets" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Locking conditions
+        Nutroot locking (v3 keysets)
       
     </span>
   </a>
@@ -1604,7 +1604,7 @@
 <span class="w">  </span><span class="nt">"sm"</span><span class="p">:</span><span class="w"> </span><span class="err">Array</span><span class="p">[</span><span class="err">Suppor</span><span class="kc">te</span><span class="err">dMe</span><span class="kc">t</span><span class="err">hod</span><span class="p">]</span><span class="w"> </span><span class="err">&lt;op</span><span class="kc">t</span><span class="err">io</span><span class="kc">nal</span><span class="err">&gt;</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">"d"</span><span class="p">:</span><span class="w"> </span><span class="err">s</span><span class="kc">tr</span><span class="w"> </span><span class="err">&lt;op</span><span class="kc">t</span><span class="err">io</span><span class="kc">nal</span><span class="err">&gt;</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">"t"</span><span class="p">:</span><span class="w"> </span><span class="err">Array</span><span class="p">[</span><span class="err">Tra</span><span class="kc">ns</span><span class="err">por</span><span class="kc">t</span><span class="p">]</span><span class="w"> </span><span class="err">&lt;op</span><span class="kc">t</span><span class="err">io</span><span class="kc">nal</span><span class="err">&gt;</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">"nut10"</span><span class="p">:</span><span class="w"> </span><span class="err">NUT</span><span class="mi">10</span><span class="err">Op</span><span class="kc">t</span><span class="err">io</span><span class="kc">n</span><span class="w"> </span><span class="err">&lt;op</span><span class="kc">t</span><span class="err">io</span><span class="kc">nal</span><span class="err">&gt;</span>
+<span class="w">  </span><span class="nt">"nutroot"</span><span class="p">:</span><span class="w"> </span><span class="err">Nu</span><span class="kc">tr</span><span class="err">oo</span><span class="kc">t</span><span class="err">Op</span><span class="kc">t</span><span class="err">io</span><span class="kc">n</span><span class="w"> </span><span class="err">&lt;op</span><span class="kc">t</span><span class="err">io</span><span class="kc">nal</span><span class="err">&gt;</span>
 <span class="p">}</span>
 </code></pre></div>
 
@@ -1619,7 +1619,7 @@
 <li><code>sm</code>: A list of <code>SupportedMethod</code> entries (e.g. <code>"bolt11"</code>, <code>"bolt12"</code>, <code>"onchain"</code>) that the payee will accept, each with an optional per-method fee</li>
 <li><code>d</code>: A human readable description that the sending wallet will display after scanning the request</li>
 <li><code>t</code>: The method of <code>Transport</code> chosen to transmit the payment (can be multiple, sorted by preference)</li>
-<li><code>nut10</code>: The required <a href="../10/">NUT-10</a> locking condition</li>
+<li><code>nutroot</code>: The <a href="#nutroot-locking-v3-keysets">locking conditions</a> the payee requires</li>
 </ul>
 <h2 id="mint-list">Mint list<a class="headerlink" href="#mint-list" title="Permanent link">&para;</a></h2>
 <p>A Payment Request containing a mint list <code>m</code> describes the mints the receiver accepts payments from or prefers.</p>
@@ -1644,25 +1644,38 @@
 <p>Received proofs cost the receiver an input fee when they are later swapped or melted (see <a href="../02/">NUT-02</a>). The requested amount is therefore net of input fees: the payer MUST select proofs such that</p>
 <p><code>sum(proofs) - input_fee(proofs) &gt;= a + mf (where applicable)</code></p>
 <p>with <code>input_fee</code> computed from the sending mint's keyset <code>input_fee_ppk</code> values as described in <a href="../02/">NUT-02</a>. This protects the receiver from dust proof sets that are expensive to redeem (e.g. 1000 x 1 sat proofs at 250 ppk would cost the receiver 250 sats to swap).</p>
-<h2 id="locking-conditions">Locking conditions<a class="headerlink" href="#locking-conditions" title="Permanent link">&para;</a></h2>
-<p>The payment request can include <em>optional</em> locking conditions the payee requires from the payer. For example, the payee might require a P2PK-locked token so that they can receive payments offline.</p>
-<p>The <code>nut10</code> field specifies the payee's requested locking condition as a <code>NUT10Option</code> object. Its elements are derived from NUT-10's <a href="../10/#well-known-secret">well-known secret</a>. The <code>NUT10Option</code> is defined as follows:</p>
+<h2 id="nutroot-locking-v3-keysets">Nutroot locking (v3 keysets)<a class="headerlink" href="#nutroot-locking-v3-keysets" title="Permanent link">&para;</a></h2>
+<p>The payment request can include <em>optional</em> locking conditions the payee requires from the payer, so that they can receive payments offline.</p>
+<blockquote>
+<p>[!IMPORTANT]
+The payee must validate the incoming tokens themselves in order to decide whether they can accept the payment. This includes checking the mint's signature by the <a href="../00/#pairing-based-bls-blind-signatures">pairing equality</a> and whether the token's conditions satisfy the payee.</p>
+</blockquote>
+<p>A <code>nutroot</code> field requests receiver-keyed outputs: every output's secret derives from <code>k</code> per <a href="../28/">NUT-28</a>. The <code>NutrootOption</code> is defined as follows:</p>
 <div class="codehilite"><pre><span></span><code><span class="p">{</span>
 <span class="w">  </span><span class="nt">"k"</span><span class="p">:</span><span class="w"> </span><span class="err">s</span><span class="kc">tr</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">"d"</span><span class="p">:</span><span class="w"> </span><span class="err">s</span><span class="kc">tr</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">"t"</span><span class="p">:</span><span class="w"> </span><span class="err">Array</span><span class="p">[</span><span class="err">Array</span><span class="p">[</span><span class="err">s</span><span class="kc">tr</span><span class="p">,</span><span class="w"> </span><span class="err">s</span><span class="kc">tr</span><span class="p">]]</span><span class="w"> </span><span class="err">&lt;op</span><span class="kc">t</span><span class="err">io</span><span class="kc">nal</span><span class="err">&gt;</span>
+<span class="w">  </span><span class="nt">"l"</span><span class="p">:</span><span class="w"> </span><span class="err">Array</span><span class="p">[</span><span class="err">s</span><span class="kc">tr</span><span class="p">]</span><span class="w"> </span><span class="err">&lt;op</span><span class="kc">t</span><span class="err">io</span><span class="kc">nal</span><span class="err">&gt;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"b"</span><span class="p">:</span><span class="w"> </span><span class="err">Array</span><span class="p">[</span><span class="err">s</span><span class="kc">tr</span><span class="p">]</span><span class="w"> </span><span class="err">&lt;op</span><span class="kc">t</span><span class="err">io</span><span class="kc">nal</span><span class="err">&gt;</span>
 <span class="p">}</span>
 </code></pre></div>
 
 <ul>
-<li><code>k</code>: NUT-10 secret kind,</li>
-<li><code>d</code>: NUT-10 secret data,</li>
-<li><code>t</code>: optional NUT-10 payment tags</li>
+<li><code>k</code>: the payee's static receiver key, 33-byte compressed point hex</li>
+<li><code>l</code>: the requested condition tree as <a href="../10/#condition-leaves">serialized leaves</a>, hex, in slot order</li>
+<li><code>b</code>: the subset of <code>l</code>'s keys their owners tag blind-me (<a href="../28/">NUT-28</a>); keys not listed are used verbatim</li>
 </ul>
-<blockquote>
-<p>[!IMPORTANT]
-The payee must validate the incoming tokens themselves in order to decide whether they can accept the payment. This includes checking the DLEQ proof and whether the token includes a long-enough timelock to satisfy the payee.</p>
-</blockquote>
+<p>Without <code>l</code>, or with an empty one, the request is for plain derived outputs. Every key in <code>b</code> <strong>MUST</strong> be a key of <code>l</code>; a payer <strong>MUST</strong> refuse a request with one that is not.</p>
+<p>A request MAY also carry the legacy <a href="../legacy/18/"><code>nut10</code> option</a>. Each proof follows the option for its keyset: <code>nutroot</code> on a v3 keyset, <code>nut10</code> on a pre-v3 one; a request carrying only one option cannot be paid from the other's keysets, and one carrying neither is unlocked and accepts bearer proofs from any keyset. A payee who publishes both MUST accept payment under either.</p>
+<p><code>k</code> <strong>MAY</strong> be the <a href="../10/#the-internal-key">NUMS point</a> <code>H</code>, requesting script-only proofs: the payer derives <code>K = H + u*G</code> with a fresh <code>u</code> per output in place of blinding <code>k</code> at slot 0, and returns <code>u</code> in the proof's <a href="../00/#spend-info">spend info</a>. When <code>k</code> is the NUMS point, <code>l</code> <strong>MUST</strong> hold at least one <a href="../10/#condition-leaves">spendable leaf</a>; a payer <strong>MUST</strong> refuse a NUMS request without one.</p>
+<p>The payer's ephemeral public key <code>E</code> (<a href="../28/">NUT-28</a>) appears in the proof's spend info if and only if a blinding used its keypair: always for a receiver-keyed <code>k</code>, and for a NUMS <code>k</code> only when <code>b</code> is non-empty. A payer <strong>MUST NOT</strong> send an ephemeral that blinded nothing, and the payee <strong>MUST</strong> reject spend info whose <code>E</code> presence disagrees with the request.</p>
+<p>The payment flow:</p>
+<ol>
+<li>The payer picks a fresh ephemeral keypair <code>(e, E)</code> per output and blinds <code>k</code> at slot 0 into the internal key <code>K</code> (<a href="../28/">NUT-28</a>); a NUMS <code>k</code> is offset by a fresh <code>u</code> (<a href="../10/#the-internal-key">NUT-10</a>), with an ephemeral only when <code>b</code> tags keys to blind.</li>
+<li>The payer reproduces the leaves of <code>l</code> <strong>byte for byte</strong>, replacing each key tagged in <code>b</code> with its slot-blinded form (slots <code>1..</code>, transmitted order). A payer that cannot reproduce a leaf exactly <strong>MUST</strong> refuse to pay.</li>
+<li>The payer computes the tree root and the tweaked secret <code>P = K + t*G</code> (<a href="../10/#nutroot-secrets-v3-keysets">NUT-10</a>), swaps to an output with secret <code>P</code>, and sends the proof with spend info holding the transmitted tree, <code>K</code>, <code>u</code> for a NUMS <code>k</code>, and <code>E</code> when present.</li>
+<li>The payee derives the internal key from <code>E</code> and her static key (or verifies a NUMS offset with <code>K - u*G == H</code>), runs the <a href="../10/#receive-time-verification">receive-time cascade</a>, and <strong>MUST</strong> verify the disclosed tree is exactly the requested tree (see below).</li>
+</ol>
+<p>Exactly means the disclosed leaves and <code>l</code> match one-to-one, order-insensitive: each disclosed leaf byte-identical to its counterpart, except that each key tagged in <code>b</code> is replaced in place by a compressed point. A key's owner, the payee included, <strong>MUST</strong> check that its substituted point is that key's blinding (<a href="../28/">NUT-28</a>).</p>
+<p>In the <a href="../26/">NUT-26</a> encoding, the option travels under its own TLV tag.</p>
 <h2 id="transport">Transport<a class="headerlink" href="#transport" title="Permanent link">&para;</a></h2>
 <p><code>Transport</code> specifies methods for sending the ecash to the receiver. A transport consists of a type and a target.</p>
 <blockquote>
@@ -1709,7 +1722,7 @@ The transport can be empty! If the transport is empty, we implicitly assume that
 <span class="p">}</span>
 </code></pre></div>
 
-<p>Here, <code>id</code> is the payment id (corresponding to <code>i</code> in request), <code>memo</code> is an optional memo to be sent to the receiver with the payment, <code>mint</code> is the mint URL from which the ecash is from, <code>unit</code> is the unit of the payment, and <code>proofs</code> is an array of proofs (see <a href="../00/">NUT-00</a>, can also include DLEQ proofs).</p>
+<p>Here, <code>id</code> is the payment id (corresponding to <code>i</code> in request), <code>memo</code> is an optional memo to be sent to the receiver with the payment, <code>mint</code> is the mint URL from which the ecash is from, <code>unit</code> is the unit of the payment, and <code>proofs</code> is an array of proofs (see <a href="../00/">NUT-00</a>).</p>
 <p>Payers SHOULD omit <code>id</code> and <code>memo</code> when they have no value, rather than encode them as JSON <code>null</code>. Receivers MUST treat a <code>null</code> <code>id</code> or <code>memo</code> as if the member were omitted.</p>
 <h2 id="encoded-request">Encoded Request<a class="headerlink" href="#encoded-request" title="Permanent link">&para;</a></h2>
 <p>The payment request is serialized using CBOR, encoded in <code>base64_urlsafe</code>, together with a prefix <code>creq</code> and a version <code>A</code>:</p>

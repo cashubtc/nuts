@@ -770,7 +770,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../11/" class="md-nav__link">
+      <a href="../../11.md" class="md-nav__link">
         
   
   
@@ -798,7 +798,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../12/" class="md-nav__link">
+      <a href="../../12.md" class="md-nav__link">
         
   
   
@@ -854,7 +854,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../14/" class="md-nav__link">
+      <a href="../../14.md" class="md-nav__link">
         
   
   
@@ -1359,189 +1359,439 @@
 
 
 <h1 id="nut-00-test-vectors">NUT-00 Test Vectors<a class="headerlink" href="#nut-00-test-vectors" title="Permanent link">&para;</a></h1>
-<h3 id="hash-to-curve-function">Hash-to-curve function<a class="headerlink" href="#hash-to-curve-function" title="Permanent link">&para;</a></h3>
-<p>The hash to curve function takes a message of any length and outputs a valid point on the secp256k1 curve. Note that unless you are using complex spend conditions (<a href="../../10/">NUT-10</a>), standardized secrets (random 32-bytes-long byte arrays) should be used in order to prevent wallet fingerprinting.</p>
-<div class="codehilite"><pre><span></span><code><span class="c1"># Test 1 (hex encoded)</span>
-Message:<span class="w"> </span><span class="m">0000000000000000000000000000000000000000000000000000000000000000</span>
-Point:<span class="w">   </span>024cce997d3b518f739663b757deaec95bcd9473c30a14ac2fd04023a739d1a725
-
-<span class="c1"># Test 2 (hex encoded)</span>
-Message:<span class="w"> </span><span class="m">0000000000000000000000000000000000000000000000000000000000000001</span>
-Point:<span class="w">   </span>022e7158e11c9506f1aa4248bf531298daa7febd6194f003edcd9b93ade6253acf
-
-<span class="c1"># Test 3 (hex encoded)</span>
-<span class="c1"># Note that this message will take a few iterations of the loop before finding a valid point</span>
-Message:<span class="w"> </span><span class="m">0000000000000000000000000000000000000000000000000000000000000002</span>
-Point:<span class="w">   </span>026cdbe15362df59cd1dd3c9c11de8aedac2106eca69236ecd9fbe117af897be4f
-</code></pre></div>
-
-<h3 id="blinded-messages">Blinded messages<a class="headerlink" href="#blinded-messages" title="Permanent link">&para;</a></h3>
-<p>These are test vectors for the blinded secret (public key) <code>B_</code> Alice sends to the mint Bob given a secret <code>x</code> and a random blinding factor <code>r</code>.</p>
+<p>Each vector is an independent exchange against fresh mint state.</p>
+<h3 id="bls12-381-round-trip">BLS12-381 round-trip<a class="headerlink" href="#bls12-381-round-trip" title="Permanent link">&para;</a></h3>
+<p>Test vectors for <code>hash_to_curve_G1</code>, multiplicative blinding <code>B_ = r·Y</code>, blind signing <code>C_ = a·B_</code>, and unblinding <code>C = r⁻¹·C_</code> (see <a href="../../00/#pairing-based-bls-blind-signatures">Pairing-based BLS blind signatures</a>).</p>
 <div class="codehilite"><pre><span></span><code><span class="c1"># Test 1</span>
-x:<span class="w">  </span>d341ee4871f1f889041e63cf0d3823c713eea6aff01e80f1719f08f9e5be98f6<span class="w">   </span><span class="c1"># hex encoded byte array</span>
-r:<span class="w">  </span>99fce58439fc37412ab3468b73db0569322588f62fb3a49182d67e23d877824a<span class="w">   </span><span class="c1"># hex encoded private key</span>
-B_:<span class="w"> </span>033b1a9737a40cc3fd9b6af4b723632b76a67a36782596304612a6c2bfb5197e6d<span class="w"> </span><span class="c1"># hex encoded public key</span>
-
-<span class="c1"># Test 2</span>
-x:<span class="w">  </span>f1aaf16c2239746f369572c0784d9dd3d032d952c2d992175873fb58fae31a60<span class="w">   </span><span class="c1"># hex encoded byte array</span>
-r:<span class="w">  </span>f78476ea7cc9ade20f9e05e58a804cf19533f03ea805ece5fee88c8e2874ba50<span class="w">   </span><span class="c1"># hex encoded private key</span>
-B_:<span class="w"> </span>029bdf2d716ee366eddf599ba252786c1033f47e230248a4612a5670ab931f1763<span class="w"> </span><span class="c1"># hex encoded public key</span>
+secret:<span class="w"> </span><span class="s2">"test_message"</span><span class="w">                                                                                                                                                                            </span><span class="c1"># UTF-8 bytes</span>
+r:<span class="w"> </span><span class="m">0000000000000000000000000000000000000000000000000000000000000003</span><span class="w"> </span><span class="c1"># scalar in Fr</span>
+a:<span class="w"> </span><span class="m">0000000000000000000000000000000000000000000000000000000000000002</span><span class="w"> </span><span class="c1"># mint secret in Fr</span>
+Y:<span class="w"> </span>860d58e5aeda1376185436ed96412313424cc079e056d1dab595e6db4c2c9685fec7da052c8db68d88985b75a42388ad<span class="w"> </span><span class="c1"># G1 compressed</span>
+K:<span class="w"> </span>aa4edef9c1ed7f729f520e47730a124fd70662a904ba1074728114d1031e1572c6c886f6b57ec72a6178288c47c335771638533957d540a9d2370f17cc7ed5863bc0b995b8825e0ee1ea1e1e4d00dbae81f14b0bf3611b78c952aacab827a053<span class="w"> </span><span class="c1"># G2 compressed</span>
+B_:<span class="w"> </span>8e88c5f6a93f653784a66b033a00e52128499e18b095c2a56f080d1c2a937ffc9ef4600804a48d087bbd1f662f6b068f<span class="w"> </span><span class="c1"># G1 compressed</span>
+C_:<span class="w"> </span>8d52d7a6cbe5e99858d5c15c092d11a0c387c78917471211082a6e5afc2a79680dfa188fafe5d4a51c5398ce160e7a16<span class="w"> </span><span class="c1"># G1 compressed</span>
+C:<span class="w"> </span>b7a4881059133fd91a8753600d9a5e524c65d6224f6fe2d5aef9e59f1507fdad90b3b4d48ee46da5c8dfaa0b88e28b69<span class="w"> </span><span class="c1"># G1 compressed</span>
 </code></pre></div>
 
-<h3 id="blinded-signatures">Blinded signatures<a class="headerlink" href="#blinded-signatures" title="Permanent link">&para;</a></h3>
-<p>These are test vectors for the blinded key <code>C_</code> given the mint's private key <code>k</code> and Alice's blinded message containing <code>B_</code>.</p>
-<div class="codehilite"><pre><span></span><code><span class="c1"># Test 1</span>
-mint<span class="w"> </span>private<span class="w"> </span>key:<span class="w"> </span><span class="m">0000000000000000000000000000000000000000000000000000000000000001</span>
-B_:<span class="w"> </span>02a9acc1e48c25eeeb9289b5031cc57da9fe72f3fe2861d264bdc074209b107ba2
-C_:<span class="w"> </span>02a9acc1e48c25eeeb9289b5031cc57da9fe72f3fe2861d264bdc074209b107ba2
+<p><code>hash_to_curve_G1</code> uses the DST <code>CASHU_BLS12_381_G1_XMD:SHA-256_SSWU_RO_</code> (ASCII bytes, no trailing null). <code>Y = hash_to_curve_G1(secret)</code>, <code>K = a·g2</code>, and the pairing equality <code>e(C, g2) == e(Y, K)</code> holds.</p>
+<h3 id="bls12-381-batch-verification">BLS12-381 batch verification<a class="headerlink" href="#bls12-381-batch-verification" title="Permanent link">&para;</a></h3>
+<p>Test vector for the multi-pairing batch check with deterministic weight derivation (see <a href="../../00/#optional-batch-verification">Batch Verification</a>). Two proofs signed under the same mint key <code>K = 2·g2</code>.</p>
+<div class="codehilite"><pre><span></span><code>K:<span class="w"> </span>aa4edef9c1ed7f729f520e47730a124fd70662a904ba1074728114d1031e1572c6c886f6b57ec72a6178288c47c335771638533957d540a9d2370f17cc7ed5863bc0b995b8825e0ee1ea1e1e4d00dbae81f14b0bf3611b78c952aacab827a053
 
-<span class="c1"># Test 2</span>
-mint<span class="w"> </span>private<span class="w"> </span>key:<span class="w"> </span>7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f
-B_:<span class="w"> </span>02a9acc1e48c25eeeb9289b5031cc57da9fe72f3fe2861d264bdc074209b107ba2
-C_:<span class="w"> </span>0398bc70ce8184d27ba89834d19f5199c84443c31131e48d3c1214db24247d005d
+<span class="c1"># Proof 1</span>
+secret_1:<span class="w"> </span><span class="s2">"batch_proof_1"</span><span class="w"> </span><span class="c1"># UTF-8 bytes</span>
+C_1:<span class="w"> </span>acebf797506a7031cef3189904715cb22792528f1ea0e6ab25341401d245539438ed97122f00e38ee6185cc20b09ba11<span class="w"> </span><span class="c1"># unblinded signature, G1 compressed</span>
+
+<span class="c1"># Proof 2</span>
+secret_2:<span class="w"> </span><span class="s2">"batch_proof_2"</span><span class="w"> </span><span class="c1"># UTF-8 bytes</span>
+C_2:<span class="w"> </span>9776497ad47a00f8a56233fb88f939b0572cf174a4c6d2446c0b1060434e305fae6845fd1f68b70376ba53ffe67f0414<span class="w"> </span><span class="c1"># unblinded signature, G1 compressed</span>
+
+<span class="c1"># Derived</span>
+challenge:<span class="w"> </span>539b5df396e82adab0760459590d38122d2552bc74f6bd860e915ff3b95e550a
+weight_1:<span class="w">  </span>0e7ff8be2ccb756d4ef390991bdd77eb65e8db624a2729fa1657c3cf8d7d4b55
+weight_2:<span class="w">  </span>6d026a181a6215b233e73b121d01908a1a1eb6911955bea5130bbf2f2966554d
+
+verify:<span class="w"> </span><span class="nb">true</span>
 </code></pre></div>
 
-<h2 id="serialization-of-tokenv3">Serialization of TokenV3<a class="headerlink" href="#serialization-of-tokenv3" title="Permanent link">&para;</a></h2>
-<p>The following is a JSON-formatted v3 token and its serialized counterpart.</p>
+<p>This vector intentionally exercises both code paths. <code>weight_1</code> accepts at <code>ctr = 4</code> and <code>weight_2</code> accepts at <code>ctr = 0</code>.</p>
+<p>The same check over two v3 secrets, the <a href="#v4-tokens-with-spend-info">token vectors</a>' bearer and receiver-keyed secrets, blinded with <code>r = 5</code> and <code>r = 7</code> under the same <code>K</code>. Each <code>secret_i</code> in the transcript is the <a href="../../00/#secret-bytes">decoded 33 bytes</a>, not the hex string.</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Proof 1</span>
+secret_1:<span class="w"> </span>0240c186f3e19f6f8cd00db81c5266d5c74ddca48ff848efd0e3e125b2846f30d9<span class="w"> </span><span class="c1"># 33 bytes</span>
+C_1:<span class="w"> </span>a34dbfad742c0f97cd4b6ca0249b3353a8a0eb4cbdb4d8cf83fe8b22d39b1a6205623ca819b4985238968ad0328caeba<span class="w"> </span><span class="c1"># unblinded signature, G1 compressed</span>
+
+<span class="c1"># Proof 2</span>
+secret_2:<span class="w"> </span>03a3e12cc077e5605f36441046f50c114fcc883b079a34028bed66732e3a419e51<span class="w"> </span><span class="c1"># 33 bytes</span>
+C_2:<span class="w"> </span>a2bf34cf329d2cffca9442224279c261c6d47f1236d4b6aafd4ddcade73c25f719a55d747b0935c9fc182343067514b7<span class="w"> </span><span class="c1"># unblinded signature, G1 compressed</span>
+
+<span class="c1"># Derived</span>
+challenge:<span class="w"> </span>c8eac68470172516ac2290ccf3b345fca136e2e5d74adaf16b05d6389e3867c9
+weight_1:<span class="w">  </span>5b3c830c6690f9494e1b8a3b9e4a75aa21af4d55eb158444aa5e0a4118187851
+weight_2:<span class="w">  </span>26cf70a127f195374a3d0b0086e809592c2624cee02312bdf095a2fed775fa13
+
+verify:<span class="w"> </span><span class="nb">true</span>
+</code></pre></div>
+
+<p><code>weight_1</code> accepts at <code>ctr = 0</code> and <code>weight_2</code> at <code>ctr = 2</code>.</p>
+<h2 id="v4-tokens-with-spend-info">V4 tokens with spend info<a class="headerlink" href="#v4-tokens-with-spend-info" title="Permanent link">&para;</a></h2>
+<p>One 8-sat proof per token, mint <code>https://mint.test</code>, unit <code>sat</code>, keyset id <code>022546ab0a2dee9f79510f4e20a4e3d9e894a97361047c594902573a7e64f9d701</code>. Each shape's <code>C</code> is its own proof's signature.</p>
+<p>Tokens use the short keyset id form. Each shape decodes to the stated <code>spend_info</code> fields and re-encodes to the same string.</p>
+<p>Bearer (<code>si.k</code>, secret is the bare key of <code>k</code>):</p>
 <div class="codehilite"><pre><span></span><code><span class="p">{</span>
-<span class="w">  </span><span class="nt">"token"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">  </span><span class="nt">"secret"</span><span class="p">:</span><span class="w"> </span><span class="s2">"0240c186f3e19f6f8cd00db81c5266d5c74ddca48ff848efd0e3e125b2846f30d9"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"C"</span><span class="p">:</span><span class="w"> </span><span class="s2">"a33dd4de26ea950060ae5c45bdc408d72aaf51ba9f4ccdeee4a040df067ca87c799a406fec88c2a328b75b290e27f7b6"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"spend_info"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"k"</span><span class="p">:</span><span class="w"> </span><span class="s2">"930c88ad9dc8531c147862d4ef9c0981200ff1f510c0a9e1c024db725a1d56c6"</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"token"</span><span class="p">:</span><span class="w"> </span><span class="s2">"cashuBo2FtcWh0dHBzOi8vbWludC50ZXN0YXVjc2F0YXSBomFpSAIlRqsKLe6fYXCBpGFhCGFzeEIwMjQwYzE4NmYzZTE5ZjZmOGNkMDBkYjgxYzUyNjZkNWM3NGRkY2E0OGZmODQ4ZWZkMGUzZTEyNWIyODQ2ZjMwZDlhY1gwoz3U3ibqlQBgrlxFvcQI1yqvUbqfTM3u5KBA3wZ8qHx5mkBv7IjCoyi3WykOJ_e2YnNpoWFrWCCTDIitnchTHBR4YtTvnAmBIA_x9RDAqeHAJNtyWh1Wxg"</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>Receiver-keyed, no conditions (<code>si.e</code> only):</p>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"secret"</span><span class="p">:</span><span class="w"> </span><span class="s2">"03a3e12cc077e5605f36441046f50c114fcc883b079a34028bed66732e3a419e51"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"C"</span><span class="p">:</span><span class="w"> </span><span class="s2">"8ebb4624404a3ea52ae2eed274c2997ad6c698505cacf2011e521c915c59690981c36c1a2cb8453e37de7d4ce58b2336"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"spend_info"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"E"</span><span class="p">:</span><span class="w"> </span><span class="s2">"022f8bde4d1a07209355b4a7250a5c5128e88b84bddc619ab7cba8d569b240efe4"</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"token"</span><span class="p">:</span><span class="w"> </span><span class="s2">"cashuBo2FtcWh0dHBzOi8vbWludC50ZXN0YXVjc2F0YXSBomFpSAIlRqsKLe6fYXCBpGFhCGFzeEIwM2EzZTEyY2MwNzdlNTYwNWYzNjQ0MTA0NmY1MGMxMTRmY2M4ODNiMDc5YTM0MDI4YmVkNjY3MzJlM2E0MTllNTFhY1gwjrtGJEBKPqUq4u7SdMKZetbGmFBcrPIBHlIckVxZaQmBw2waLLhFPjfefUzliyM2YnNpoWFlWCECL4veTRoHIJNVtKclClxRKOiLhL3cYZq3y6jVabJA7-Q"</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>Receiver-keyed with a disclosed tree (<code>si.e</code> + <code>si.t</code>; the receiver derives <code>K</code> from <code>E</code>):</p>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"secret"</span><span class="p">:</span><span class="w"> </span><span class="s2">"02d310a4d661e3158e7d360617e739d6bacbf015431b24a43168db0ab99ef8f828"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"C"</span><span class="p">:</span><span class="w"> </span><span class="s2">"84da102b0f13957bbea4a92665c31bff64a8c7a5c00867c3f54dae1579ad7c641ba87c35de54db0868934a0b966e3d4c"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"spend_info"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"E"</span><span class="p">:</span><span class="w"> </span><span class="s2">"022f8bde4d1a07209355b4a7250a5c5128e88b84bddc619ab7cba8d569b240efe4"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"tree"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">      </span><span class="s2">"00020200010104002102e493dbf1c10d80f3581e4904930b1404cc6c13900ee0758474fa94abe8c4cd1306000468a3be80"</span>
+<span class="w">    </span><span class="p">]</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"token"</span><span class="p">:</span><span class="w"> </span><span class="s2">"cashuBo2FtcWh0dHBzOi8vbWludC50ZXN0YXVjc2F0YXSBomFpSAIlRqsKLe6fYXCBpGFhCGFzeEIwMmQzMTBhNGQ2NjFlMzE1OGU3ZDM2MDYxN2U3MzlkNmJhY2JmMDE1NDMxYjI0YTQzMTY4ZGIwYWI5OWVmOGY4MjhhY1gwhNoQKw8TlXu-pKkmZcMb_2Sox6XACGfD9U2uFXmtfGQbqHw13lTbCGiTSguWbj1MYnNpomFlWCECL4veTRoHIJNVtKclClxRKOiLhL3cYZq3y6jVabJA7-RhdIFYMQACAgABAQQAIQLkk9vxwQ2A81geSQSTCxQEzGwTkA7gdYR0-pSr6MTNEwYABGijvoA"</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>A disclosed tree with an explicit internal key (<code>si.i</code> + <code>si.t</code>; no key handed over, the third-party-signer shape):</p>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"secret"</span><span class="p">:</span><span class="w"> </span><span class="s2">"02d310a4d661e3158e7d360617e739d6bacbf015431b24a43168db0ab99ef8f828"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"C"</span><span class="p">:</span><span class="w"> </span><span class="s2">"84da102b0f13957bbea4a92665c31bff64a8c7a5c00867c3f54dae1579ad7c641ba87c35de54db0868934a0b966e3d4c"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"spend_info"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"K"</span><span class="p">:</span><span class="w"> </span><span class="s2">"03a3e12cc077e5605f36441046f50c114fcc883b079a34028bed66732e3a419e51"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"tree"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">      </span><span class="s2">"00020200010104002102e493dbf1c10d80f3581e4904930b1404cc6c13900ee0758474fa94abe8c4cd1306000468a3be80"</span>
+<span class="w">    </span><span class="p">]</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"token"</span><span class="p">:</span><span class="w"> </span><span class="s2">"cashuBo2FtcWh0dHBzOi8vbWludC50ZXN0YXVjc2F0YXSBomFpSAIlRqsKLe6fYXCBpGFhCGFzeEIwMmQzMTBhNGQ2NjFlMzE1OGU3ZDM2MDYxN2U3MzlkNmJhY2JmMDE1NDMxYjI0YTQzMTY4ZGIwYWI5OWVmOGY4MjhhY1gwhNoQKw8TlXu-pKkmZcMb_2Sox6XACGfD9U2uFXmtfGQbqHw13lTbCGiTSguWbj1MYnNpomFpWCEDo-EswHflYF82RBBG9QwRT8yIOweaNAKL7WZzLjpBnlFhdIFYMQACAgABAQQAIQLkk9vxwQ2A81geSQSTCxQEzGwTkA7gdYR0-pSr6MTNEwYABGijvoA"</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>Script-only (<code>si.i</code> + <code>si.u</code> + <code>si.t</code>). <code>u</code> is fixed for a stable vector; a real send uses a fresh one per proof.</p>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"secret"</span><span class="p">:</span><span class="w"> </span><span class="s2">"035f02db4e3b429de04669e8fba1e786719de8336cedeff3048e944ebcfaf08e23"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"C"</span><span class="p">:</span><span class="w"> </span><span class="s2">"96a00e75fb006e1ebbeae860e0a0953c9da1aef46ba4616611c99191a31a96edf2a809cf365de4a4febc26413cb914cf"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"spend_info"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"K"</span><span class="p">:</span><span class="w"> </span><span class="s2">"031ed5e2846820073c39cca136f69aa3509b88b8f7f0e9f30159dea1178fa725f5"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"u"</span><span class="p">:</span><span class="w"> </span><span class="s2">"c4b697b346799e55a80ba7a0b6f7670a7f62a985c97de685dc693e87dc6d137a"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"tree"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">      </span><span class="s2">"00020200010104002102e493dbf1c10d80f3581e4904930b1404cc6c13900ee0758474fa94abe8c4cd1306000468a3be80"</span>
+<span class="w">    </span><span class="p">]</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"token"</span><span class="p">:</span><span class="w"> </span><span class="s2">"cashuBo2FtcWh0dHBzOi8vbWludC50ZXN0YXVjc2F0YXSBomFpSAIlRqsKLe6fYXCBpGFhCGFzeEIwMzVmMDJkYjRlM2I0MjlkZTA0NjY5ZThmYmExZTc4NjcxOWRlODMzNmNlZGVmZjMwNDhlOTQ0ZWJjZmFmMDhlMjNhY1gwlqAOdfsAbh676uhg4KCVPJ2hrvRrpGFmEcmRkaMalu3yqAnPNl3kpP68JkE8uRTPYnNpo2FpWCEDHtXihGggBzw5zKE29pqjUJuIuPfw6fMBWd6hF4-nJfVhdVggxLaXs0Z5nlWoC6egtvdnCn9iqYXJfeaF3Gk-h9xtE3phdIFYMQACAgABAQQAIQLkk9vxwQ2A81geSQSTCxQEzGwTkA7gdYR0-pSr6MTNEwYABGijvoA"</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<h2 id="transaction-transcripts">Transaction transcripts<a class="headerlink" href="#transaction-transcripts" title="Permanent link">&para;</a></h2>
+<p><code>input_digest</code> is <a href="../../00/#tagged-hashes"><code>tagged_hash</code></a> under <code>Cashu_TransactionInput</code>, with <code>SHA256("Cashu_TransactionInput")</code> = <code>4996fee585f625e6a33865ce975efc32c42d2b1b95328385ce45f5209a16e9ec</code>. Signatures use BIP-340 with auxiliary randomness fixed to 32 zero bytes; verifiers <strong>MUST</strong> accept any valid signature. Keyset <code>022546ab0a2dee9f79510f4e20a4e3d9e894a97361047c594902573a7e64f9d701</code>, <a href="../02-tests/#version-3">NUT-02</a> V3 vector 1, whose mint scalars are <code>7</code>, <code>13</code>, <code>29</code> and <code>71</code> for amounts <code>1</code>, <code>2</code>, <code>4</code> and <code>8</code>. Proofs use <a href="../13-tests/">NUT-13 V3</a> counter <code>0</code>, and <code>1</code> in the multi-input vector. <code>digest</code> is the transaction digest. A blinded output's container carries <code>SHA256(B_)</code>, so a request shows <code>B_</code> where its transcript shows the hash.</p>
+<p><strong>Swap.</strong> A <code>PostSwapRequest</code> (<a href="../../03/">NUT-03</a>) spending one 8-sat proof into two 4-sat outputs:</p>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"inputs"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
 <span class="w">    </span><span class="p">{</span>
-<span class="w">      </span><span class="nt">"mint"</span><span class="p">:</span><span class="w"> </span><span class="s2">"https://8333.space:3338"</span><span class="p">,</span>
-<span class="w">      </span><span class="nt">"proofs"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
-<span class="w">        </span><span class="p">{</span>
-<span class="w">          </span><span class="nt">"amount"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span>
-<span class="w">          </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"009a1f293253e41e"</span><span class="p">,</span>
-<span class="w">          </span><span class="nt">"secret"</span><span class="p">:</span><span class="w"> </span><span class="s2">"407915bc212be61a77e3e6d2aeb4c727980bda51cd06a6afc29e2861768a7837"</span><span class="p">,</span>
-<span class="w">          </span><span class="nt">"C"</span><span class="p">:</span><span class="w"> </span><span class="s2">"02bc9097997d81afb2cc7346b5e4345a9346bd2a506eb7958598a72f0cf85163ea"</span>
-<span class="w">        </span><span class="p">},</span>
-<span class="w">        </span><span class="p">{</span>
-<span class="w">          </span><span class="nt">"amount"</span><span class="p">:</span><span class="w"> </span><span class="mi">8</span><span class="p">,</span>
-<span class="w">          </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"009a1f293253e41e"</span><span class="p">,</span>
-<span class="w">          </span><span class="nt">"secret"</span><span class="p">:</span><span class="w"> </span><span class="s2">"fe15109314e61d7756b0f8ee0f23a624acaa3f4e042f61433c728c7057b931be"</span><span class="p">,</span>
-<span class="w">          </span><span class="nt">"C"</span><span class="p">:</span><span class="w"> </span><span class="s2">"029e8e5050b890a7d6c0968db16bc1d5d5fa040ea1de284f6ec69d61299f671059"</span>
-<span class="w">        </span><span class="p">}</span>
-<span class="w">      </span><span class="p">]</span>
+<span class="w">      </span><span class="nt">"amount"</span><span class="p">:</span><span class="w"> </span><span class="mi">8</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"022546ab0a2dee9f79510f4e20a4e3d9e894a97361047c594902573a7e64f9d701"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"secret"</span><span class="p">:</span><span class="w"> </span><span class="s2">"0240c186f3e19f6f8cd00db81c5266d5c74ddca48ff848efd0e3e125b2846f30d9"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"C"</span><span class="p">:</span><span class="w"> </span><span class="s2">"a33dd4de26ea950060ae5c45bdc408d72aaf51ba9f4ccdeee4a040df067ca87c799a406fec88c2a328b75b290e27f7b6"</span>
 <span class="w">    </span><span class="p">}</span>
 <span class="w">  </span><span class="p">],</span>
-<span class="w">  </span><span class="nt">"unit"</span><span class="p">:</span><span class="w"> </span><span class="s2">"sat"</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">"memo"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Thank you."</span>
+<span class="w">  </span><span class="nt">"outputs"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">"amount"</span><span class="p">:</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"022546ab0a2dee9f79510f4e20a4e3d9e894a97361047c594902573a7e64f9d701"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"B_"</span><span class="p">:</span><span class="w"> </span><span class="s2">"b42a0bcc39598db1dca617aeea6bc367f2566636826dc961a54faae15b3b8d10afc1cb0206e70ab3b0e12c2b9478cd55"</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">"amount"</span><span class="p">:</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"022546ab0a2dee9f79510f4e20a4e3d9e894a97361047c594902573a7e64f9d701"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"B_"</span><span class="p">:</span><span class="w"> </span><span class="s2">"a14669f181e074cc466e2a165c47ab7db5b3939e42b349f1201874033943ef279f36476e627ab1c937e8ea6a76448fc2"</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">]</span>
 <span class="p">}</span>
 </code></pre></div>
 
-<p>Serialized:</p>
-<div class="codehilite"><pre><span></span><code>cashuAeyJ0b2tlbiI6W3sibWludCI6Imh0dHBzOi8vODMzMy5zcGFjZTozMzM4IiwicHJvb2ZzIjpbeyJhbW91bnQiOjIsImlkIjoiMDA5YTFmMjkzMjUzZTQxZSIsInNlY3JldCI6IjQwNzkxNWJjMjEyYmU2MWE3N2UzZTZkMmFlYjRjNzI3OTgwYmRhNTFjZDA2YTZhZmMyOWUyODYxNzY4YTc4MzciLCJDIjoiMDJiYzkwOTc5OTdkODFhZmIyY2M3MzQ2YjVlNDM0NWE5MzQ2YmQyYTUwNmViNzk1ODU5OGE3MmYwY2Y4NTE2M2VhIn0seyJhbW91bnQiOjgsImlkIjoiMDA5YTFmMjkzMjUzZTQxZSIsInNlY3JldCI6ImZlMTUxMDkzMTRlNjFkNzc1NmIwZjhlZTBmMjNhNjI0YWNhYTNmNGUwNDJmNjE0MzNjNzI4YzcwNTdiOTMxYmUiLCJDIjoiMDI5ZThlNTA1MGI4OTBhN2Q2YzA5NjhkYjE2YmMxZDVkNWZhMDQwZWExZGUyODRmNmVjNjlkNjEyOTlmNjcxMDU5In1dfV0sInVuaXQiOiJzYXQiLCJtZW1vIjoiVGhhbmsgeW91LiJ9
-</code></pre></div>
-
-<h2 id="deserialization-of-tokenv3">Deserialization of TokenV3<a class="headerlink" href="#deserialization-of-tokenv3" title="Permanent link">&para;</a></h2>
-<p>The following are incorrectly formatted serialized v3 tokens.</p>
-<div class="codehilite"><pre><span></span><code><span class="c1"># Incorrect prefix (casshuA)</span>
-casshuAeyJ0b2tlbiI6W3sibWludCI6Imh0dHBzOi8vODMzMy5zcGFjZTozMzM4IiwicHJvb2ZzIjpbeyJhbW91bnQiOjIsImlkIjoiMDA5YTFmMjkzMjUzZTQxZSIsInNlY3JldCI6IjQwNzkxNWJjMjEyYmU2MWE3N2UzZTZkMmFlYjRjNzI3OTgwYmRhNTFjZDA2YTZhZmMyOWUyODYxNzY4YTc4MzciLCJDIjoiMDJiYzkwOTc5OTdkODFhZmIyY2M3MzQ2YjVlNDM0NWE5MzQ2YmQyYTUwNmViNzk1ODU5OGE3MmYwY2Y4NTE2M2VhIn0seyJhbW91bnQiOjgsImlkIjoiMDA5YTFmMjkzMjUzZTQxZSIsInNlY3JldCI6ImZlMTUxMDkzMTRlNjFkNzc1NmIwZjhlZTBmMjNhNjI0YWNhYTNmNGUwNDJmNjE0MzNjNzI4YzcwNTdiOTMxYmUiLCJDIjoiMDI5ZThlNTA1MGI4OTBhN2Q2YzA5NjhkYjE2YmMxZDVkNWZhMDQwZWExZGUyODRmNmVjNjlkNjEyOTlmNjcxMDU5In1dfV0sInVuaXQiOiJzYXQiLCJtZW1vIjoiVGhhbmsgeW91LiJ9
-
-<span class="c1"># No prefix</span>
-eyJ0b2tlbiI6W3sibWludCI6Imh0dHBzOi8vODMzMy5zcGFjZTozMzM4IiwicHJvb2ZzIjpbeyJhbW91bnQiOjIsImlkIjoiMDA5YTFmMjkzMjUzZTQxZSIsInNlY3JldCI6IjQwNzkxNWJjMjEyYmU2MWE3N2UzZTZkMmFlYjRjNzI3OTgwYmRhNTFjZDA2YTZhZmMyOWUyODYxNzY4YTc4MzciLCJDIjoiMDJiYzkwOTc5OTdkODFhZmIyY2M3MzQ2YjVlNDM0NWE5MzQ2YmQyYTUwNmViNzk1ODU5OGE3MmYwY2Y4NTE2M2VhIn0seyJhbW91bnQiOjgsImlkIjoiMDA5YTFmMjkzMjUzZTQxZSIsInNlY3JldCI6ImZlMTUxMDkzMTRlNjFkNzc1NmIwZjhlZTBmMjNhNjI0YWNhYTNmNGUwNDJmNjE0MzNjNzI4YzcwNTdiOTMxYmUiLCJDIjoiMDI5ZThlNTA1MGI4OTBhN2Q2YzA5NjhkYjE2YmMxZDVkNWZhMDQwZWExZGUyODRmNmVjNjlkNjEyOTlmNjcxMDU5In1dfV0sInVuaXQiOiJzYXQiLCJtZW1vIjoiVGhhbmsgeW91LiJ9
-</code></pre></div>
-
-<p>The following is a correctly serialized v3 token.</p>
-<div class="codehilite"><pre><span></span><code>cashuAeyJ0b2tlbiI6W3sibWludCI6Imh0dHBzOi8vODMzMy5zcGFjZTozMzM4IiwicHJvb2ZzIjpbeyJhbW91bnQiOjIsImlkIjoiMDA5YTFmMjkzMjUzZTQxZSIsInNlY3JldCI6IjQwNzkxNWJjMjEyYmU2MWE3N2UzZTZkMmFlYjRjNzI3OTgwYmRhNTFjZDA2YTZhZmMyOWUyODYxNzY4YTc4MzciLCJDIjoiMDJiYzkwOTc5OTdkODFhZmIyY2M3MzQ2YjVlNDM0NWE5MzQ2YmQyYTUwNmViNzk1ODU5OGE3MmYwY2Y4NTE2M2VhIn0seyJhbW91bnQiOjgsImlkIjoiMDA5YTFmMjkzMjUzZTQxZSIsInNlY3JldCI6ImZlMTUxMDkzMTRlNjFkNzc1NmIwZjhlZTBmMjNhNjI0YWNhYTNmNGUwNDJmNjE0MzNjNzI4YzcwNTdiOTMxYmUiLCJDIjoiMDI5ZThlNTA1MGI4OTBhN2Q2YzA5NjhkYjE2YmMxZDVkNWZhMDQwZWExZGUyODRmNmVjNjlkNjEyOTlmNjcxMDU5In1dfV0sInVuaXQiOiJzYXQiLCJtZW1vIjoiVGhhbmsgeW91LiJ9
-</code></pre></div>
-
-<p>Both of the following v3 tokens are valid, one includes padding characters at the end and the other does not.</p>
-<div class="codehilite"><pre><span></span><code><span class="c1"># Clients should be able to deserialize both</span>
-<span class="nv">cashuAeyJ0b2tlbiI6W3sibWludCI6Imh0dHBzOi8vODMzMy5zcGFjZTozMzM4IiwicHJvb2ZzIjpbeyJhbW91bnQiOjIsImlkIjoiMDA5YTFmMjkzMjUzZTQxZSIsInNlY3JldCI6IjQwNzkxNWJjMjEyYmU2MWE3N2UzZTZkMmFlYjRjNzI3OTgwYmRhNTFjZDA2YTZhZmMyOWUyODYxNzY4YTc4MzciLCJDIjoiMDJiYzkwOTc5OTdkODFhZmIyY2M3MzQ2YjVlNDM0NWE5MzQ2YmQyYTUwNmViNzk1ODU5OGE3MmYwY2Y4NTE2M2VhIn0seyJhbW91bnQiOjgsImlkIjoiMDA5YTFmMjkzMjUzZTQxZSIsInNlY3JldCI6ImZlMTUxMDkzMTRlNjFkNzc1NmIwZjhlZTBmMjNhNjI0YWNhYTNmNGUwNDJmNjE0MzNjNzI4YzcwNTdiOTMxYmUiLCJDIjoiMDI5ZThlNTA1MGI4OTBhN2Q2YzA5NjhkYjE2YmMxZDVkNWZhMDQwZWExZGUyODRmNmVjNjlkNjEyOTlmNjcxMDU5In1dfV0sInVuaXQiOiJzYXQiLCJtZW1vIjoiVGhhbmsgeW91IHZlcnkgbXVjaC4ifQ</span><span class="o">==</span>
-cashuAeyJ0b2tlbiI6W3sibWludCI6Imh0dHBzOi8vODMzMy5zcGFjZTozMzM4IiwicHJvb2ZzIjpbeyJhbW91bnQiOjIsImlkIjoiMDA5YTFmMjkzMjUzZTQxZSIsInNlY3JldCI6IjQwNzkxNWJjMjEyYmU2MWE3N2UzZTZkMmFlYjRjNzI3OTgwYmRhNTFjZDA2YTZhZmMyOWUyODYxNzY4YTc4MzciLCJDIjoiMDJiYzkwOTc5OTdkODFhZmIyY2M3MzQ2YjVlNDM0NWE5MzQ2YmQyYTUwNmViNzk1ODU5OGE3MmYwY2Y4NTE2M2VhIn0seyJhbW91bnQiOjgsImlkIjoiMDA5YTFmMjkzMjUzZTQxZSIsInNlY3JldCI6ImZlMTUxMDkzMTRlNjFkNzc1NmIwZjhlZTBmMjNhNjI0YWNhYTNmNGUwNDJmNjE0MzNjNzI4YzcwNTdiOTMxYmUiLCJDIjoiMDI5ZThlNTA1MGI4OTBhN2Q2YzA5NjhkYjE2YmMxZDVkNWZhMDQwZWExZGUyODRmNmVjNjlkNjEyOTlmNjcxMDU5In1dfV0sInVuaXQiOiJzYXQiLCJtZW1vIjoiVGhhbmsgeW91IHZlcnkgbXVjaC4ifQ
-</code></pre></div>
-
-<h2 id="serialization-of-tokenv4">Serialization of TokenV4<a class="headerlink" href="#serialization-of-tokenv4" title="Permanent link">&para;</a></h2>
-<p>The following are JSON-formatted v4 tokens and their serialized counterparts. The <code>h''</code> values are <code>bytes</code> but displayed as hex strings here.</p>
-<h3 id="single-keyset">Single keyset<a class="headerlink" href="#single-keyset" title="Permanent link">&para;</a></h3>
-<p>Token from a single keyset and including a memo.</p>
+<p>serializes to the following transcript and digest:</p>
 <div class="codehilite"><pre><span></span><code><span class="p">{</span>
-<span class="w">    </span><span class="nt">"t"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
-<span class="w">        </span><span class="p">{</span>
-<span class="w">            </span><span class="nt">"i"</span><span class="p">:</span><span class="w"> </span><span class="err">h'</span><span class="mi">00</span><span class="err">ad</span><span class="mi">268</span><span class="err">c</span><span class="mi">4</span><span class="err">d</span><span class="mi">1</span><span class="kc">f</span><span class="mi">5826</span><span class="err">'</span><span class="p">,</span>
-<span class="w">            </span><span class="nt">"p"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
-<span class="w">                </span><span class="p">{</span>
-<span class="w">                    </span><span class="nt">"a"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
-<span class="w">                    </span><span class="nt">"s"</span><span class="p">:</span><span class="w"> </span><span class="s2">"9a6dbb847bd232ba76db0df197216b29d3b8cc14553cd27827fc1cc942fedb4e"</span><span class="p">,</span>
-<span class="w">                    </span><span class="nt">"c"</span><span class="p">:</span><span class="w"> </span><span class="err">h'</span><span class="mi">038618543</span><span class="kc">ff</span><span class="err">b</span><span class="mi">6</span><span class="err">b</span><span class="mi">8695</span><span class="err">d</span><span class="kc">f</span><span class="mi">4</span><span class="err">ad</span><span class="mi">4</span><span class="err">babcde</span><span class="mi">92</span><span class="err">a</span><span class="mi">34</span><span class="err">a</span><span class="mi">96</span><span class="err">bdcd</span><span class="mi">97</span><span class="err">dcee</span><span class="mi">0</span><span class="err">d</span><span class="mi">7</span><span class="err">cc</span><span class="kc">f</span><span class="mi">98</span><span class="err">d</span><span class="mi">472126792</span><span class="err">'</span><span class="p">,</span>
-<span class="w">                </span><span class="p">},</span>
-<span class="w">            </span><span class="p">],</span>
-<span class="w">        </span><span class="p">},</span>
-<span class="w">    </span><span class="p">],</span>
-<span class="w">    </span><span class="nt">"d"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Thank you"</span><span class="p">,</span>
-<span class="w">    </span><span class="nt">"m"</span><span class="p">:</span><span class="w"> </span><span class="s2">"http://localhost:3338"</span><span class="p">,</span>
-<span class="w">    </span><span class="nt">"u"</span><span class="p">:</span><span class="w"> </span><span class="s2">"sat"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"transcript"</span><span class="p">:</span><span class="w"> </span><span class="s2">"11008e01000108020021022546ab0a2dee9f79510f4e20a4e3d9e894a97361047c594902573a7e64f9d70103003090f53b3088936b80ecfcc065a0746c5c1843ffd4527dbe3b9aba5a6109aed338ddc0f109511e9dfd37342aa99dd816d8040030a33dd4de26ea950060ae5c45bdc408d72aaf51ba9f4ccdeee4a040df067ca87c799a406fec88c2a328b75b290e27f7b621004b01000104020021022546ab0a2dee9f79510f4e20a4e3d9e894a97361047c594902573a7e64f9d701030020567b4ba980dd0c51c80919633b384c0764b30e5250c4a8b8e3957c9f4208cdee21004b01000104020021022546ab0a2dee9f79510f4e20a4e3d9e894a97361047c594902573a7e64f9d7010300200081a8744c8f3309419a09b08f3ae7e8cdaaaaad64309b78f6fd91f61dfaf502"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"digest"</span><span class="p">:</span><span class="w"> </span><span class="s2">"e88d16feadb0abc0cf4a08a7f5929a3a7c5e595f8d4e659d9ba66086aead402e"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"input_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"194bd20817e5806bbe198206e63938c8f0ad38a0d89af2179bb517e24caf1db2"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"input_digest"</span><span class="p">:</span><span class="w"> </span><span class="s2">"88a664e4f25fbd76baf5846221aa8f9d95beb0341f67d5458332e4f6809abcde"</span>
 <span class="p">}</span>
 </code></pre></div>
 
-<p>Serialized:</p>
-<div class="codehilite"><pre><span></span><code>cashuBpGF0gaJhaUgArSaMTR9YJmFwgaNhYQFhc3hAOWE2ZGJiODQ3YmQyMzJiYTc2ZGIwZGYxOTcyMTZiMjlkM2I4Y2MxNDU1M2NkMjc4MjdmYzFjYzk0MmZlZGI0ZWFjWCEDhhhUP_trhpXfStS6vN6So0qWvc2X3O4NfM-Y1HISZ5JhZGlUaGFuayB5b3VhbXVodHRwOi8vbG9jYWxob3N0OjMzMzhhdWNzYXQ=
-</code></pre></div>
-
-<h3 id="multiple-keysets">Multiple keysets<a class="headerlink" href="#multiple-keysets" title="Permanent link">&para;</a></h3>
-<p>The token below includes proofs from two different keysets.</p>
+<p>and the input's key-path witness over its <code>input_digest</code> is:</p>
 <div class="codehilite"><pre><span></span><code><span class="p">{</span>
-<span class="w">    </span><span class="nt">"t"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
-<span class="w">        </span><span class="p">{</span>
-<span class="w">            </span><span class="nt">"i"</span><span class="p">:</span><span class="w"> </span><span class="err">h'</span><span class="mi">00</span><span class="kc">ff</span><span class="err">d</span><span class="mi">48</span><span class="err">b</span><span class="mi">8</span><span class="kc">f</span><span class="mf">5e</span><span class="err">c</span><span class="kc">f</span><span class="mi">80</span><span class="err">'</span><span class="p">,</span>
-<span class="w">            </span><span class="nt">"p"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
-<span class="w">                </span><span class="p">{</span>
-<span class="w">                    </span><span class="nt">"a"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
-<span class="w">                    </span><span class="nt">"s"</span><span class="p">:</span><span class="w"> </span><span class="s2">"acc12435e7b8484c3cf1850149218af90f716a52bf4a5ed347e48ecc13f77388"</span><span class="p">,</span>
-<span class="w">                    </span><span class="nt">"c"</span><span class="p">:</span><span class="w"> </span><span class="err">h'</span><span class="mi">0244538319</span><span class="err">de</span><span class="mi">485</span><span class="err">d</span><span class="mi">55</span><span class="err">bed</span><span class="mi">3</span><span class="err">b</span><span class="mi">29</span><span class="err">a</span><span class="mi">642</span><span class="err">bee</span><span class="mi">5879375</span><span class="err">ab</span><span class="mf">9e7</span><span class="err">a</span><span class="mf">620e11e48</span><span class="err">ba</span><span class="mi">482421</span><span class="kc">f</span><span class="mi">3</span><span class="err">c</span><span class="kc">f</span><span class="err">'</span><span class="p">,</span>
-<span class="w">                </span><span class="p">},</span>
-<span class="w">            </span><span class="p">],</span>
-<span class="w">        </span><span class="p">},</span>
-<span class="w">        </span><span class="p">{</span>
-<span class="w">            </span><span class="nt">"i"</span><span class="p">:</span><span class="w"> </span><span class="err">h'</span><span class="mi">00</span><span class="err">ad</span><span class="mi">268</span><span class="err">c</span><span class="mi">4</span><span class="err">d</span><span class="mi">1</span><span class="kc">f</span><span class="mi">5826</span><span class="err">'</span><span class="p">,</span>
-<span class="w">            </span><span class="nt">"p"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
-<span class="w">                </span><span class="p">{</span>
-<span class="w">                    </span><span class="nt">"a"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span>
-<span class="w">                    </span><span class="nt">"s"</span><span class="p">:</span><span class="w"> </span><span class="s2">"1323d3d4707a58ad2e23ada4e9f1f49f5a5b4ac7b708eb0d61f738f48307e8ee"</span><span class="p">,</span>
-<span class="w">                    </span><span class="nt">"c"</span><span class="p">:</span><span class="w"> </span><span class="err">h'</span><span class="mi">023456</span><span class="err">aa</span><span class="mi">110</span><span class="err">d</span><span class="mi">84</span><span class="err">b</span><span class="mi">4</span><span class="err">ac</span><span class="mi">747</span><span class="err">aebd</span><span class="mi">82</span><span class="err">c</span><span class="mi">3</span><span class="err">b</span><span class="mi">005</span><span class="err">aca</span><span class="mi">50</span><span class="err">b</span><span class="kc">f</span><span class="mf">457e</span><span class="err">bd</span><span class="mi">5737</span><span class="err">a</span><span class="mi">4414</span><span class="kc">fa</span><span class="err">c</span><span class="mi">3</span><span class="err">ae</span><span class="mi">7</span><span class="err">d</span><span class="mi">94</span><span class="err">d'</span><span class="p">,</span>
-<span class="w">                </span><span class="p">},</span>
-<span class="w">                </span><span class="p">{</span>
-<span class="w">                    </span><span class="nt">"a"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
-<span class="w">                    </span><span class="nt">"s"</span><span class="p">:</span><span class="w"> </span><span class="s2">"56bcbcbb7cc6406b3fa5d57d2174f4eff8b4402b176926d3a57d3c3dcbb59d57"</span><span class="p">,</span>
-<span class="w">                    </span><span class="nt">"c"</span><span class="p">:</span><span class="w"> </span><span class="err">h'</span><span class="mi">0273129</span><span class="err">c</span><span class="mf">5719e599379</span><span class="err">a</span><span class="mi">974</span><span class="err">a</span><span class="mi">626363</span><span class="err">c</span><span class="mi">333</span><span class="err">c</span><span class="mi">56</span><span class="err">ca</span><span class="kc">f</span><span class="err">c</span><span class="mf">0e6</span><span class="err">d</span><span class="mi">01</span><span class="err">abe</span><span class="mi">46</span><span class="err">d</span><span class="mi">5808280789</span><span class="err">c</span><span class="mi">63</span><span class="err">'</span><span class="p">,</span>
-<span class="w">                </span><span class="p">},</span>
-<span class="w">            </span><span class="p">],</span>
-<span class="w">        </span><span class="p">},</span>
-<span class="w">    </span><span class="p">],</span>
-<span class="w">    </span><span class="nt">"m"</span><span class="p">:</span><span class="w"> </span><span class="s2">"http://localhost:3338"</span><span class="p">,</span>
-<span class="w">    </span><span class="nt">"u"</span><span class="p">:</span><span class="w"> </span><span class="s2">"sat"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"signatures"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="s2">"3c2ce5dc36aea01a9b9f44287ef12e67a7fb0e0113720c3a000b5942835426e6635b09c087dbd30bde77ddf03b43b87858b3d2bf29d4b3ca7895f73e4839d3c2"</span>
+<span class="w">  </span><span class="p">]</span>
 <span class="p">}</span>
 </code></pre></div>
 
-<p>Serialized:</p>
-<div class="codehilite"><pre><span></span><code>cashuBo2F0gqJhaUgA_9SLj17PgGFwgaNhYQFhc3hAYWNjMTI0MzVlN2I4NDg0YzNjZjE4NTAxNDkyMThhZjkwZjcxNmE1MmJmNGE1ZWQzNDdlNDhlY2MxM2Y3NzM4OGFjWCECRFODGd5IXVW-07KaZCvuWHk3WrnnpiDhHki6SCQh88-iYWlIAK0mjE0fWCZhcIKjYWECYXN4QDEzMjNkM2Q0NzA3YTU4YWQyZTIzYWRhNGU5ZjFmNDlmNWE1YjRhYzdiNzA4ZWIwZDYxZjczOGY0ODMwN2U4ZWVhY1ghAjRWqhENhLSsdHrr2Cw7AFrKUL9Ffr1XN6RBT6w659lNo2FhAWFzeEA1NmJjYmNiYjdjYzY0MDZiM2ZhNWQ1N2QyMTc0ZjRlZmY4YjQ0MDJiMTc2OTI2ZDNhNTdkM2MzZGNiYjU5ZDU3YWNYIQJzEpxXGeWZN5qXSmJjY8MzxWyvwObQGr5G1YCCgHicY2FtdWh0dHA6Ly9sb2NhbGhvc3Q6MzMzOGF1Y3NhdA
-</code></pre></div>
-
-<h2 id="raw-token-serialization">Raw Token Serialization<a class="headerlink" href="#raw-token-serialization" title="Permanent link">&para;</a></h2>
-<h3 id="tokenv4">TokenV4<a class="headerlink" href="#tokenv4" title="Permanent link">&para;</a></h3>
-<p>What follows is a TokenV4 Token serialized in its raw binary form. <code>h''</code> values are bytes in hex notation.</p>
-<p>Token:</p>
+<p>The same witness with a member the verifier does not recognize, or with a <code>null</code> member, <strong>MUST</strong> be rejected:</p>
 <div class="codehilite"><pre><span></span><code><span class="p">{</span>
-<span class="w">    </span><span class="nt">"t"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
-<span class="w">        </span><span class="p">{</span>
-<span class="w">            </span><span class="nt">"i"</span><span class="p">:</span><span class="w"> </span><span class="err">h'</span><span class="mi">00</span><span class="err">ad</span><span class="mi">268</span><span class="err">c</span><span class="mi">4</span><span class="err">d</span><span class="mi">1</span><span class="kc">f</span><span class="mi">5826</span><span class="err">'</span><span class="p">,</span>
-<span class="w">            </span><span class="nt">"p"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
-<span class="w">                </span><span class="p">{</span>
-<span class="w">                    </span><span class="nt">"a"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
-<span class="w">                    </span><span class="nt">"s"</span><span class="p">:</span><span class="w"> </span><span class="s2">"9a6dbb847bd232ba76db0df197216b29d3b8cc14553cd27827fc1cc942fedb4e"</span><span class="p">,</span>
-<span class="w">                    </span><span class="nt">"c"</span><span class="p">:</span><span class="w"> </span><span class="err">h'</span><span class="mi">038618543</span><span class="kc">ff</span><span class="err">b</span><span class="mi">6</span><span class="err">b</span><span class="mi">8695</span><span class="err">d</span><span class="kc">f</span><span class="mi">4</span><span class="err">ad</span><span class="mi">4</span><span class="err">babcde</span><span class="mi">92</span><span class="err">a</span><span class="mi">34</span><span class="err">a</span><span class="mi">96</span><span class="err">bdcd</span><span class="mi">97</span><span class="err">dcee</span><span class="mi">0</span><span class="err">d</span><span class="mi">7</span><span class="err">cc</span><span class="kc">f</span><span class="mi">98</span><span class="err">d</span><span class="mi">472126792</span><span class="err">'</span><span class="p">,</span>
-<span class="w">                </span><span class="p">},</span>
-<span class="w">            </span><span class="p">],</span>
-<span class="w">        </span><span class="p">},</span>
-<span class="w">    </span><span class="p">],</span>
-<span class="w">    </span><span class="nt">"d"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Thank you"</span><span class="p">,</span>
-<span class="w">    </span><span class="nt">"m"</span><span class="p">:</span><span class="w"> </span><span class="s2">"http://localhost:3338"</span><span class="p">,</span>
-<span class="w">    </span><span class="nt">"u"</span><span class="p">:</span><span class="w"> </span><span class="s2">"sat"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"unknown_member"</span><span class="p">:</span><span class="w"> </span><span class="s2">"{\"signatures\":[\"3c2ce5dc36aea01a9b9f44287ef12e67a7fb0e0113720c3a000b5942835426e6635b09c087dbd30bde77ddf03b43b87858b3d2bf29d4b3ca7895f73e4839d3c2\"],\"memo\":\"x\"}"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"null_member"</span><span class="p">:</span><span class="w"> </span><span class="s2">"{\"signatures\":[\"3c2ce5dc36aea01a9b9f44287ef12e67a7fb0e0113720c3a000b5942835426e6635b09c087dbd30bde77ddf03b43b87858b3d2bf29d4b3ca7895f73e4839d3c2\"],\"leaf\":null}"</span>
 <span class="p">}</span>
 </code></pre></div>
 
-<p>Serialized to raw binary:</p>
-<p><code>h'6372617742a4617481a261694800ad268c4d1f5826617081a3616101617378403961366462623834376264323332626137366462306466313937323136623239643362386363313435353363643237383237666331636339343266656462346561635821038618543ffb6b8695df4ad4babcde92a34a96bdcd97dcee0d7ccf98d4721267926164695468616e6b20796f75616d75687474703a2f2f6c6f63616c686f73743a33333338617563736174'</code></p>
+<p><strong>Multiple proof inputs.</strong> The swap above plus a second proof (the <a href="../13-tests/">NUT-13 V3</a> counter <code>1</code> secret), with outputs of <code>8</code> and <code>4</code>:</p>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"amount"</span><span class="p">:</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"022546ab0a2dee9f79510f4e20a4e3d9e894a97361047c594902573a7e64f9d701"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"secret"</span><span class="p">:</span><span class="w"> </span><span class="s2">"0385fe6eb0608c6b5241e0fd86ebbd5dd30a6a97a0014a110c0c6297001147e5be"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"C"</span><span class="p">:</span><span class="w"> </span><span class="s2">"84c2b06e690cf434f38bca886cfe2ca2d8739231f14b350d907bd4dd62ef901c0c99453d30651d43727cdbb2f07fd1b3"</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>The transaction and per-input digests, with each proof's key-path signature:</p>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"digest"</span><span class="p">:</span><span class="w"> </span><span class="s2">"9430a89c2db9df2a8c645369ea6f8ca1100f21b3c365ac0bb153422d2fd7e483"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"inputs"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">"input_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"194bd20817e5806bbe198206e63938c8f0ad38a0d89af2179bb517e24caf1db2"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"input_digest"</span><span class="p">:</span><span class="w"> </span><span class="s2">"56a8a7ea8c0e785f2c4b77b99648daca04f7e110dac4c86b2d6372a34ce9393e"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"signature"</span><span class="p">:</span><span class="w"> </span><span class="s2">"d390c4ad38c949c3dceb1d6a75de4bbb68291e2a72a4abef26ea3a0d373a24840572aef6d4359f8baea1ae2ed62336c8d833e91aaf3e78f32c7cf9c0581c3552"</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">"input_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"810d7cc016b5e6af4dff55b4c96ee7ed397c5e845058abf04ecd479edc50b69a"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"input_digest"</span><span class="p">:</span><span class="w"> </span><span class="s2">"681a5a9f1881a685e5e8fb0d33dabd7c8987bf78a1e9424bb4535d124dfe6877"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"signature"</span><span class="p">:</span><span class="w"> </span><span class="s2">"f608bb156579e85c5788de9e7d89e10a0aeb39ba6983bc352583406cd8eab1743cdb1eb0b7fb31f2679a2f0c4138b72cfbc92888d409af26c4109016a378a74a"</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">]</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>Each signature <strong>MUST</strong> verify only against its corresponding <code>input_digest</code>; neither signs the shared <code>digest</code>.</p>
+<p><strong>Mixed keysets.</strong> The swap's v3 input joined by a pre-v3 input on keyset <code>00456a94ab4e1c46</code> (a v0 id), paying two outputs of <code>8</code> and <code>2</code> on the v3 keyset:</p>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"inputs"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">"amount"</span><span class="p">:</span><span class="w"> </span><span class="mi">8</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"022546ab0a2dee9f79510f4e20a4e3d9e894a97361047c594902573a7e64f9d701"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"secret"</span><span class="p">:</span><span class="w"> </span><span class="s2">"0240c186f3e19f6f8cd00db81c5266d5c74ddca48ff848efd0e3e125b2846f30d9"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"C"</span><span class="p">:</span><span class="w"> </span><span class="s2">"a33dd4de26ea950060ae5c45bdc408d72aaf51ba9f4ccdeee4a040df067ca87c799a406fec88c2a328b75b290e27f7b6"</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">"amount"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"00456a94ab4e1c46"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"secret"</span><span class="p">:</span><span class="w"> </span><span class="s2">"d341ee4871f1f889041e63cf0d3823c713eea6aff01e80f1719f08f9e5be98f6"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"C"</span><span class="p">:</span><span class="w"> </span><span class="s2">"02a9acc1e48c25eeeb9289b5031cc57da9fe72f3fe2861d264bdc074209b107ba2"</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">],</span>
+<span class="w">  </span><span class="nt">"outputs"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">"amount"</span><span class="p">:</span><span class="w"> </span><span class="mi">8</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"022546ab0a2dee9f79510f4e20a4e3d9e894a97361047c594902573a7e64f9d701"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"B_"</span><span class="p">:</span><span class="w"> </span><span class="s2">"b42a0bcc39598db1dca617aeea6bc367f2566636826dc961a54faae15b3b8d10afc1cb0206e70ab3b0e12c2b9478cd55"</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">"amount"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"022546ab0a2dee9f79510f4e20a4e3d9e894a97361047c594902573a7e64f9d701"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"B_"</span><span class="p">:</span><span class="w"> </span><span class="s2">"a14669f181e074cc466e2a165c47ab7db5b3939e42b349f1201874033943ef279f36476e627ab1c937e8ea6a76448fc2"</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">]</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>Each input's <code>Y</code> and container record, then the transcript and digests. Only the v3 input signs an input digest; the pre-v3 input's <code>input_id</code> is listed only to check the container bytes:</p>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"inputs"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">"Y"</span><span class="p">:</span><span class="w"> </span><span class="s2">"90f53b3088936b80ecfcc065a0746c5c1843ffd4527dbe3b9aba5a6109aed338ddc0f109511e9dfd37342aa99dd816d8"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"container"</span><span class="p">:</span><span class="w"> </span><span class="s2">"11008e01000108020021022546ab0a2dee9f79510f4e20a4e3d9e894a97361047c594902573a7e64f9d70103003090f53b3088936b80ecfcc065a0746c5c1843ffd4527dbe3b9aba5a6109aed338ddc0f109511e9dfd37342aa99dd816d8040030a33dd4de26ea950060ae5c45bdc408d72aaf51ba9f4ccdeee4a040df067ca87c799a406fec88c2a328b75b290e27f7b6"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"input_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"194bd20817e5806bbe198206e63938c8f0ad38a0d89af2179bb517e24caf1db2"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"input_digest"</span><span class="p">:</span><span class="w"> </span><span class="s2">"94a0d329d7c66c55e0c968bbb680fbb4c7f4d01f6a29f93d6a5975dd15812776"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"signature"</span><span class="p">:</span><span class="w"> </span><span class="s2">"d5e861c7ee7635fa2b8dc58aabe2ceb0997651a6e1e85cc3aed31aad42871f4d2444707ad20337a21da5f35e561ca83ec36880ecb2fd8c25eccf33856b99ca93"</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">"Y"</span><span class="p">:</span><span class="w"> </span><span class="s2">"029ef117210f475254efd911de93a9d22d471e356f5b1e3f00df8c24bbb37bd3ae"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"container"</span><span class="p">:</span><span class="w"> </span><span class="s2">"1100570100010202000800456a94ab4e1c46030021029ef117210f475254efd911de93a9d22d471e356f5b1e3f00df8c24bbb37bd3ae04002102a9acc1e48c25eeeb9289b5031cc57da9fe72f3fe2861d264bdc074209b107ba2"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"input_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"efbdd5d14874cb021fc962d93a9848553ca65ae101e9b57f6678aa37ffe1ebd9"</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">],</span>
+<span class="w">  </span><span class="nt">"transcript"</span><span class="p">:</span><span class="w"> </span><span class="s2">"11008e01000108020021022546ab0a2dee9f79510f4e20a4e3d9e894a97361047c594902573a7e64f9d70103003090f53b3088936b80ecfcc065a0746c5c1843ffd4527dbe3b9aba5a6109aed338ddc0f109511e9dfd37342aa99dd816d8040030a33dd4de26ea950060ae5c45bdc408d72aaf51ba9f4ccdeee4a040df067ca87c799a406fec88c2a328b75b290e27f7b61100570100010202000800456a94ab4e1c46030021029ef117210f475254efd911de93a9d22d471e356f5b1e3f00df8c24bbb37bd3ae04002102a9acc1e48c25eeeb9289b5031cc57da9fe72f3fe2861d264bdc074209b107ba221004b01000108020021022546ab0a2dee9f79510f4e20a4e3d9e894a97361047c594902573a7e64f9d701030020567b4ba980dd0c51c80919633b384c0764b30e5250c4a8b8e3957c9f4208cdee21004b01000102020021022546ab0a2dee9f79510f4e20a4e3d9e894a97361047c594902573a7e64f9d7010300200081a8744c8f3309419a09b08f3ae7e8cdaaaaad64309b78f6fd91f61dfaf502"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"digest"</span><span class="p">:</span><span class="w"> </span><span class="s2">"c08be9ca9632ce753c31227e470ecb38ff19df071fd828d1818eb14ea4da489f"</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>An output on the pre-v3 keyset hashes its 33-byte <code>B_</code>: for the 2-sat output with <code>B_</code> <code>033b1a9737a40cc3fd9b6af4b723632b76a67a36782596304612a6c2bfb5197e6d</code> (<a href="../../legacy/tests/00-tests/#blinded-messages">legacy test 1</a>), the hash is <code>7ae916d2f757e0a11b21f273068e83839e4e0c70f72b1a8ad312fc6da40eb169</code> and the container <code>2100320100010202000800456a94ab4e1c460300207ae916d2f757e0a11b21f273068e83839e4e0c70f72b1a8ad312fc6da40eb169</code>.</p>
+<p><strong>Mint.</strong> Mint quote <code>quote-mint-0001</code> (amount 8, none issued) with one 8-sat output, locked to <code>0292905560a6a511a13e383ee27e220aeffc85b7a7bc293e6935b1d3678d209812</code> (private key <code>8140af6b627ddf38f9148c7266dca12d396de9266859648df699727c5b205a99</code>):</p>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"outputs"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">"amount"</span><span class="p">:</span><span class="w"> </span><span class="mi">8</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"022546ab0a2dee9f79510f4e20a4e3d9e894a97361047c594902573a7e64f9d701"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"B_"</span><span class="p">:</span><span class="w"> </span><span class="s2">"b42a0bcc39598db1dca617aeea6bc367f2566636826dc961a54faae15b3b8d10afc1cb0206e70ab3b0e12c2b9478cd55"</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">]</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"transcript"</span><span class="p">:</span><span class="w"> </span><span class="s2">"12003d0100010802000f71756f74652d6d696e742d303030310300210292905560a6a511a13e383ee27e220aeffc85b7a7bc293e6935b1d3678d20981204000021004b01000108020021022546ab0a2dee9f79510f4e20a4e3d9e894a97361047c594902573a7e64f9d701030020567b4ba980dd0c51c80919633b384c0764b30e5250c4a8b8e3957c9f4208cdee"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"digest"</span><span class="p">:</span><span class="w"> </span><span class="s2">"37e64e944b7580653f44cfa06b416fac9a548d5bbf372e6545c9c982e5a3a70f"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"input_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"d294012dd54976b05eb3e36eb218b9a6d66b19d79ec122944a35b99b8ddd8839"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"input_digest"</span><span class="p">:</span><span class="w"> </span><span class="s2">"b8218d99fe1d3138c16230ed0b119a8ea8a17975131fedd9b7459f2af9aa483a"</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p><strong>Partial mint.</strong> Issuing 4 against 8-sat mint quote <code>quote-mint-0004</code> with 3 already issued, with one 4-sat output:</p>
+<div class="codehilite"><pre><span></span><code><span class="mf">12</span><span class="w"> </span><span class="mf">003</span><span class="n">e</span><span class="w"> </span><span class="err">|</span><span class="w"> </span><span class="mf">01</span><span class="w"> </span><span class="mf">0001</span><span class="w"> </span><span class="mf">04</span><span class="w"> </span><span class="err">|</span><span class="w"> </span><span class="mf">02</span><span class="w"> </span><span class="mf">000</span><span class="n">f</span><span class="w"> </span><span class="mf">71756</span><span class="n">f</span><span class="mf">...303034</span><span class="w"> </span><span class="err">|</span><span class="w"> </span><span class="mf">03</span><span class="w"> </span><span class="mf">0021</span><span class="w"> </span><span class="mf">029290...209812</span><span class="w"> </span><span class="err">|</span><span class="w"> </span><span class="mf">04</span><span class="w"> </span><span class="mf">0001</span><span class="w"> </span><span class="mf">03</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"transcript"</span><span class="p">:</span><span class="w"> </span><span class="s2">"12003e0100010402000f71756f74652d6d696e742d303030340300210292905560a6a511a13e383ee27e220aeffc85b7a7bc293e6935b1d3678d2098120400010321004b01000104020021022546ab0a2dee9f79510f4e20a4e3d9e894a97361047c594902573a7e64f9d701030020567b4ba980dd0c51c80919633b384c0764b30e5250c4a8b8e3957c9f4208cdee"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"digest"</span><span class="p">:</span><span class="w"> </span><span class="s2">"90d943e1f02938e5d50a7ead9f04ec1a633bc207bf7976f54569632db62d8d4d"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"lock_pubkey"</span><span class="p">:</span><span class="w"> </span><span class="s2">"0292905560a6a511a13e383ee27e220aeffc85b7a7bc293e6935b1d3678d209812"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"input_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"c2e4168d079d7ccc6c9fc80c480e75a255282ec41e660afad42cf743c95f14e3"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"input_digest"</span><span class="p">:</span><span class="w"> </span><span class="s2">"7754960e452ae522213f1112c6eb5946b0bac278b0a307e38927d59531ed558e"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"signature"</span><span class="p">:</span><span class="w"> </span><span class="s2">"c6709751b0d3c14fef333326f4cd9d45c7af327ea4659a7b4637e92d9a82b0f6c25a4bce9e99385f40f39ea6fe26af9ba07bfaf2c378f2f47a1eb2d474a0a7a6"</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>The signature <strong>MUST NOT</strong> verify over a transcript that commits amount <code>8</code> or <code>issued</code> <code>0</code>. The mint's blind signature on the output:</p>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"signatures"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">"amount"</span><span class="p">:</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"022546ab0a2dee9f79510f4e20a4e3d9e894a97361047c594902573a7e64f9d701"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"C_"</span><span class="p">:</span><span class="w"> </span><span class="s2">"98a471f36a34323f96a1b5783bd98829f9fc69687a9c4f6774c23d89b8f0f2c93e8510992c7942e1980746138c90ae26"</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">]</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p><strong>Serialized quote witnesses.</strong> A mint request's <code>signature</code> also accepts a serialized <a href="../../00/#witnesses">witness</a>. The partial mint's signature as a key-path witness:</p>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"signature"</span><span class="p">:</span><span class="w"> </span><span class="s2">"{\"signatures\":[\"c6709751b0d3c14fef333326f4cd9d45c7af327ea4659a7b4637e92d9a82b0f6c25a4bce9e99385f40f39ea6fe26af9ba07bfaf2c378f2f47a1eb2d474a0a7a6\"]}"</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>The mint vector with its quote locked to a script-only key, spent by a script-path witness over its <a href="../../10/#script-path">script digest</a>:</p>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"lock_pubkey"</span><span class="p">:</span><span class="w"> </span><span class="s2">"034b15129a9c665f37fbe9f6c80a7fe6ec0c809f34edde98d298aff94a1e8af276"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"transcript"</span><span class="p">:</span><span class="w"> </span><span class="s2">"12003d0100010802000f71756f74652d6d696e742d30303031030021034b15129a9c665f37fbe9f6c80a7fe6ec0c809f34edde98d298aff94a1e8af27604000021004b01000108020021022546ab0a2dee9f79510f4e20a4e3d9e894a97361047c594902573a7e64f9d701030020567b4ba980dd0c51c80919633b384c0764b30e5250c4a8b8e3957c9f4208cdee"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"digest"</span><span class="p">:</span><span class="w"> </span><span class="s2">"33d8def7c0f5235c150863773e105568d44d079aa2f1d59149bb72254dc6df05"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"input_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"a639745001afaad8964370e8ddc1406bbf14d478c6d56819f188c9b10392fe45"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"input_digest"</span><span class="p">:</span><span class="w"> </span><span class="s2">"7c0b3967b3b7ba4e5daa7e8ea11607cff36062d6ff24863c8bdf31ee8346f8e4"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"script_digest"</span><span class="p">:</span><span class="w"> </span><span class="s2">"d522db4366f326e882d0a83986b918e3c618ced7b0a503201a5254ace168141f"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"signature"</span><span class="p">:</span><span class="w"> </span><span class="s2">"{\"leaf\":\"00010200010104002102f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\",\"control\":{\"K\":\"028edfebd6fdea3e1d89359af20868a2e76315b36cdb1a79de497a1757ca7bd407\",\"path\":[]},\"signatures\":[\"96cc784d9030631c04fab051b404f070fa42dcf856f99f31dcc420b1f3876c27fd36f3360fe92ba532e54330be9cbc26cd6c8581fec4ff4e2ba65dfa5ce7cd3c\"]}"</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>The same key's signature over <code>input_digest</code> instead of <code>script_digest</code> <strong>MUST NOT</strong> verify on the script path:</p>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"signature"</span><span class="p">:</span><span class="w"> </span><span class="s2">"{\"leaf\":\"00010200010104002102f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\",\"control\":{\"K\":\"028edfebd6fdea3e1d89359af20868a2e76315b36cdb1a79de497a1757ca7bd407\",\"path\":[]},\"signatures\":[\"b0656dbde143bd6825e141551cae68f1428a62ee1d74c0f8df8f735d5841471d6f20f3946658bdad225b6b30dc90cea956a0aede132edf6eb1415f95afb30ca2\"]}"</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p><strong>Batched mint.</strong> A <a href="../../29/">NUT-29</a> batch of <code>quote-mint-0002</code> and <code>quote-mint-0003</code> with <code>quote_amounts</code> of <code>[5, 3]</code> and the mint vector's 8-sat output:</p>
+<div class="codehilite"><pre><span></span><code><span class="mf">12</span><span class="w"> </span><span class="mf">003</span><span class="n">d</span><span class="w"> </span><span class="err">|</span><span class="w"> </span><span class="mf">01</span><span class="w"> </span><span class="mf">0001</span><span class="w"> </span><span class="mf">05</span><span class="w"> </span><span class="err">|</span><span class="w"> </span><span class="mf">02</span><span class="w"> </span><span class="mf">000</span><span class="n">f</span><span class="w"> </span><span class="mf">71756</span><span class="n">f</span><span class="mf">...303032</span><span class="w"> </span><span class="err">|</span><span class="w"> </span><span class="mf">03</span><span class="w"> </span><span class="mf">0021</span><span class="w"> </span><span class="mf">029290...209812</span><span class="w"> </span><span class="err">|</span><span class="w"> </span><span class="mf">04</span><span class="w"> </span><span class="mf">0000</span>
+<span class="mf">12</span><span class="w"> </span><span class="mf">003</span><span class="n">d</span><span class="w"> </span><span class="err">|</span><span class="w"> </span><span class="mf">01</span><span class="w"> </span><span class="mf">0001</span><span class="w"> </span><span class="mf">03</span><span class="w"> </span><span class="err">|</span><span class="w"> </span><span class="mf">02</span><span class="w"> </span><span class="mf">000</span><span class="n">f</span><span class="w"> </span><span class="mf">71756</span><span class="n">f</span><span class="mf">...303033</span><span class="w"> </span><span class="err">|</span><span class="w"> </span><span class="mf">03</span><span class="w"> </span><span class="mf">0021</span><span class="w"> </span><span class="mf">02</span><span class="n">b357</span><span class="mf">...99615</span><span class="n">d</span><span class="w"> </span><span class="err">|</span><span class="w"> </span><span class="mf">04</span><span class="w"> </span><span class="mf">0000</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"transcript"</span><span class="p">:</span><span class="w"> </span><span class="s2">"12003d0100010502000f71756f74652d6d696e742d303030320300210292905560a6a511a13e383ee27e220aeffc85b7a7bc293e6935b1d3678d20981204000012003d0100010302000f71756f74652d6d696e742d3030303303002102b357c1ec7bdd73e4ede25d68619ee607c632409e89bcc518a82370b3f499615d04000021004b01000108020021022546ab0a2dee9f79510f4e20a4e3d9e894a97361047c594902573a7e64f9d701030020567b4ba980dd0c51c80919633b384c0764b30e5250c4a8b8e3957c9f4208cdee"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"digest"</span><span class="p">:</span><span class="w"> </span><span class="s2">"8203006b339dd16a3f6293c0f300bebb3c9ad620755477b1372c0fa479540c72"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"inputs"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">"quote_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"quote-mint-0002"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"lock_pubkey"</span><span class="p">:</span><span class="w"> </span><span class="s2">"0292905560a6a511a13e383ee27e220aeffc85b7a7bc293e6935b1d3678d209812"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"input_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"8c7f916779dfba1b7ea2e0d3e69d1ee7eed1895af2891406fe8bdb7fbe0f39aa"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"input_digest"</span><span class="p">:</span><span class="w"> </span><span class="s2">"5b87defd8dadbd2b0faf359f53b00a74b0642e5b91dd4046e0183738a812ed13"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"signature"</span><span class="p">:</span><span class="w"> </span><span class="s2">"badda23b373f0d1da963af4d424dbbbccce933ba0c81bc3e2c8ade13decdad8df57ca75efcb4eaa2e02eee9bd43066fce76fee22599f4a513354c138efa6bfb6"</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">"quote_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"quote-mint-0003"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"lock_pubkey"</span><span class="p">:</span><span class="w"> </span><span class="s2">"02b357c1ec7bdd73e4ede25d68619ee607c632409e89bcc518a82370b3f499615d"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"input_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"f7a60306c44e910fd5dea355541c4a4bb251220690688279bf08e7d19b3e9e45"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"input_digest"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ac0d58749a343394a0fe5605771be16466ece1ecb331fa1aae0c92ac00136c13"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"signature"</span><span class="p">:</span><span class="w"> </span><span class="s2">"f272dca3c46470511b4ac1ab47a2135d1c7a6af4b6b49ec7c1d120f7704888cce5af8f2026c548a2d5201aebe384f2b798a2c1e439c89d9decc915bc890a4474"</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">]</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p><strong>Melt.</strong> Paying melt quote <code>quote-melt-0001</code> (amount 8, fee reserve 0, no change outputs) with the swap's 8-sat proof:</p>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"transcript"</span><span class="p">:</span><span class="w"> </span><span class="s2">"11008e01000108020021022546ab0a2dee9f79510f4e20a4e3d9e894a97361047c594902573a7e64f9d70103003090f53b3088936b80ecfcc065a0746c5c1843ffd4527dbe3b9aba5a6109aed338ddc0f109511e9dfd37342aa99dd816d8040030a33dd4de26ea950060ae5c45bdc408d72aaf51ba9f4ccdeee4a040df067ca87c799a406fec88c2a328b75b290e27f7b62200160100010802000f71756f74652d6d656c742d30303031"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"digest"</span><span class="p">:</span><span class="w"> </span><span class="s2">"f2fd9eaf27d572e47d776bd09856f760b3bb18338a9b497bee18b5ebec804048"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"input_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"194bd20817e5806bbe198206e63938c8f0ad38a0d89af2179bb517e24caf1db2"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"input_digest"</span><span class="p">:</span><span class="w"> </span><span class="s2">"e5bde063cdeb9187aafc8e521a63c3463188836ff8e1c6575e60c5a045f620b6"</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>The melt shares the swap's <code>input_id</code> but not its <code>input_digest</code>, so neither witness verifies in the other transaction.</p>
+<p><strong>Melt with change.</strong> Paying melt quote <code>quote-melt-0002</code> (amount 5, fee reserve 3) with the swap's 8-sat proof and two <a href="../../08/">NUT-08</a> blank outputs (amount 0) carrying the swap's two <code>B_</code>. The melt quote output commits <code>8</code>, the amount plus the fee reserve. The blank outputs precede the melt quote in the transcript, and each zero amount encodes as <code>010000</code>:</p>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"transcript"</span><span class="p">:</span><span class="w"> </span><span class="s2">"11008e01000108020021022546ab0a2dee9f79510f4e20a4e3d9e894a97361047c594902573a7e64f9d70103003090f53b3088936b80ecfcc065a0746c5c1843ffd4527dbe3b9aba5a6109aed338ddc0f109511e9dfd37342aa99dd816d8040030a33dd4de26ea950060ae5c45bdc408d72aaf51ba9f4ccdeee4a040df067ca87c799a406fec88c2a328b75b290e27f7b621004a010000020021022546ab0a2dee9f79510f4e20a4e3d9e894a97361047c594902573a7e64f9d701030020567b4ba980dd0c51c80919633b384c0764b30e5250c4a8b8e3957c9f4208cdee21004a010000020021022546ab0a2dee9f79510f4e20a4e3d9e894a97361047c594902573a7e64f9d7010300200081a8744c8f3309419a09b08f3ae7e8cdaaaaad64309b78f6fd91f61dfaf5022200160100010802000f71756f74652d6d656c742d30303032"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"digest"</span><span class="p">:</span><span class="w"> </span><span class="s2">"6649c7b016115b0d7f94fecef9af59ed616a32bb3e9f0313222427d29d087b80"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"input_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"194bd20817e5806bbe198206e63938c8f0ad38a0d89af2179bb517e24caf1db2"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"input_digest"</span><span class="p">:</span><span class="w"> </span><span class="s2">"b30a18aa22aabb380329dbf7e2c7915662b26a6f4b901f8799b068fb4ec2fc2f"</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>and the input's key-path witness over its <code>input_digest</code> is:</p>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"signatures"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="s2">"8129d244fa8d370a70c511f934788f2327f35739b8a60dac4545f190882a72774a947323ef6399d3e5e16e8687810549c19dcaab054f700caf05cbcd2e9c457b"</span>
+<span class="w">  </span><span class="p">]</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>The payment costs no fee, so the mint returns the 3-sat reserve as change on the blank outputs, in order:</p>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"change"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">"amount"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"022546ab0a2dee9f79510f4e20a4e3d9e894a97361047c594902573a7e64f9d701"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"C_"</span><span class="p">:</span><span class="w"> </span><span class="s2">"b8323ba04c279ce45cfd572020ceedd2925f5112769fdc97f8669f9b0e9080d78cc28c1846d59157f8fa6e329c90ad3d"</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">"amount"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"022546ab0a2dee9f79510f4e20a4e3d9e894a97361047c594902573a7e64f9d701"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"C_"</span><span class="p">:</span><span class="w"> </span><span class="s2">"a5845c6eff7c6eb2a1b17e7579ed880c1b335e137f1527c143b82c7e606f366bee79d7f9937799fb9941f1e9a060c752"</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">]</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p><strong>Melt with fee options.</strong> Paying melt quote <code>quote-melt-0003</code> (amount 5) with the swap's 8-sat proof and no change outputs. The quote offers two <a href="../../30/">NUT-30</a> fee options with the same reserve:</p>
+<div class="codehilite"><pre><span></span><code><span class="p">[</span>
+<span class="w">  </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"fee_index"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"fee_reserve"</span><span class="p">:</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"estimated_blocks"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"fee_index"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"fee_reserve"</span><span class="p">:</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"estimated_blocks"</span><span class="p">:</span><span class="w"> </span><span class="mi">6</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">]</span>
+</code></pre></div>
+
+<p>Both selections commit amount <code>8</code>, so only the fee index field tells them apart. Selecting <code>fee_index</code> <code>0</code>, which encodes as <code>030000</code>:</p>
+<div class="codehilite"><pre><span></span><code><span class="mf">22</span><span class="w"> </span><span class="mf">0019</span><span class="w"> </span><span class="err">|</span><span class="w"> </span><span class="mf">01</span><span class="w"> </span><span class="mf">0001</span><span class="w"> </span><span class="mf">08</span><span class="w"> </span><span class="err">|</span><span class="w"> </span><span class="mf">02</span><span class="w"> </span><span class="mf">000</span><span class="n">f</span><span class="w"> </span><span class="mf">71756</span><span class="n">f</span><span class="mf">...303033</span><span class="w"> </span><span class="err">|</span><span class="w"> </span><span class="mf">03</span><span class="w"> </span><span class="mf">0000</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"transcript"</span><span class="p">:</span><span class="w"> </span><span class="s2">"11008e01000108020021022546ab0a2dee9f79510f4e20a4e3d9e894a97361047c594902573a7e64f9d70103003090f53b3088936b80ecfcc065a0746c5c1843ffd4527dbe3b9aba5a6109aed338ddc0f109511e9dfd37342aa99dd816d8040030a33dd4de26ea950060ae5c45bdc408d72aaf51ba9f4ccdeee4a040df067ca87c799a406fec88c2a328b75b290e27f7b62200190100010802000f71756f74652d6d656c742d30303033030000"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"digest"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ce3fff2131053b7a062c0edd1c3f8b0f63d32b272802b4926e148aa1c811c938"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"input_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"194bd20817e5806bbe198206e63938c8f0ad38a0d89af2179bb517e24caf1db2"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"input_digest"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ff335ab70d725a2c0120bcb5ac0cf123bae1782d33945c4e9f2740fc9f1caa98"</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>Selecting <code>fee_index</code> <code>1</code>:</p>
+<div class="codehilite"><pre><span></span><code><span class="mf">22</span><span class="w"> </span><span class="mf">001</span><span class="n">a</span><span class="w"> </span><span class="err">|</span><span class="w"> </span><span class="mf">01</span><span class="w"> </span><span class="mf">0001</span><span class="w"> </span><span class="mf">08</span><span class="w"> </span><span class="err">|</span><span class="w"> </span><span class="mf">02</span><span class="w"> </span><span class="mf">000</span><span class="n">f</span><span class="w"> </span><span class="mf">71756</span><span class="n">f</span><span class="mf">...303033</span><span class="w"> </span><span class="err">|</span><span class="w"> </span><span class="mf">03</span><span class="w"> </span><span class="mf">0001</span><span class="w"> </span><span class="mf">01</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"transcript"</span><span class="p">:</span><span class="w"> </span><span class="s2">"11008e01000108020021022546ab0a2dee9f79510f4e20a4e3d9e894a97361047c594902573a7e64f9d70103003090f53b3088936b80ecfcc065a0746c5c1843ffd4527dbe3b9aba5a6109aed338ddc0f109511e9dfd37342aa99dd816d8040030a33dd4de26ea950060ae5c45bdc408d72aaf51ba9f4ccdeee4a040df067ca87c799a406fec88c2a328b75b290e27f7b622001a0100010802000f71756f74652d6d656c742d3030303303000101"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"digest"</span><span class="p">:</span><span class="w"> </span><span class="s2">"333e212a256868bca7624df989a90a55e812b173269dd5e42ab9845b11179f9f"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"input_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"194bd20817e5806bbe198206e63938c8f0ad38a0d89af2179bb517e24caf1db2"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"input_digest"</span><span class="p">:</span><span class="w"> </span><span class="s2">"645620b705612d2164dec1a1f4d36777acd247288f63e19dc07de30846855575"</span>
+<span class="p">}</span>
+</code></pre></div>
 
 
 

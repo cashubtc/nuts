@@ -11,10 +11,10 @@
         <link rel="canonical" href="https://cashubtc.github.io/nuts/13/">
       
       
-        <link rel="prev" href="../12/">
+        <link rel="prev" href="../10/">
       
       
-        <link rel="next" href="../14/">
+        <link rel="next" href="../15/">
       
       
         
@@ -774,7 +774,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../11/" class="md-nav__link">
+      <a href="../11.md" class="md-nav__link">
         
   
   
@@ -802,7 +802,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../12/" class="md-nav__link">
+      <a href="../12.md" class="md-nav__link">
         
   
   
@@ -902,83 +902,15 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#versioned-secret-derivation" class="md-nav__link">
+  <a href="#choosing-the-derivation" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Versioned Secret Derivation
+        Choosing the derivation
       
     </span>
   </a>
   
 </li>
-        
-          <li class="md-nav__item">
-  <a href="#hmac-sha256-derivation" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        HMAC-SHA256 Derivation
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="HMAC-SHA256 Derivation">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#p2pk-derivation" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        P2PK Derivation
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#code-examples" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Code Examples
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Code Examples">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#versioned-secret-derivation_1" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Versioned Secret Derivation
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#legacy-derivation-for-keyset-version-00" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Legacy Derivation (For Keyset Version 00)
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Legacy Derivation (For Keyset Version 00)">
-      <ul class="md-nav__list">
         
           <li class="md-nav__item">
   <a href="#counter" class="md-nav__link">
@@ -992,10 +924,66 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#keyset-id-to-integer-mapping-deprecated" class="md-nav__link">
+  <a href="#v3-keysets-version-byte-02" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Keyset ID to Integer Mapping (deprecated)
+        V3 keysets (version byte 02)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="V3 keysets (version byte 02)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#v3-message" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        V3 message
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#v3-secret-key" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        V3 secret key
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#v3-blinding-factor" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        V3 blinding factor
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#v3-nums-offset" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        V3 NUMS offset
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#v3-leaf-keys" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        V3 leaf keys
       
     </span>
   </a>
@@ -1004,6 +992,34 @@
         
       </ul>
     </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#code-examples" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Code examples
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Code examples">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#secret-derivation-code" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Secret derivation code
+      
+    </span>
+  </a>
   
 </li>
         
@@ -1089,7 +1105,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../14/" class="md-nav__link">
+      <a href="../14.md" class="md-nav__link">
         
   
   
@@ -1600,110 +1616,133 @@
 <p>In this document, we describe the process that allows wallets to recover their ecash balance with the help of the mint using a familiar 12 word seed phrase (mnemonic). This allows us to restore the wallet's previous state in case of a device loss or other loss of access to the wallet. The basic idea is that wallets that generate the ecash deterministically can regenerate the same tokens during a recovery process. For this, they ask the mint to reissue previously generated signatures using <a href="../09/">NUT-09</a>.</p>
 <h2 id="deterministic-secret-derivation">Deterministic secret derivation<a class="headerlink" href="#deterministic-secret-derivation" title="Permanent link">&para;</a></h2>
 <p>An ecash token, or a <code>Proof</code>, consists of a <code>secret</code> generated by the wallet, and a signature <code>C</code> generated by the wallet and the mint in collaboration. Here, we describe how wallets can deterministically generate the <code>secrets</code> and blinding factors <code>r</code> necessary to generate the signatures <code>C</code>.</p>
-<p>The wallet generates a <code>seed</code> derived from a 12-word <a href="https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki">BIP39</a> <code>mnemonic</code> seed phrase that the user stores in a secure place. The wallet uses the <code>seed</code> to derive deterministic values for the <code>secret</code> and the blinding factors <code>r</code> for every new ecash token that it generates.</p>
+<p>The <code>seed</code> <strong>MUST</strong> be the 64-byte seed that <a href="https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki">BIP39</a> derives from a 12-word <code>mnemonic</code> seed phrase, which the user stores in a secure place. The wallet uses the <code>seed</code> to derive deterministic values for the <code>secret</code> and the blinding factors <code>r</code> for every new ecash token that it generates.</p>
 <p>In order to do this, the wallet keeps track of a <code>counter_k</code> for each <code>keyset_k</code> it uses. The index <code>k</code> indicates that the wallet <strong>MUST</strong> keep track of a separate counter for each keyset <code>k</code> it uses. The wallet <strong>MUST</strong> keep track of multiple keysets for every mint it interacts with.</p>
-<h4 id="versioned-secret-derivation">Versioned Secret Derivation<a class="headerlink" href="#versioned-secret-derivation" title="Permanent link">&para;</a></h4>
+<h3 id="choosing-the-derivation">Choosing the derivation<a class="headerlink" href="#choosing-the-derivation" title="Permanent link">&para;</a></h3>
 <p>The secret derivation method depends on the keyset ID version the wallet derives secrets and blinding factors for.</p>
 <ul>
-<li><strong>Keyset V2</strong> (keyset IDs starting with <code>01</code>): Use <a href="#hmac-sha256-derivation">HMAC-SHA256 Derivation</a></li>
-<li><strong>Keyset V1 (deprecated)</strong> (keyset IDs starting with <code>00</code>): Use <a href="#legacy-derivation-for-keyset-version-00">BIP32 Legacy Derivation</a></li>
+<li><strong>Keyset V3</strong> (keyset IDs starting with <code>02</code>): Use <a href="#v3-keysets-version-byte-02">V3 keysets</a></li>
+<li><strong>Keyset V2 and V1</strong> (keyset IDs starting with <code>01</code> or <code>00</code>): See <a href="../legacy/13/">legacy NUT-13</a></li>
 </ul>
-<h3 id="hmac-sha256-derivation">HMAC-SHA256 Derivation<a class="headerlink" href="#hmac-sha256-derivation" title="Permanent link">&para;</a></h3>
-<p>For keysets with version byte <code>01</code>, the wallet uses <code>counter_k</code>, <code>seed</code> and <code>keyset_id</code> as inputs to a Key Derivation Function (KDF) whose output is used to derive <code>secret</code> and <code>r</code>.</p>
+<h3 id="counter">Counter<a class="headerlink" href="#counter" title="Permanent link">&para;</a></h3>
+<p>The wallet starts with <code>counter_k := 0</code> upon encountering a new keyset and increments it by <code>1</code> every time it has successfully minted new ecash with this keyset. The wallet stores the latest <code>counter_k</code> in its database for all keysets it uses. Note that we have a <code>counter</code> (and therefore a derivation path) for each keyset <code>k</code>. We omit the keyset index <code>k</code> in the following of this document.</p>
+<h3 id="v3-keysets-version-byte-02">V3 keysets (version byte <code>02</code>)<a class="headerlink" href="#v3-keysets-version-byte-02" title="Permanent link">&para;</a></h3>
+<h4 id="v3-message">V3 message<a class="headerlink" href="#v3-message" title="Permanent link">&para;</a></h4>
 <p>The HMAC-SHA256 KDF is built as the following:</p>
-<ol>
-<li><code>message = b"Cashu_KDF_HMAC_SHA256" || keyset_id_bytes || counter_k_bytes || derivation_type_byte</code>, where:</li>
-<li><code>"Cashu_KDF_HMAC_SHA256"</code> is the domain separation or purpose string, encoded to bytes as UTF-8.</li>
-<li><code>keyset_id_bytes</code> are the raw bytes of <code>keyset_id</code> (hex decoded).</li>
-<li><code>counter_k_bytes</code> is the counter encoded as an unsigned 64-bit integer in big-endian format.</li>
-<li><code>derivation_type_byte</code> is exactly 1 byte specifying the type of derivation required:<ul>
-<li><code>0x00</code> for secrets</li>
-<li><code>0x01</code> for blinded messages</li>
-</ul>
-</li>
-<li><code>hmac_digest = HMAC_SHA256(seed, message)</code>, where <code>HMAC_SHA256</code> is the <a href="https://en.wikipedia.org/wiki/HMAC">hash-based message authentication code</a> using SHA-256 as the hashing algorithm.</li>
-<li><code>secret = hmac_digest</code> and <code>blinding_factor = hmac_digest % N</code>.</li>
-</ol>
-<h4 id="p2pk-derivation">P2PK Derivation<a class="headerlink" href="#p2pk-derivation" title="Permanent link">&para;</a></h4>
-<p>Wallets are able to generate private keys in a deterministic way to have proofs locked to them.</p>
-<p>The following BIP32 derivation path for derivation of the key: <code>m/129373'/10'/0'/0'/{counter}</code>:</p>
-<ul>
-<li>129373': Purpose picked for P2PK derivation.</li>
-<li>10': Account for generating private keys for usage in P2PK.</li>
-<li><code>{counter}</code> is an incrementing, non-hardened BIP32 child index.</li>
-</ul>
-<p>This will allow wallets to swap proofs that are still locked to a public key during a restore process.</p>
-<h3 id="code-examples">Code Examples<a class="headerlink" href="#code-examples" title="Permanent link">&para;</a></h3>
-<h4 id="versioned-secret-derivation_1">Versioned Secret Derivation<a class="headerlink" href="#versioned-secret-derivation_1" title="Permanent link">&para;</a></h4>
-<p>Below are code examples with keyset version-dependent derivation.</p>
+<div class="codehilite"><pre><span></span><code><span class="nx">message_v3</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">b</span><span class="s">"Cashu_KDF_HMAC_SHA256"</span>
+<span class="w">          </span><span class="o">||</span><span class="w"> </span><span class="nx">u32_BE</span><span class="p">(</span><span class="nx">len</span><span class="p">(</span><span class="nx">scope_bytes</span><span class="p">))</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">scope_bytes</span>
+<span class="w">          </span><span class="o">||</span><span class="w"> </span><span class="nx">u64_BE</span><span class="p">(</span><span class="nx">counter_k</span><span class="p">)</span>
+<span class="w">          </span><span class="o">||</span><span class="w"> </span><span class="nx">derivation_type_byte</span>
+<span class="w">          </span><span class="o">||</span><span class="w"> </span><span class="nx">u32_BE</span><span class="p">(</span><span class="nx">attempt</span><span class="p">)</span>
+<span class="w">          </span><span class="o">||</span><span class="w"> </span><span class="nx">type_specific_suffix</span><span class="w">        </span><span class="err">#</span><span class="w"> </span><span class="nx">empty</span><span class="w"> </span><span class="nx">unless</span><span class="w"> </span><span class="nx">the</span><span class="w"> </span><span class="k">type</span><span class="w"> </span><span class="nx">defines</span><span class="w"> </span><span class="nx">one</span>
+</code></pre></div>
+
+<p><code>scope_bytes</code> is the 33-byte keyset ID decoded from its full hex form. A scope that is not exactly 33 bytes, a short keyset ID included, <strong>MUST</strong> be refused.</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Derives</th>
+<th>Order</th>
+<th>Suffix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0x00</code></td>
+<td>internal private key <code>k</code> (secret <code>K = k*G</code>)</td>
+<td><code>SECP256K1_N</code></td>
+<td>none</td>
+</tr>
+<tr>
+<td><code>0x01</code></td>
+<td>blinding factor <code>r</code></td>
+<td><code>BLS_FR_ORDER</code></td>
+<td>none</td>
+</tr>
+<tr>
+<td><code>0x02</code></td>
+<td>NUMS offset <code>u</code> for a script-only secret</td>
+<td><code>SECP256K1_N</code></td>
+<td>none</td>
+</tr>
+<tr>
+<td><code>0x03</code></td>
+<td>self-owned leaf key at index <code>i</code></td>
+<td><code>SECP256K1_N</code></td>
+<td><code>u32_BE(i)</code></td>
+</tr>
+</tbody>
+</table>
+<p>All types share the keyset's counter; one counter value defines one proof allocation.</p>
+<p><strong>Adding derivation types</strong> Any future derivation type <strong>MUST</strong> keep the message parseable left to right without knowing its total length: every variable-length field length-framed, including fields in the suffix.</p>
+<h4 id="v3-secret-key">V3 secret key<a class="headerlink" href="#v3-secret-key" title="Permanent link">&para;</a></h4>
+<p>The <code>0x00</code> output is the internal private key <code>k</code>, and the secret is <code>K = k*G</code> (<a href="../00/#secret-bytes">NUT-00</a>). It is rejection sampled against <code>SECP256K1_N</code>: for <code>attempt = 0, 1, 2, …</code>, take the first digest in range:</p>
+<div class="codehilite"><pre><span></span><code><span class="nx">message_v3</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="p">&lt;</span><span class="nx">V3</span><span class="w"> </span><span class="nx">message</span><span class="p">&gt;</span><span class="w"> </span><span class="nx">with</span><span class="w"> </span><span class="nx">derivation_type_byte</span><span class="w"> </span><span class="mh">0x00</span>
+<span class="nx">k</span><span class="w">          </span><span class="p">=</span><span class="w"> </span><span class="nx">HMAC_SHA256</span><span class="p">(</span><span class="nx">seed</span><span class="p">,</span><span class="w"> </span><span class="nx">message_v3</span><span class="p">)</span><span class="w">    </span><span class="err">#</span><span class="w"> </span><span class="nx">first</span><span class="w"> </span><span class="nx">digest</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="nx">range</span><span class="w"> </span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nx">SECP256K1_N</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">]</span>
+<span class="nx">secret</span><span class="w">     </span><span class="p">=</span><span class="w"> </span><span class="nx">lowercase_hex</span><span class="p">(</span><span class="nx">K</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">k</span><span class="o">*</span><span class="nx">G</span><span class="p">)</span><span class="w">           </span><span class="err">#</span><span class="w"> </span><span class="mi">33</span><span class="o">-</span><span class="nx">byte</span><span class="w"> </span><span class="nx">compressed</span><span class="w"> </span><span class="nx">point</span>
+</code></pre></div>
+
+<p>The <code>u64</code> counter <strong>MUST NOT</strong> be narrowed to 31 bits, and an implementation <strong>MUST</strong> refuse a counter it cannot encode exactly.</p>
+<h4 id="v3-blinding-factor">V3 blinding factor<a class="headerlink" href="#v3-blinding-factor" title="Permanent link">&para;</a></h4>
+<p>The V3 <strong>blinding factor uses rejection sampling</strong> against <a href="../00/#pairing-based-bls-blind-signatures"><code>BLS_FR_ORDER</code></a>.</p>
+<p>For <code>attempt = 0, 1, 2, …</code>, iterate until a valid scalar is produced:</p>
+<div class="codehilite"><pre><span></span><code><span class="nx">message_v3</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="p">&lt;</span><span class="nx">V3</span><span class="w"> </span><span class="nx">message</span><span class="p">&gt;</span><span class="w"> </span><span class="nx">with</span><span class="w"> </span><span class="nx">derivation_type_byte</span><span class="w"> </span><span class="mh">0x01</span>
+<span class="nx">hmac_digest</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">HMAC_SHA256</span><span class="p">(</span><span class="nx">seed</span><span class="p">,</span><span class="w"> </span><span class="nx">message_v3</span><span class="p">)</span>
+<span class="nx">x</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">OS2IP</span><span class="p">(</span><span class="nx">hmac_digest</span><span class="p">)</span>
+<span class="k">if</span><span class="w"> </span><span class="nx">x</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="k">or</span><span class="w"> </span><span class="nx">x</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="nx">BLS_FR_ORDER</span><span class="p">:</span>
+<span class="w">    </span><span class="k">continue</span><span class="w">   </span><span class="err">#</span><span class="w"> </span><span class="nx">try</span><span class="w"> </span><span class="nx">next</span><span class="w"> </span><span class="nx">attempt</span>
+<span class="nx">blinding_factor</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">hmac_digest</span><span class="w">        </span><span class="err">#</span><span class="w"> </span><span class="mi">32</span><span class="w"> </span><span class="nx">bytes</span><span class="p">;</span><span class="w"> </span><span class="nx">equals</span><span class="w"> </span><span class="nx">OS2IP</span><span class="err">⁻</span><span class="nx">¹</span><span class="p">(</span><span class="nx">x</span><span class="p">)</span><span class="w"> </span><span class="nx">since</span><span class="w"> </span><span class="nx">x</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="mi">2</span><span class="o">^</span><span class="mi">256</span>
+<span class="k">break</span>
+</code></pre></div>
+
+<h4 id="v3-nums-offset">V3 NUMS offset<a class="headerlink" href="#v3-nums-offset" title="Permanent link">&para;</a></h4>
+<p>A <a href="../10/#the-internal-key">NUMS offset</a> <code>u</code> uses <code>derivation_type_byte</code> <code>0x02</code>, rejection sampled against <code>SECP256K1_N</code>. A wallet <strong>MAY</strong> use a fresh random <code>u</code>.</p>
+<h4 id="v3-leaf-keys">V3 leaf keys<a class="headerlink" href="#v3-leaf-keys" title="Permanent link">&para;</a></h4>
+<p>A wallet's <strong>own</strong> leaf keys (<a href="../10/#condition-leaves">NUT-10</a>) derive from the proof's counter with <code>derivation_type_byte</code> <code>0x03</code> and an index suffix <code>u32_BE(i)</code>, rejection sampled against <code>SECP256K1_N</code>.</p>
+<p><code>i</code> counts the wallet's own leaf keys, at most 255 per secret (<a href="../28/">NUT-28</a>). Recover it by deriving <code>i = 0, 1, 2, …</code> and matching the tree's keys by value.</p>
+<h2 id="code-examples">Code examples<a class="headerlink" href="#code-examples" title="Permanent link">&para;</a></h2>
+<h3 id="secret-derivation-code">Secret derivation code<a class="headerlink" href="#secret-derivation-code" title="Permanent link">&para;</a></h3>
 <p>Python:</p>
 <div class="codehilite"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">hmac</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">hashlib</span>
 
-<span class="k">def</span><span class="w"> </span><span class="nf">derive_secret_and_r</span><span class="p">(</span><span class="n">seed</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">,</span> <span class="n">keyset_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">counter_k</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Derive secret and blinding factor using appropriate method based on keyset version</span>
-<span class="sd">    """</span>
-    <span class="c1"># Determine keyset version from first two characters</span>
-    <span class="n">keyset_version</span> <span class="o">=</span> <span class="n">keyset_id</span><span class="p">[:</span><span class="mi">2</span><span class="p">]</span>
+<span class="c1"># secp256k1 scalar field (group) order</span>
+<span class="n">SECP256K1_N</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span>
+    <span class="s2">"FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141"</span><span class="p">,</span> <span class="mi">16</span>
+<span class="p">)</span>
+<span class="c1"># BLS12-381 Fr (G1 group) order; see NUT-00 Pairing-based BLS blind signatures</span>
+<span class="n">BLS_FR_ORDER</span> <span class="o">=</span> <span class="mi">52435875175126190479447740508185965837690552500527637822603658699938581184513</span>
 
-    <span class="k">if</span> <span class="n">keyset_version</span> <span class="o">==</span> <span class="s2">"00"</span><span class="p">:</span>
-        <span class="c1"># Use legacy BIP32 derivation for version 00</span>
-        <span class="k">return</span> <span class="n">derive_secret_and_r_bip32</span><span class="p">(</span><span class="n">seed</span><span class="p">,</span> <span class="n">keyset_id</span><span class="p">,</span> <span class="n">counter_k</span><span class="p">)</span>
-    <span class="k">elif</span> <span class="n">keyset_version</span> <span class="o">==</span> <span class="s2">"01"</span><span class="p">:</span>
-        <span class="c1"># Use HMAC-SHA256 derivation for version 01</span>
-        <span class="k">return</span> <span class="n">derive_secret_and_r_hmac</span><span class="p">(</span><span class="n">seed</span><span class="p">,</span> <span class="n">keyset_id</span><span class="p">,</span> <span class="n">counter_k</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_base_message_v3</span><span class="p">(</span><span class="n">keyset_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">counter_k</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bytes</span><span class="p">:</span>
+    <span class="n">kid</span> <span class="o">=</span> <span class="nb">bytes</span><span class="o">.</span><span class="n">fromhex</span><span class="p">(</span><span class="n">keyset_id</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">kid</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">33</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"keyset ID must be 33 bytes"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">(</span><span class="sa">b</span><span class="s2">"Cashu_KDF_HMAC_SHA256"</span>
+            <span class="o">+</span> <span class="nb">len</span><span class="p">(</span><span class="n">kid</span><span class="p">)</span><span class="o">.</span><span class="n">to_bytes</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="s1">'big'</span><span class="p">)</span> <span class="o">+</span> <span class="n">kid</span>          <span class="c1"># framed: the one variable-length field</span>
+            <span class="o">+</span> <span class="n">counter_k</span><span class="o">.</span><span class="n">to_bytes</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="s1">'big'</span><span class="p">))</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">derive_secret_and_r_hmac_v3</span><span class="p">(</span><span class="n">seed</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">,</span> <span class="n">keyset_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">counter_k</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""V3 (BLS12-381) HMAC-SHA256 derivation. Rejection sampling on both branches: secret key against SECP256K1_N, blinding factor against BLS_FR_ORDER."""</span>
+    <span class="n">base</span> <span class="o">=</span> <span class="n">_base_message_v3</span><span class="p">(</span><span class="n">keyset_id</span><span class="p">,</span> <span class="n">counter_k</span><span class="p">)</span>
+    <span class="c1"># Secret branch: first digest that is a valid secp256k1 private key.</span>
+    <span class="k">for</span> <span class="n">attempt</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="mi">16</span><span class="p">):</span>
+        <span class="n">msg</span> <span class="o">=</span> <span class="n">base</span> <span class="o">+</span> <span class="sa">b</span><span class="s2">"</span><span class="se">\x00</span><span class="s2">"</span> <span class="o">+</span> <span class="n">attempt</span><span class="o">.</span><span class="n">to_bytes</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="s2">"big"</span><span class="p">)</span>
+        <span class="n">k</span> <span class="o">=</span> <span class="nb">int</span><span class="o">.</span><span class="n">from_bytes</span><span class="p">(</span><span class="n">hmac</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="n">seed</span><span class="p">,</span> <span class="n">msg</span><span class="p">,</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">)</span><span class="o">.</span><span class="n">digest</span><span class="p">(),</span> <span class="s2">"big"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">k</span> <span class="o">==</span> <span class="mi">0</span> <span class="ow">or</span> <span class="n">k</span> <span class="o">&gt;=</span> <span class="n">SECP256K1_N</span><span class="p">:</span>
+            <span class="k">continue</span>
+        <span class="n">secret</span> <span class="o">=</span> <span class="n">compressed_pubkey_hex</span><span class="p">(</span><span class="n">k</span><span class="p">)</span>  <span class="c1"># K = k*G, 33 bytes, lowercase hex</span>
+        <span class="k">break</span>
     <span class="k">else</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Unsupported keyset version: </span><span class="si">{</span><span class="n">keyset_version</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-
-<span class="k">def</span><span class="w"> </span><span class="nf">derive_secret_and_r_hmac</span><span class="p">(</span><span class="n">seed</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">,</span> <span class="n">keyset_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">counter_k</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    HMAC-SHA256 derivation for keyset version 01</span>
-
-<span class="sd">    Semantics:</span>
-<span class="sd">      - secret = HMAC-SHA256(seed, msg || 0x00)</span>
-<span class="sd">      - r      = OS2IP(HMAC-SHA256(seed, msg || 0x01)) mod N</span>
-<span class="sd">      - reject r == 0 (astronomically unlikely)</span>
-<span class="sd">    """</span>
-    <span class="c1"># secp256k1 scalar field (group) order</span>
-    <span class="n">SECP256K1_N</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span>
-        <span class="s2">"FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141"</span><span class="p">,</span> <span class="mi">16</span>
-    <span class="p">)</span>
-
-    <span class="c1"># Step 1: Create the message</span>
-    <span class="n">message</span> <span class="o">=</span> <span class="sa">b</span><span class="s2">"Cashu_KDF_HMAC_SHA256"</span> <span class="o">+</span> <span class="nb">bytes</span><span class="o">.</span><span class="n">fromhex</span><span class="p">(</span><span class="n">keyset_id</span><span class="p">)</span> <span class="o">+</span> <span class="n">counter_k</span><span class="o">.</span><span class="n">to_bytes</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="s1">'big'</span><span class="p">)</span>
-
-    <span class="c1"># Step 2: Compute HMAC-SHA256</span>
-    <span class="n">secret</span> <span class="o">=</span> <span class="n">hmac</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="n">seed</span><span class="p">,</span> <span class="n">message</span> <span class="o">+</span> <span class="sa">b</span><span class="s2">"</span><span class="se">\x00</span><span class="s2">"</span><span class="p">,</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">)</span><span class="o">.</span><span class="n">digest</span><span class="p">()</span>
-    <span class="n">blinding_factor_digest</span> <span class="o">=</span> <span class="n">hmac</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="n">seed</span><span class="p">,</span> <span class="n">message</span> <span class="o">+</span> <span class="sa">b</span><span class="s2">"</span><span class="se">\x01</span><span class="s2">"</span><span class="p">,</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">)</span><span class="o">.</span><span class="n">digest</span><span class="p">()</span>
-
-    <span class="c1"># Step 3: Interpret digest as integer and reduce mod N</span>
-    <span class="n">x</span> <span class="o">=</span> <span class="nb">int</span><span class="o">.</span><span class="n">from_bytes</span><span class="p">(</span><span class="n">blinding_factor_digest</span><span class="p">,</span> <span class="s2">"big"</span><span class="p">,</span> <span class="n">signed</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-    <span class="n">r</span> <span class="o">=</span> <span class="n">x</span> <span class="o">%</span> <span class="n">SECP256K1_N</span>
-
-    <span class="k">if</span> <span class="n">r</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"Derived invalid blinding scalar r == 0"</span><span class="p">)</span>
-
-    <span class="k">return</span> <span class="n">secret</span><span class="p">,</span> <span class="n">r</span>
-
-<span class="k">def</span><span class="w"> </span><span class="nf">derive_secret_and_r_bip32</span><span class="p">(</span><span class="n">seed</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">,</span> <span class="n">keyset_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">counter_k</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Legacy BIP32 derivation for keyset version 00</span>
-<span class="sd">    """</span>
-    <span class="c1"># Convert seed to mnemonic and derive master key</span>
-    <span class="n">bip32</span> <span class="o">=</span> <span class="n">BIP32</span><span class="o">.</span><span class="n">from_seed</span><span class="p">(</span><span class="n">seed</span><span class="p">)</span>
-
-    <span class="c1"># Calculate keyset_id_int for BIP32 derivation path</span>
-    <span class="n">keyset_id_int</span> <span class="o">=</span> <span class="nb">int</span><span class="o">.</span><span class="n">from_bytes</span><span class="p">(</span><span class="nb">bytes</span><span class="o">.</span><span class="n">fromhex</span><span class="p">(</span><span class="n">keyset_id</span><span class="p">),</span> <span class="s2">"big"</span><span class="p">)</span> <span class="o">%</span> <span class="p">(</span><span class="mi">2</span><span class="o">**</span><span class="mi">31</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
-
-    <span class="c1"># Derive secret and r using BIP32 paths</span>
-    <span class="n">secret_path</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"m/129372'/0'/</span><span class="si">{</span><span class="n">keyset_id_int</span><span class="si">}</span><span class="s2">'/</span><span class="si">{</span><span class="n">counter_k</span><span class="si">}</span><span class="s2">'/0"</span>
-    <span class="n">r_path</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"m/129372'/0'/</span><span class="si">{</span><span class="n">keyset_id_int</span><span class="si">}</span><span class="s2">'/</span><span class="si">{</span><span class="n">counter_k</span><span class="si">}</span><span class="s2">'/1"</span>
-
-    <span class="n">secret</span> <span class="o">=</span> <span class="n">bip32</span><span class="o">.</span><span class="n">get_privkey_from_path</span><span class="p">(</span><span class="n">secret_path</span><span class="p">)</span>
-    <span class="n">r</span> <span class="o">=</span> <span class="n">bip32</span><span class="o">.</span><span class="n">get_privkey_from_path</span><span class="p">(</span><span class="n">r_path</span><span class="p">)</span>
-
-    <span class="k">return</span> <span class="n">secret</span><span class="p">,</span> <span class="n">r</span>
+        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"V3 secret key derivation failed"</span><span class="p">)</span>
+    <span class="c1"># Blinding factor: rejection sampling, append u32_BE(attempt) until 0 &lt; x &lt; BLS_FR_ORDER.</span>
+    <span class="k">for</span> <span class="n">attempt</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="mi">16</span><span class="p">):</span>
+        <span class="n">msg</span> <span class="o">=</span> <span class="n">base</span> <span class="o">+</span> <span class="sa">b</span><span class="s2">"</span><span class="se">\x01</span><span class="s2">"</span> <span class="o">+</span> <span class="n">attempt</span><span class="o">.</span><span class="n">to_bytes</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="s2">"big"</span><span class="p">)</span>
+        <span class="n">x</span> <span class="o">=</span> <span class="nb">int</span><span class="o">.</span><span class="n">from_bytes</span><span class="p">(</span><span class="n">hmac</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="n">seed</span><span class="p">,</span> <span class="n">msg</span><span class="p">,</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">)</span><span class="o">.</span><span class="n">digest</span><span class="p">(),</span> <span class="s2">"big"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">x</span> <span class="o">==</span> <span class="mi">0</span> <span class="ow">or</span> <span class="n">x</span> <span class="o">&gt;=</span> <span class="n">BLS_FR_ORDER</span><span class="p">:</span>
+            <span class="k">continue</span>
+        <span class="k">return</span> <span class="n">secret</span><span class="p">,</span> <span class="n">x</span>
+    <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"V3 blinding factor derivation failed"</span><span class="p">)</span>
 </code></pre></div>
 
 <p>TypeScript:</p>
@@ -1712,169 +1751,101 @@
 <span class="kd">const</span><span class="w"> </span><span class="nx">SECP256K1_N</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">BigInt</span><span class="p">(</span>
 <span class="w">  </span><span class="s2">"0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141"</span><span class="p">,</span>
 <span class="p">);</span>
+<span class="c1">// BLS12-381 Fr (G1 group) order; see NUT-00 Pairing-based BLS blind signatures</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">BLS_FR_ORDER</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">BigInt</span><span class="p">(</span>
+<span class="w">  </span><span class="s2">"52435875175126190479447740508185965837690552500527637822603658699938581184513"</span><span class="p">,</span>
+<span class="p">);</span>
 
-<span class="kd">function</span><span class="w"> </span><span class="nx">deriveSecretAndR</span><span class="p">(</span><span class="nx">seed</span><span class="o">:</span><span class="w"> </span><span class="kt">Buffer</span><span class="p">,</span><span class="w"> </span><span class="nx">keysetId</span><span class="o">:</span><span class="w"> </span><span class="kt">string</span><span class="p">,</span><span class="w"> </span><span class="nx">counterK</span><span class="o">:</span><span class="w"> </span><span class="kt">number</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">  </span><span class="c1">// Determine keyset version from first two characters</span>
-<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">keysetVersion</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">keysetId</span><span class="p">.</span><span class="nx">substring</span><span class="p">(</span><span class="mf">0</span><span class="p">,</span><span class="w"> </span><span class="mf">2</span><span class="p">);</span>
-
-<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">keysetVersion</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s2">"00"</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="c1">// Use legacy BIP32 derivation for version 00</span>
-<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">deriveSecretAndRBip32</span><span class="p">(</span><span class="nx">seed</span><span class="p">,</span><span class="w"> </span><span class="nx">keysetId</span><span class="p">,</span><span class="w"> </span><span class="nx">counterK</span><span class="p">);</span>
-<span class="w">  </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">keysetVersion</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s2">"01"</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="c1">// Use HMAC-SHA256 derivation for version 01</span>
-<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">deriveSecretAndRHmac</span><span class="p">(</span><span class="nx">seed</span><span class="p">,</span><span class="w"> </span><span class="nx">keysetId</span><span class="p">,</span><span class="w"> </span><span class="nx">counterK</span><span class="p">);</span>
-<span class="w">  </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="k">throw</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="ne">Error</span><span class="p">(</span><span class="sb">`Unsupported keyset version: </span><span class="si">${</span><span class="nx">keysetVersion</span><span class="si">}</span><span class="sb">`</span><span class="p">);</span>
-<span class="w">  </span><span class="p">}</span>
-<span class="p">}</span>
-
-<span class="kd">function</span><span class="w"> </span><span class="nx">deriveSecretAndRHmac</span><span class="p">(</span>
-<span class="w">  </span><span class="nx">seed</span><span class="o">:</span><span class="w"> </span><span class="kt">Buffer</span><span class="p">,</span>
-<span class="w">  </span><span class="nx">keysetId</span><span class="o">:</span><span class="w"> </span><span class="kt">string</span><span class="p">,</span>
-<span class="w">  </span><span class="nx">counterK</span><span class="o">:</span><span class="w"> </span><span class="kt">number</span><span class="p">,</span>
-<span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">  </span><span class="c1">// Step 1: Create message</span>
-<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">counterBuffer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">Buffer</span><span class="p">.</span><span class="nx">alloc</span><span class="p">(</span><span class="mf">8</span><span class="p">);</span>
-<span class="w">  </span><span class="nx">counterBuffer</span><span class="p">.</span><span class="nx">writeBigUInt64BE</span><span class="p">(</span><span class="nb">BigInt</span><span class="p">(</span><span class="nx">counterK</span><span class="p">));</span>
-<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">message</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">Buffer</span><span class="p">.</span><span class="nx">concat</span><span class="p">([</span>
+<span class="kd">function</span><span class="w"> </span><span class="nx">baseMessageV3</span><span class="p">(</span><span class="nx">keysetId</span><span class="o">:</span><span class="w"> </span><span class="kt">string</span><span class="p">,</span><span class="w"> </span><span class="nx">counterK</span><span class="o">:</span><span class="w"> </span><span class="kt">number</span><span class="p">)</span><span class="o">:</span><span class="w"> </span><span class="nx">Buffer</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">kid</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">Buffer</span><span class="p">.</span><span class="kr">from</span><span class="p">(</span><span class="nx">keysetId</span><span class="p">,</span><span class="w"> </span><span class="s2">"hex"</span><span class="p">);</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">kid</span><span class="p">.</span><span class="nx">length</span><span class="w"> </span><span class="o">!==</span><span class="w"> </span><span class="mf">33</span><span class="p">)</span><span class="w"> </span><span class="k">throw</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="ne">Error</span><span class="p">(</span><span class="s2">"keyset ID must be 33 bytes"</span><span class="p">);</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nb">Number</span><span class="p">.</span><span class="nx">isSafeInteger</span><span class="p">(</span><span class="nx">counterK</span><span class="p">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">counterK</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mf">0</span><span class="p">)</span>
+<span class="w">    </span><span class="k">throw</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="ne">Error</span><span class="p">(</span><span class="s2">"counter cannot be encoded exactly"</span><span class="p">);</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">kidLen</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">Buffer</span><span class="p">.</span><span class="nx">alloc</span><span class="p">(</span><span class="mf">4</span><span class="p">);</span>
+<span class="w">  </span><span class="nx">kidLen</span><span class="p">.</span><span class="nx">writeUInt32BE</span><span class="p">(</span><span class="nx">kid</span><span class="p">.</span><span class="nx">length</span><span class="p">);</span><span class="w"> </span><span class="c1">// framed: the one variable-length field</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">counterBuf</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">Buffer</span><span class="p">.</span><span class="nx">alloc</span><span class="p">(</span><span class="mf">8</span><span class="p">);</span>
+<span class="w">  </span><span class="nx">counterBuf</span><span class="p">.</span><span class="nx">writeBigUInt64BE</span><span class="p">(</span><span class="nb">BigInt</span><span class="p">(</span><span class="nx">counterK</span><span class="p">));</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="nx">Buffer</span><span class="p">.</span><span class="nx">concat</span><span class="p">([</span>
 <span class="w">    </span><span class="nx">Buffer</span><span class="p">.</span><span class="kr">from</span><span class="p">(</span><span class="s2">"Cashu_KDF_HMAC_SHA256"</span><span class="p">),</span>
-<span class="w">    </span><span class="nx">Buffer</span><span class="p">.</span><span class="kr">from</span><span class="p">(</span><span class="nx">keysetId</span><span class="p">,</span><span class="w"> </span><span class="s2">"hex"</span><span class="p">),</span>
-<span class="w">    </span><span class="nx">counterBuffer</span><span class="p">,</span>
+<span class="w">    </span><span class="nx">kidLen</span><span class="p">,</span>
+<span class="w">    </span><span class="nx">kid</span><span class="p">,</span>
+<span class="w">    </span><span class="nx">counterBuf</span><span class="p">,</span>
 <span class="w">  </span><span class="p">]);</span>
-
-<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">secretDerivation</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">Buffer</span><span class="p">.</span><span class="kr">from</span><span class="p">([</span><span class="mf">0</span><span class="p">]);</span>
-<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">blindingFactorDerivation</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">Buffer</span><span class="p">.</span><span class="kr">from</span><span class="p">([</span><span class="mf">1</span><span class="p">]);</span>
-
-<span class="w">  </span><span class="c1">// Step 2: Compute HMAC-SHA256</span>
-<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">secret</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">crypto</span>
-<span class="w">    </span><span class="p">.</span><span class="nx">createHmac</span><span class="p">(</span><span class="s2">"sha256"</span><span class="p">,</span><span class="w"> </span><span class="nx">seed</span><span class="p">)</span>
-<span class="w">    </span><span class="p">.</span><span class="nx">update</span><span class="p">(</span><span class="nx">Buffer</span><span class="p">.</span><span class="nx">concat</span><span class="p">([</span><span class="nx">message</span><span class="p">,</span><span class="w"> </span><span class="nx">secretDerivation</span><span class="p">]))</span>
-<span class="w">    </span><span class="p">.</span><span class="nx">digest</span><span class="p">();</span>
-<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">blindingFactorDigest</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">crypto</span>
-<span class="w">    </span><span class="p">.</span><span class="nx">createHmac</span><span class="p">(</span><span class="s2">"sha256"</span><span class="p">,</span><span class="w"> </span><span class="nx">seed</span><span class="p">)</span>
-<span class="w">    </span><span class="p">.</span><span class="nx">update</span><span class="p">(</span><span class="nx">Buffer</span><span class="p">.</span><span class="nx">concat</span><span class="p">([</span><span class="nx">message</span><span class="p">,</span><span class="w"> </span><span class="nx">blindingFactorDerivation</span><span class="p">]))</span>
-<span class="w">    </span><span class="p">.</span><span class="nx">digest</span><span class="p">();</span>
-
-<span class="w">  </span><span class="c1">// Step 3: OS2IP + modulo reduction</span>
-<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">BigInt</span><span class="p">(</span><span class="s2">"0x"</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nx">blindingFactorDigest</span><span class="p">.</span><span class="nx">toString</span><span class="p">(</span><span class="s2">"hex"</span><span class="p">));</span>
-<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">r</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">x</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="nx">SECP256K1_N</span><span class="p">;</span>
-
-<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">r</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="mi">0n</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="k">throw</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="ne">Error</span><span class="p">(</span><span class="s2">"Derived invalid blinding scalar r == 0"</span><span class="p">);</span>
-<span class="w">  </span><span class="p">}</span>
-
-<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">secret</span><span class="p">,</span><span class="w"> </span><span class="nx">r</span><span class="w"> </span><span class="p">};</span>
 <span class="p">}</span>
 
-<span class="kd">function</span><span class="w"> </span><span class="nx">deriveSecretAndRBip32</span><span class="p">(</span>
+<span class="kd">function</span><span class="w"> </span><span class="nx">hmacSha256</span><span class="p">(</span><span class="nx">seed</span><span class="o">:</span><span class="w"> </span><span class="kt">Buffer</span><span class="p">,</span><span class="w"> </span><span class="nx">msg</span><span class="o">:</span><span class="w"> </span><span class="kt">Buffer</span><span class="p">)</span><span class="o">:</span><span class="w"> </span><span class="nx">Buffer</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="nx">crypto</span><span class="p">.</span><span class="nx">createHmac</span><span class="p">(</span><span class="s2">"sha256"</span><span class="p">,</span><span class="w"> </span><span class="nx">seed</span><span class="p">).</span><span class="nx">update</span><span class="p">(</span><span class="nx">msg</span><span class="p">).</span><span class="nx">digest</span><span class="p">();</span>
+<span class="p">}</span>
+
+<span class="kd">function</span><span class="w"> </span><span class="nx">deriveSecretAndRHmacV3</span><span class="p">(</span>
 <span class="w">  </span><span class="nx">seed</span><span class="o">:</span><span class="w"> </span><span class="kt">Buffer</span><span class="p">,</span>
 <span class="w">  </span><span class="nx">keysetId</span><span class="o">:</span><span class="w"> </span><span class="kt">string</span><span class="p">,</span>
 <span class="w">  </span><span class="nx">counterK</span><span class="o">:</span><span class="w"> </span><span class="kt">number</span><span class="p">,</span>
 <span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">  </span><span class="c1">// Legacy BIP32 derivation for version 00</span>
-<span class="w">  </span><span class="c1">// Implementation would use BIP32 library (e.g., bip32, bitcoinjs-lib)</span>
-<span class="w">  </span><span class="c1">// Calculate keyset_id_int for BIP32 derivation path</span>
-<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">keysetIdInt</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">BigInt</span><span class="p">(</span><span class="sb">`0x</span><span class="si">${</span><span class="nx">keysetId</span><span class="si">}</span><span class="sb">`</span><span class="p">)</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="nb">BigInt</span><span class="p">(</span><span class="mf">2</span><span class="w"> </span><span class="o">**</span><span class="w"> </span><span class="mf">31</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mf">1</span><span class="p">);</span>
-
-<span class="w">  </span><span class="c1">// This is pseudocode - actual implementation depends on BIP32 library</span>
-<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">secretPath</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="sb">`m/129372'/0'/</span><span class="si">${</span><span class="nx">keysetIdInt</span><span class="si">}</span><span class="sb">'/</span><span class="si">${</span><span class="nx">counterK</span><span class="si">}</span><span class="sb">'/0`</span><span class="p">;</span>
-<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">rPath</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="sb">`m/129372'/0'/</span><span class="si">${</span><span class="nx">keysetIdInt</span><span class="si">}</span><span class="sb">'/</span><span class="si">${</span><span class="nx">counterK</span><span class="si">}</span><span class="sb">'/1`</span><span class="p">;</span>
-
-<span class="w">  </span><span class="c1">// const secret = bip32.derivePath(secretPath).privateKey;</span>
-<span class="w">  </span><span class="c1">// const r = bip32.derivePath(rPath).privateKey;</span>
-
-<span class="w">  </span><span class="c1">// Return placeholder for demonstration</span>
-<span class="w">  </span><span class="k">throw</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="ne">Error</span><span class="p">(</span>
-<span class="w">    </span><span class="s2">"BIP32 derivation requires additional library implementation"</span><span class="p">,</span>
-<span class="w">  </span><span class="p">);</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">base</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">baseMessageV3</span><span class="p">(</span><span class="nx">keysetId</span><span class="p">,</span><span class="w"> </span><span class="nx">counterK</span><span class="p">);</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">attempts</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="nx">branch</span><span class="o">:</span><span class="w"> </span><span class="kt">number</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span>
+<span class="w">    </span><span class="kd">function</span><span class="o">*</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kd">let</span><span class="w"> </span><span class="nx">attempt</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0</span><span class="p">;</span><span class="w"> </span><span class="nx">attempt</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mf">1</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mf">16</span><span class="p">;</span><span class="w"> </span><span class="nx">attempt</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="kd">const</span><span class="w"> </span><span class="nx">attemptBuf</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">Buffer</span><span class="p">.</span><span class="nx">alloc</span><span class="p">(</span><span class="mf">4</span><span class="p">);</span>
+<span class="w">        </span><span class="nx">attemptBuf</span><span class="p">.</span><span class="nx">writeUInt32BE</span><span class="p">(</span><span class="nx">attempt</span><span class="p">);</span>
+<span class="w">        </span><span class="k">yield</span><span class="w"> </span><span class="nx">hmacSha256</span><span class="p">(</span>
+<span class="w">          </span><span class="nx">seed</span><span class="p">,</span>
+<span class="w">          </span><span class="nx">Buffer</span><span class="p">.</span><span class="nx">concat</span><span class="p">([</span><span class="nx">base</span><span class="p">,</span><span class="w"> </span><span class="nx">Buffer</span><span class="p">.</span><span class="kr">from</span><span class="p">([</span><span class="nx">branch</span><span class="p">]),</span><span class="w"> </span><span class="nx">attemptBuf</span><span class="p">]),</span>
+<span class="w">        </span><span class="p">);</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">    </span><span class="p">};</span>
+<span class="w">  </span><span class="c1">// Secret branch: first digest that is a valid secp256k1 private key.</span>
+<span class="w">  </span><span class="kd">let</span><span class="w"> </span><span class="nx">secret</span><span class="o">:</span><span class="w"> </span><span class="kt">string</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="kc">undefined</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kd">const</span><span class="w"> </span><span class="nx">digest</span><span class="w"> </span><span class="k">of</span><span class="w"> </span><span class="nx">attempts</span><span class="p">(</span><span class="mf">0</span><span class="p">)())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">k</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">BigInt</span><span class="p">(</span><span class="s2">"0x"</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nx">digest</span><span class="p">.</span><span class="nx">toString</span><span class="p">(</span><span class="s2">"hex"</span><span class="p">));</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">k</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="mi">0n</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">k</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="nx">SECP256K1_N</span><span class="p">)</span><span class="w"> </span><span class="k">continue</span><span class="p">;</span>
+<span class="w">    </span><span class="nx">secret</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">compressedPubkeyHex</span><span class="p">(</span><span class="nx">k</span><span class="p">);</span><span class="w"> </span><span class="c1">// K = k*G, 33 bytes, lowercase hex</span>
+<span class="w">    </span><span class="k">break</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nx">secret</span><span class="p">)</span><span class="w"> </span><span class="k">throw</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="ne">Error</span><span class="p">(</span><span class="s2">"V3 secret key derivation failed"</span><span class="p">);</span>
+<span class="w">  </span><span class="c1">// Blinding factor: rejection sampling until 0 &lt; x &lt; BLS_FR_ORDER.</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kd">const</span><span class="w"> </span><span class="nx">digest</span><span class="w"> </span><span class="k">of</span><span class="w"> </span><span class="nx">attempts</span><span class="p">(</span><span class="mf">1</span><span class="p">)())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">BigInt</span><span class="p">(</span><span class="s2">"0x"</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nx">digest</span><span class="p">.</span><span class="nx">toString</span><span class="p">(</span><span class="s2">"hex"</span><span class="p">));</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">x</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="mi">0n</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">x</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="nx">BLS_FR_ORDER</span><span class="p">)</span><span class="w"> </span><span class="k">continue</span><span class="p">;</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">secret</span><span class="p">,</span><span class="w"> </span><span class="nx">r</span><span class="o">:</span><span class="w"> </span><span class="kt">x</span><span class="w"> </span><span class="p">};</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">throw</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="ne">Error</span><span class="p">(</span><span class="s2">"V3 blinding factor derivation failed"</span><span class="p">);</span>
 <span class="p">}</span>
 </code></pre></div>
 
 <p><strong>Note:</strong> See the <a href="../tests/13-tests/">test vectors</a>.</p>
-<h3 id="legacy-derivation-for-keyset-version-00">Legacy Derivation (For Keyset Version <code>00</code>)<a class="headerlink" href="#legacy-derivation-for-keyset-version-00" title="Permanent link">&para;</a></h3>
-<blockquote>
-<p>[!NOTE]
-This derivation method is used for keysets with version <code>00</code> (legacy keysets).
-Wallets <strong>MUST</strong> use this method when working with keysets that have IDs starting with <code>00</code>.</p>
-</blockquote>
-<p><a href="https://en.bitcoin.it/wiki/BIP_0032">BIP32</a> derivation paths are used.
-The derivation path depends on the <a href="../02/">keyset ID</a> of <code>keyset_k</code>, and the <code>counter_k</code> of that keyset.</p>
-<ul>
-<li>Purpose' = <code>129372'</code> (UTF-8 for 🥜)</li>
-<li>Coin type' = Always <code>0'</code></li>
-<li>Keyset id' = Keyset ID represented as an integer (<code>keyset_k_int</code>)</li>
-<li>Coin counter' = <code>counter'</code> (this value is incremented)</li>
-<li><code>secret</code> or <code>r</code> = <code>0</code> or <code>1</code></li>
-</ul>
-<p><code>m / 129372' / 0' / keyset_k_int' / counter' / secret||r</code></p>
-<p>This results in the following derivation paths:</p>
-<div class="codehilite"><pre><span></span><code>secret_derivation_path = <span class="sb">`m/129372'/0'/{keyset_k_int}'/{counter_k}'/0`</span>
-r_derivation_path = <span class="sb">`m/129372'/0'/{keyset_k_int}'/{counter_k}'/1`</span>
-</code></pre></div>
-
-<p>Here, <code>{keyset_k_int}</code> and <code>{counter_k}</code> are the only variables that can change. <code>keyset_k_int</code> is an integer representation (see below) of the keyset ID the token is generated with. This means that the derivation path is unique for each keyset. Note that the coin type is always <code>0'</code>, independent of the unit of the ecash.</p>
-<blockquote>
-<p>[!NOTE]
-For examples, see the <a href="../tests/13-tests/">test vectors</a>.</p>
-</blockquote>
-<h4 id="counter">Counter<a class="headerlink" href="#counter" title="Permanent link">&para;</a></h4>
-<p>The wallet starts with <code>counter_k := 0</code> upon encountering a new keyset and increments it by <code>1</code> every time it has successfully minted new ecash with this keyset. The wallet stores the latest <code>counter_k</code> in its database for all keysets it uses. Note that we have a <code>counter</code> (and therefore a derivation path) for each keyset <code>k</code>. We omit the keyset index <code>k</code> in the following of this document.</p>
-<p>When encountering keysets with different versions, wallets <strong>MUST</strong> use the appropriate derivation method based on the keyset ID version and retain the existing <code>counter_k</code> value for each keyset to ensure consistent restore support across wallet implementations.</p>
-<h4 id="keyset-id-to-integer-mapping-deprecated">Keyset ID to Integer Mapping (deprecated)<a class="headerlink" href="#keyset-id-to-integer-mapping-deprecated" title="Permanent link">&para;</a></h4>
-<blockquote>
-<p>[!CAUTION]
-This mapping is deprecated and unsafe to use due to its small keyspace.</p>
-</blockquote>
-<p>The integer representation <code>keyset_id_int</code> of a keyset is calculated from its <a href="../02/">hexadecimal ID</a> which has a length of 8 bytes or 16 hex characters. First, we convert the hex string to a big-endian sequence of bytes. This value is then modulo reduced by <code>2^31 - 1</code> to arrive at an integer that is a unique identifier <code>keyset_id_int</code>. Keyset IDs with version prefix <code>01</code> <strong>MUST</strong> be shortened to the first 8 bytes before conversion.</p>
-<p>Example in Python:</p>
-<div class="codehilite"><pre><span></span><code><span class="n">keyset_id_int</span> <span class="o">=</span> <span class="nb">int</span><span class="o">.</span><span class="n">from_bytes</span><span class="p">(</span><span class="nb">bytes</span><span class="o">.</span><span class="n">fromhex</span><span class="p">(</span><span class="n">keyset_id_hex</span><span class="p">),</span> <span class="s2">"big"</span><span class="p">)</span> <span class="o">%</span> <span class="p">(</span><span class="mi">2</span><span class="o">**</span><span class="mi">31</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
-</code></pre></div>
-
-<p>Example in JavaScript:</p>
-<div class="codehilite"><pre><span></span><code><span class="nx">keysetIdInt</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">BigInt</span><span class="p">(</span><span class="sb">`0x</span><span class="si">${</span><span class="nx">keysetIdHex</span><span class="si">}</span><span class="sb">`</span><span class="p">)</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="nb">BigInt</span><span class="p">(</span><span class="mf">2</span><span class="w"> </span><span class="o">**</span><span class="w"> </span><span class="mf">31</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mf">1</span><span class="p">);</span>
-</code></pre></div>
-
 <h2 id="restore-from-seed-phrase">Restore from seed phrase<a class="headerlink" href="#restore-from-seed-phrase" title="Permanent link">&para;</a></h2>
 <p>Using deterministic secret derivation, a user's wallet can regenerate the same <code>BlindedMessages</code> in case of loss of a previous wallet state. To also restore the corresponding <code>BlindSignatures</code> to fully recover the ecash, the wallet can either request the mint to re-issue past <code>BlindSignatures</code> on the regenerated <code>BlindedMessages</code> (see <a href="../09/">NUT-09</a>) or download the entire database of the mint (TBD).</p>
 <p>The wallet takes the following steps during recovery:</p>
 <ol>
-<li>Determine the keyset version from the keyset ID</li>
-<li>Generate <code>secret</code> and <code>r</code> from <code>counter</code> and <code>keyset</code> using the appropriate derivation method:</li>
-<li>For keyset version <code>00</code>: Use legacy BIP32 derivation</li>
-<li>For keyset version <code>01</code>: Use HMAC-SHA256 derivation</li>
+<li>Generate <code>secret</code> and <code>r</code> from <code>counter</code> and <code>keyset</code> with the <a href="#v3-secret-key">V3 Secret Key</a> branch (the secret is the point <code>K = k*G</code>) and rejection sampling against <a href="../00/#pairing-based-bls-blind-signatures"><code>BLS_FR_ORDER</code></a> for <code>r</code> (see <a href="#v3-blinding-factor">V3 Blinding Factor</a>)</li>
 <li>Generate <code>BlindedMessage</code> from <code>secret</code></li>
 <li>Obtain <code>BlindSignature</code> for <code>secret</code> from the mint</li>
 <li>Unblind <code>BlindSignature</code> to <code>C</code> using <code>r</code></li>
 <li>Restore <code>Proof = (secret, C)</code></li>
 <li>Check if <code>Proof</code> is already spent</li>
 </ol>
-<h4 id="generate-blindedmessages">Generate <code>BlindedMessages</code><a class="headerlink" href="#generate-blindedmessages" title="Permanent link">&para;</a></h4>
-<p>To generate the <code>BlindedMessages</code>, the wallet starts with a <code>counter := 0</code> and, for each increment of the <code>counter</code>, generates a <code>secret</code> and <code>r</code> using the appropriate derivation method based on the keyset version.</p>
-<p><strong>For keyset version <code>00</code> (legacy):</strong></p>
-<div class="codehilite"><pre><span></span><code><span class="n">secret</span> <span class="o">=</span> <span class="n">bip32</span><span class="o">.</span><span class="n">get_privkey_from_path</span><span class="p">(</span><span class="n">secret_derivation_path</span><span class="p">)</span><span class="o">.</span><span class="n">hex</span><span class="p">()</span>
-<span class="n">r</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">bip32</span><span class="o">.</span><span class="n">get_privkey_from_path</span><span class="p">(</span><span class="n">r_derivation_path</span><span class="p">)</span>
+<h3 id="generate-blindedmessages">Generate <code>BlindedMessages</code><a class="headerlink" href="#generate-blindedmessages" title="Permanent link">&para;</a></h3>
+<p>To generate the <code>BlindedMessages</code>, the wallet starts with a <code>counter := 0</code> and, for each increment of the <code>counter</code>, generates a <code>secret</code> and <code>r</code>:</p>
+<div class="codehilite"><pre><span></span><code><span class="n">secret</span><span class="p">,</span> <span class="n">r</span> <span class="o">=</span> <span class="n">derive_secret_and_r_hmac_v3</span><span class="p">(</span><span class="n">seed</span><span class="p">,</span> <span class="n">keyset_id</span><span class="p">,</span> <span class="n">counter</span><span class="p">)</span>
 </code></pre></div>
 
-<p><strong>For keyset version <code>01</code> (HMAC-SHA256):</strong></p>
-<div class="codehilite"><pre><span></span><code><span class="n">secret</span><span class="p">,</span> <span class="n">r</span> <span class="o">=</span> <span class="n">derive_secret_and_r_hmac</span><span class="p">(</span><span class="n">seed</span><span class="p">,</span> <span class="n">keyset_id</span><span class="p">,</span> <span class="n">counter</span><span class="p">)</span>
-</code></pre></div>
-
+<p>Restoring the <code>secret</code> also restores its key <code>k</code>. <a href="../00/#spend-info">Spend info</a> needs its own backup.</p>
 <blockquote>
 <p>[!NOTE]
 For examples, see the <a href="../tests/13-tests/">test vectors</a>.</p>
 </blockquote>
 <p>Using the <code>secret</code> string and the private key <code>r</code>, the wallet generates a <code>BlindedMessage</code>. The wallet then increases the <code>counter</code> by <code>1</code> and repeats the same process for a given batch size. It is recommended to use a batch size of 100.</p>
 <p>The user's wallet can now request the corresponding <code>BlindSignatures</code> for these <code>BlindedMessages</code> from the mint using the <a href="../09/">NUT-09</a> restore endpoint or by downloading the entire mint's database.</p>
-<h4 id="generate-proofs">Generate <code>Proofs</code><a class="headerlink" href="#generate-proofs" title="Permanent link">&para;</a></h4>
+<h3 id="generate-proofs">Generate <code>Proofs</code><a class="headerlink" href="#generate-proofs" title="Permanent link">&para;</a></h3>
 <p>Using the restored <code>BlindSignatures</code> and the <code>r</code> generated in the previous step, the wallet can <a href="../00/">unblind</a> the signature to <code>C</code>. The triple <code>(secret, C, amount)</code> is a restored <code>Proof</code>.</p>
-<h4 id="check-proofs-states">Check <code>Proofs</code> states<a class="headerlink" href="#check-proofs-states" title="Permanent link">&para;</a></h4>
+<h3 id="check-proofs-states">Check <code>Proofs</code> states<a class="headerlink" href="#check-proofs-states" title="Permanent link">&para;</a></h3>
 <p>If the wallet used the restore endpoint <a href="../09/">NUT-09</a> for regenerating the <code>Proofs</code>, it additionally needs to check for the <code>Proofs</code> spent state using <a href="../07/">NUT-07</a>. The wallet deletes all <code>Proofs</code> which are already spent and keeps the unspent ones in its database.</p>
 <h3 id="restoring-batches">Restoring batches<a class="headerlink" href="#restoring-batches" title="Permanent link">&para;</a></h3>
 <p>Usually, the user won't remember the last state of <code>counter</code> when starting the recovery process. Therefore, wallets need to know how far they need to increment the <code>counter</code> during the restore process to be confident to have reached the most recent state.</p>
 <p>The following approach is recommended:</p>
 <ul>
 <li>Set <code>counter = 0</code></li>
-<li>Select key derivation function: legacy for <code>00</code> and HMAC-SHA256 for <code>01</code> keysets</li>
 <li>Restore <code>Proofs</code> in batches of 100, and increment <code>counter</code></li>
 <li>Repeat restore until three consecutive batches are returned empty</li>
 <li>Reset <code>counter</code> to the value at the last successful restore + 1</li>

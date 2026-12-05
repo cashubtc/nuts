@@ -394,6 +394,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#legacy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Legacy
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -886,7 +897,7 @@
   
   
     <li class="md-nav__item">
-      <a href="11/" class="md-nav__link">
+      <a href="11.md" class="md-nav__link">
         
   
   
@@ -914,7 +925,7 @@
   
   
     <li class="md-nav__item">
-      <a href="12/" class="md-nav__link">
+      <a href="12.md" class="md-nav__link">
         
   
   
@@ -970,7 +981,7 @@
   
   
     <li class="md-nav__item">
-      <a href="14/" class="md-nav__link">
+      <a href="14.md" class="md-nav__link">
         
   
   
@@ -1477,7 +1488,7 @@
 <h1 id="cashu-nuts-notation-usage-and-terminology">Cashu NUTs (Notation, Usage, and Terminology)<a class="headerlink" href="#cashu-nuts-notation-usage-and-terminology" title="Permanent link">&para;</a></h1>
 <p>These documents each specify parts of the Cashu protocol. Read the specifications for the legacy API <a href="https://github.com/cashubtc/nuts/tree/74f26b81b6617db710fa1081eebc0c7203711213">here</a>.</p>
 <h2 id="specifications">Specifications<a class="headerlink" href="#specifications" title="Permanent link">&para;</a></h2>
-<p>Wallets and mints <code>MUST</code> implement all mandatory specs and <code>CAN</code> implement optional specs.</p>
+<p>Wallets and mints that support <a href="02/#keyset-id-v3">v3 keysets</a> <code>MUST</code> implement all mandatory specs and <code>CAN</code> implement optional specs.</p>
 <h3 id="mandatory">Mandatory<a class="headerlink" href="#mandatory" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -1515,6 +1526,10 @@
 <td><a href="06/">06</a></td>
 <td>Mint info</td>
 </tr>
+<tr>
+<td><a href="20/">20</a></td>
+<td>Signature on Mint Quote</td>
+</tr>
 </tbody>
 </table>
 <h3 id="optional">Optional<a class="headerlink" href="#optional" title="Permanent link">&para;</a></h3>
@@ -1531,56 +1546,38 @@
 <tr>
 <td><a href="07/">07</a></td>
 <td>Token state check</td>
-<td><a href="https://github.com/cashubtc/nutshell">Nutshell</a>, <a href="https://github.com/cashubtc/cashu-ts">cashu-ts</a>, <a href="https://github.com/cashubtc/cdk">cdk</a>, <a href="https://github.com/minibits-cash/minibits_wallet">Minibits</a>, <a href="https://github.com/zeugmaster/macadamia">macadamia</a>, <a href="https://github.com/SovranBitcoin/Sovran">Sovran</a></td>
-<td><a href="https://github.com/cashubtc/nutshell">Nutshell</a>, <a href="https://github.com/cashubtc/cdk/tree/main/crates/cdk-mintd">cdk-mintd</a>, <a href="https://github.com/lescuer97/nutmix">nutmix</a></td>
+<td><a href="https://github.com/cashubtc/cashu-ts">cashu-ts</a>, <a href="https://github.com/cashubtc/cdk">cdk</a>, <a href="https://github.com/minibits-cash/minibits_wallet">Minibits</a>, <a href="https://github.com/zeugmaster/macadamia">macadamia</a>, <a href="https://github.com/SovranBitcoin/Sovran">Sovran</a></td>
+<td><a href="https://github.com/cashubtc/cdk/tree/main/crates/cdk-mintd">cdk-mintd</a>, <a href="https://github.com/lescuer97/nutmix">nutmix</a></td>
 </tr>
 <tr>
 <td><a href="08/">08</a></td>
 <td>Overpaid Lightning fees</td>
-<td><a href="https://github.com/cashubtc/nutshell">Nutshell</a>, <a href="https://github.com/cashubtc/cashu-ts">cashu-ts</a>, <a href="https://github.com/cashubtc/cdk">cdk</a>, <a href="https://github.com/minibits-cash/minibits_wallet">Minibits</a>, <a href="https://github.com/zeugmaster/macadamia">macadamia</a></td>
-<td><a href="https://github.com/cashubtc/nutshell">Nutshell</a>, <a href="https://github.com/cashubtc/cdk/tree/main/crates/cdk-mintd">cdk-mintd</a>, <a href="https://github.com/lescuer97/nutmix">nutmix</a></td>
+<td><a href="https://github.com/cashubtc/cashu-ts">cashu-ts</a>, <a href="https://github.com/cashubtc/cdk">cdk</a>, <a href="https://github.com/minibits-cash/minibits_wallet">Minibits</a>, <a href="https://github.com/zeugmaster/macadamia">macadamia</a></td>
+<td><a href="https://github.com/cashubtc/cdk/tree/main/crates/cdk-mintd">cdk-mintd</a>, <a href="https://github.com/lescuer97/nutmix">nutmix</a></td>
 </tr>
 <tr>
 <td><a href="09/">09</a></td>
 <td>Signature restore</td>
-<td><a href="https://github.com/cashubtc/nutshell">Nutshell</a>, <a href="https://github.com/cashubtc/cashu-ts">cashu-ts</a>, <a href="https://github.com/cashubtc/cdk">cdk</a>, <a href="https://cashu.me">Cashu.me</a>, <a href="https://github.com/minibits-cash/minibits_wallet">Minibits</a>, <a href="https://github.com/zeugmaster/macadamia">macadamia</a>, <a href="https://github.com/SovranBitcoin/Sovran">Sovran</a></td>
-<td><a href="https://github.com/cashubtc/nutshell">Nutshell</a>, <a href="https://github.com/cashubtc/cdk/tree/main/crates/cdk-mintd">cdk-mintd</a>, <a href="https://github.com/lescuer97/nutmix">nutmix</a></td>
+<td><a href="https://github.com/cashubtc/cashu-ts">cashu-ts</a>, <a href="https://github.com/cashubtc/cdk">cdk</a>, <a href="https://cashu.me">Cashu.me</a>, <a href="https://github.com/minibits-cash/minibits_wallet">Minibits</a>, <a href="https://github.com/zeugmaster/macadamia">macadamia</a>, <a href="https://github.com/SovranBitcoin/Sovran">Sovran</a></td>
+<td><a href="https://github.com/cashubtc/cdk/tree/main/crates/cdk-mintd">cdk-mintd</a>, <a href="https://github.com/lescuer97/nutmix">nutmix</a></td>
 </tr>
 <tr>
 <td><a href="10/">10</a></td>
 <td>Spending conditions</td>
-<td><a href="https://github.com/cashubtc/nutshell">Nutshell</a>, <a href="https://github.com/cashubtc/cdk">cdk</a>, <a href="https://github.com/cashubtc/cashu-ts">cashu-ts</a>, <a href="https://github.com/minibits-cash/minibits_wallet">Minibits</a>, <a href="https://github.com/SovranBitcoin/Sovran">Sovran</a></td>
-<td><a href="https://github.com/cashubtc/nutshell">Nutshell</a>, <a href="https://github.com/cashubtc/cdk/tree/main/crates/cdk-mintd">cdk-mintd</a>, <a href="https://github.com/lescuer97/nutmix">nutmix</a></td>
-</tr>
-<tr>
-<td><a href="11/">11</a></td>
-<td>Pay-To-Pubkey (P2PK)</td>
-<td><a href="https://github.com/cashubtc/nutshell">Nutshell</a>, <a href="https://github.com/cashubtc/cashu-ts">cashu-ts</a>, <a href="https://github.com/cashubtc/cdk">cdk</a>, <a href="https://cashu.me">Cashu.me</a>, <a href="https://github.com/minibits-cash/minibits_wallet">Minibits</a>, <a href="https://github.com/SovranBitcoin/Sovran">Sovran</a></td>
-<td><a href="https://github.com/cashubtc/nutshell">Nutshell</a>, <a href="https://github.com/cashubtc/cdk/tree/main/crates/cdk-mintd">cdk-mintd</a>, <a href="https://github.com/lescuer97/nutmix">nutmix</a></td>
-</tr>
-<tr>
-<td><a href="12/">12</a></td>
-<td>DLEQ proofs</td>
-<td><a href="https://github.com/cashubtc/nutshell">Nutshell</a>, <a href="https://github.com/cashubtc/cashu-ts">cashu-ts</a>, <a href="https://github.com/cashubtc/cdk">cdk</a>, <a href="https://github.com/minibits-cash/minibits_wallet">Minibits</a></td>
-<td><a href="https://github.com/cashubtc/nutshell">Nutshell</a>, <a href="https://github.com/cashubtc/cdk/tree/main/crates/cdk-mintd">cdk-mintd</a>, <a href="https://github.com/lescuer97/nutmix">nutmix</a></td>
+<td><a href="https://github.com/cashubtc/cdk">cdk</a>, <a href="https://github.com/cashubtc/cashu-ts">cashu-ts</a>, <a href="https://github.com/minibits-cash/minibits_wallet">Minibits</a>, <a href="https://github.com/SovranBitcoin/Sovran">Sovran</a></td>
+<td><a href="https://github.com/cashubtc/cdk/tree/main/crates/cdk-mintd">cdk-mintd</a>, <a href="https://github.com/lescuer97/nutmix">nutmix</a></td>
 </tr>
 <tr>
 <td><a href="13/">13</a></td>
 <td>Deterministic secrets</td>
-<td><a href="https://github.com/cashubtc/nutshell">Nutshell</a>, <a href="https://github.com/cashubtc/cashu-ts">cashu-ts</a>, <a href="https://github.com/cashubtc/cdk">cdk</a>, <a href="https://github.com/zeugmaster/macadamia">macadamia</a>, <a href="https://github.com/minibits-cash/minibits_wallet">Minibits</a>, <a href="https://github.com/SovranBitcoin/Sovran">Sovran</a></td>
+<td><a href="https://github.com/cashubtc/cashu-ts">cashu-ts</a>, <a href="https://github.com/cashubtc/cdk">cdk</a>, <a href="https://github.com/zeugmaster/macadamia">macadamia</a>, <a href="https://github.com/minibits-cash/minibits_wallet">Minibits</a>, <a href="https://github.com/SovranBitcoin/Sovran">Sovran</a></td>
 <td>-</td>
-</tr>
-<tr>
-<td><a href="14/">14</a></td>
-<td>Hashed Timelock Contracts (HTLCs)</td>
-<td><a href="https://github.com/cashubtc/nutshell">Nutshell</a>, <a href="https://github.com/cashubtc/cashu-ts">cashu-ts</a>, <a href="https://github.com/cashubtc/cdk">cdk</a></td>
-<td><a href="https://github.com/cashubtc/nutshell">Nutshell</a>, <a href="https://github.com/cashubtc/cdk/tree/main/crates/cdk-mintd">cdk-mintd</a>, <a href="https://github.com/lescuer97/nutmix">nutmix</a></td>
 </tr>
 <tr>
 <td><a href="15/">15</a></td>
 <td>Partial multi-path payments (MPP)</td>
-<td><a href="https://github.com/cashubtc/nutshell">Nutshell</a>, <a href="https://github.com/cashubtc/cdk">cdk</a></td>
-<td><a href="https://github.com/cashubtc/nutshell">Nutshell</a>, <a href="https://github.com/cashubtc/cdk/tree/main/crates/cdk-mintd">cdk-mintd</a>, <a href="https://github.com/lescuer97/nutmix">nutmix</a></td>
+<td><a href="https://github.com/cashubtc/cdk">cdk</a></td>
+<td><a href="https://github.com/cashubtc/cdk/tree/main/crates/cdk-mintd">cdk-mintd</a>, <a href="https://github.com/lescuer97/nutmix">nutmix</a></td>
 </tr>
 <tr>
 <td><a href="16/">16</a></td>
@@ -1591,8 +1588,8 @@
 <tr>
 <td><a href="17/">17</a></td>
 <td>WebSocket subscriptions</td>
-<td><a href="https://github.com/cashubtc/nutshell">Nutshell</a>, <a href="https://github.com/cashubtc/cashu-ts">cashu-ts</a>, <a href="https://github.com/cashubtc/cdk">cdk</a>, <a href="https://cashu.me">Cashu.me</a>, <a href="https://github.com/minibits-cash/minibits_wallet">Minibits</a>, <a href="https://github.com/SovranBitcoin/Sovran">Sovran</a></td>
-<td><a href="https://github.com/cashubtc/nutshell">Nutshell</a>, <a href="https://github.com/cashubtc/cdk/tree/main/crates/cdk-mintd">cdk-mintd</a>, <a href="https://github.com/lescuer97/nutmix">nutmix</a></td>
+<td><a href="https://github.com/cashubtc/cashu-ts">cashu-ts</a>, <a href="https://github.com/cashubtc/cdk">cdk</a>, <a href="https://cashu.me">Cashu.me</a>, <a href="https://github.com/minibits-cash/minibits_wallet">Minibits</a>, <a href="https://github.com/SovranBitcoin/Sovran">Sovran</a></td>
+<td><a href="https://github.com/cashubtc/cdk/tree/main/crates/cdk-mintd">cdk-mintd</a>, <a href="https://github.com/lescuer97/nutmix">nutmix</a></td>
 </tr>
 <tr>
 <td><a href="18/">18</a></td>
@@ -1604,31 +1601,25 @@
 <td><a href="19/">19</a></td>
 <td>Cached Responses</td>
 <td><a href="https://github.com/cashubtc/cashu-ts">cashu-ts</a></td>
-<td><a href="https://github.com/cashubtc/nutshell">Nutshell</a>, <a href="https://github.com/cashubtc/cdk/tree/main/crates/cdk-mintd">cdk-mintd</a>, <a href="https://github.com/lescuer97/nutmix">nutmix</a></td>
-</tr>
-<tr>
-<td><a href="20/">20</a></td>
-<td>Signature on Mint Quote</td>
-<td><a href="https://github.com/cashubtc/cashu-ts">cashu-ts</a>, <a href="https://github.com/cashubtc/cdk">cdk</a>, <a href="https://github.com/cashubtc/nutshell">Nutshell</a></td>
-<td><a href="https://github.com/cashubtc/cdk/tree/main/crates/cdk-mintd">cdk-mintd</a>, <a href="https://github.com/cashubtc/nutshell">Nutshell</a>, <a href="https://github.com/lescuer97/nutmix">nutmix</a></td>
+<td><a href="https://github.com/cashubtc/cdk/tree/main/crates/cdk-mintd">cdk-mintd</a>, <a href="https://github.com/lescuer97/nutmix">nutmix</a></td>
 </tr>
 <tr>
 <td><a href="21/">21</a></td>
 <td>Clear authentication</td>
-<td><a href="https://github.com/cashubtc/nutshell">Nutshell</a>, <a href="https://github.com/cashubtc/cashu-ts">cashu-ts</a>, <a href="https://github.com/cashubtc/cdk">cdk</a></td>
-<td><a href="https://github.com/cashubtc/nutshell">Nutshell</a>, <a href="https://github.com/cashubtc/cdk/tree/main/crates/cdk-mintd">cdk-mintd</a>, <a href="https://github.com/lescuer97/nutmix">nutmix</a></td>
+<td><a href="https://github.com/cashubtc/cashu-ts">cashu-ts</a>, <a href="https://github.com/cashubtc/cdk">cdk</a></td>
+<td><a href="https://github.com/cashubtc/cdk/tree/main/crates/cdk-mintd">cdk-mintd</a>, <a href="https://github.com/lescuer97/nutmix">nutmix</a></td>
 </tr>
 <tr>
 <td><a href="22/">22</a></td>
 <td>Blind authentication</td>
-<td><a href="https://github.com/cashubtc/nutshell">Nutshell</a>, <a href="https://github.com/cashubtc/cashu-ts">cashu-ts</a>, <a href="https://github.com/cashubtc/cdk">cdk</a></td>
-<td><a href="https://github.com/cashubtc/nutshell">Nutshell</a>, <a href="https://github.com/cashubtc/cdk/tree/main/crates/cdk-mintd">cdk-mintd</a>, <a href="https://github.com/lescuer97/nutmix">nutmix</a></td>
+<td><a href="https://github.com/cashubtc/cashu-ts">cashu-ts</a>, <a href="https://github.com/cashubtc/cdk">cdk</a></td>
+<td><a href="https://github.com/cashubtc/cdk/tree/main/crates/cdk-mintd">cdk-mintd</a>, <a href="https://github.com/lescuer97/nutmix">nutmix</a></td>
 </tr>
 <tr>
 <td><a href="23/">23</a></td>
 <td>Payment Method: BOLT11</td>
-<td><a href="https://github.com/cashubtc/nutshell">Nutshell</a>, <a href="https://github.com/cashubtc/cashu-ts">cashu-ts</a>, <a href="https://github.com/cashubtc/cdk">cdk</a>, <a href="https://cashu.me">Cashu.me</a>, <a href="https://github.com/minibits-cash/minibits_wallet">Minibits</a>, <a href="https://github.com/SovranBitcoin/Sovran">Sovran</a></td>
-<td><a href="https://github.com/cashubtc/nutshell">Nutshell</a>, <a href="https://github.com/cashubtc/cdk/tree/main/crates/cdk-mintd">cdk-mintd</a>, <a href="https://github.com/lescuer97/nutmix">nutmix</a></td>
+<td><a href="https://github.com/cashubtc/cashu-ts">cashu-ts</a>, <a href="https://github.com/cashubtc/cdk">cdk</a>, <a href="https://cashu.me">Cashu.me</a>, <a href="https://github.com/minibits-cash/minibits_wallet">Minibits</a>, <a href="https://github.com/SovranBitcoin/Sovran">Sovran</a></td>
+<td><a href="https://github.com/cashubtc/cdk/tree/main/crates/cdk-mintd">cdk-mintd</a>, <a href="https://github.com/lescuer97/nutmix">nutmix</a></td>
 </tr>
 <tr>
 <td><a href="24/">24</a></td>
@@ -1645,7 +1636,7 @@
 <tr>
 <td><a href="26/">26</a></td>
 <td>Payment Request Bech32m Encoding</td>
-<td><a href="https://github.com/cashubtc/nutshell">Nutshell</a>, <a href="https://github.com/cashubtc/cdk">cdk</a>, <a href="https://github.com/cashubtc/cashu-ts">cashu-ts</a>, <a href="https://github.com/SovranBitcoin/Sovran">Sovran</a></td>
+<td><a href="https://github.com/cashubtc/cdk">cdk</a>, <a href="https://github.com/cashubtc/cashu-ts">cashu-ts</a>, <a href="https://github.com/SovranBitcoin/Sovran">Sovran</a></td>
 <td>-</td>
 </tr>
 <tr>
@@ -1657,14 +1648,14 @@
 <tr>
 <td><a href="28/">28</a></td>
 <td>Pay to Blinded Key (P2BK)</td>
-<td><a href="https://github.com/cashubtc/nutshell">Nutshell</a>, <a href="https://github.com/cashubtc/cdk">cdk</a>, <a href="https://github.com/cashubtc/cashu-ts">cashu-ts</a></td>
+<td><a href="https://github.com/cashubtc/cdk">cdk</a>, <a href="https://github.com/cashubtc/cashu-ts">cashu-ts</a></td>
 <td>-</td>
 </tr>
 <tr>
 <td><a href="29/">29</a></td>
 <td>Batched Mint</td>
 <td><a href="https://github.com/cashubtc/cdk">cdk</a>, <a href="https://github.com/cashubtc/cashu-ts">cashu-ts</a></td>
-<td><a href="https://github.com/cashubtc/nutshell">Nutshell</a>, <a href="https://github.com/cashubtc/cdk/tree/main/crates/cdk-mintd">cdk-mintd</a></td>
+<td><a href="https://github.com/cashubtc/cdk/tree/main/crates/cdk-mintd">cdk-mintd</a></td>
 </tr>
 <tr>
 <td><a href="30/">30</a></td>
@@ -1690,6 +1681,38 @@
 <li><a href="https://github.com/cashubtc/cdk/tree/main/crates/cdk-mintd">cdk-mintd</a></li>
 <li><a href="https://github.com/lescuer97/nutmix">Nutmix</a></li>
 </ul>
+<h3 id="legacy">Legacy<a class="headerlink" href="#legacy" title="Permanent link">&para;</a></h3>
+<p><a href="02/#keyset-id-v3">Pre-v3 keysets</a> are specified in <a href="legacy/"><code>legacy/</code></a>, and an implementation that serves only those follows the specifications there.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Description</th>
+<th>Wallets</th>
+<th>Mints</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="legacy/11/">11</a></td>
+<td>Pay-To-Pubkey (P2PK)</td>
+<td><a href="https://github.com/cashubtc/nutshell">Nutshell</a>, <a href="https://github.com/cashubtc/cashu-ts">cashu-ts</a>, <a href="https://github.com/cashubtc/cdk">cdk</a>, <a href="https://cashu.me">Cashu.me</a>, <a href="https://github.com/minibits-cash/minibits_wallet">Minibits</a>, <a href="https://github.com/SovranBitcoin/Sovran">Sovran</a></td>
+<td><a href="https://github.com/cashubtc/nutshell">Nutshell</a>, <a href="https://github.com/cashubtc/cdk/tree/main/crates/cdk-mintd">cdk-mintd</a>, <a href="https://github.com/lescuer97/nutmix">nutmix</a></td>
+</tr>
+<tr>
+<td><a href="legacy/12/">12</a></td>
+<td>DLEQ proofs</td>
+<td><a href="https://github.com/cashubtc/nutshell">Nutshell</a>, <a href="https://github.com/cashubtc/cashu-ts">cashu-ts</a>, <a href="https://github.com/cashubtc/cdk">cdk</a>, <a href="https://github.com/minibits-cash/minibits_wallet">Minibits</a></td>
+<td><a href="https://github.com/cashubtc/nutshell">Nutshell</a>, <a href="https://github.com/cashubtc/cdk/tree/main/crates/cdk-mintd">cdk-mintd</a>, <a href="https://github.com/lescuer97/nutmix">nutmix</a></td>
+</tr>
+<tr>
+<td><a href="legacy/14/">14</a></td>
+<td>Hashed Timelock Contracts (HTLCs)</td>
+<td><a href="https://github.com/cashubtc/nutshell">Nutshell</a>, <a href="https://github.com/cashubtc/cashu-ts">cashu-ts</a>, <a href="https://github.com/cashubtc/cdk">cdk</a></td>
+<td><a href="https://github.com/cashubtc/nutshell">Nutshell</a>, <a href="https://github.com/cashubtc/cdk/tree/main/crates/cdk-mintd">cdk-mintd</a>, <a href="https://github.com/lescuer97/nutmix">nutmix</a></td>
+</tr>
+</tbody>
+</table>
 
 
 

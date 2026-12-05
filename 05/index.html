@@ -757,6 +757,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#nutroot-transactions-v3-keysets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Nutroot transactions (v3 keysets)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#custom-payment-methods" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1021,7 +1032,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../11/" class="md-nav__link">
+      <a href="../11.md" class="md-nav__link">
         
   
   
@@ -1049,7 +1060,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../12/" class="md-nav__link">
+      <a href="../12.md" class="md-nav__link">
         
   
   
@@ -1105,7 +1116,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../14/" class="md-nav__link">
+      <a href="../14.md" class="md-nav__link">
         
   
   
@@ -1789,6 +1800,13 @@ For methods that involve external payments (like Lightning), a synchronous call 
 <span class="p">}</span>
 </code></pre></div>
 
+<h2 id="nutroot-transactions-v3-keysets">Nutroot transactions (v3 keysets)<a class="headerlink" href="#nutroot-transactions-v3-keysets" title="Permanent link">&para;</a></h2>
+<p>A melt is a <a href="../00/#the-transaction-transcript">transaction</a> whose output section is the melt quote plus any <a href="../08/">NUT-08</a> blank change outputs. See the <a href="../tests/00-tests/#transaction-transcripts">test vectors</a>.</p>
+<p>Inputs sign per the <a href="../00/#the-signing-rule">signing rule</a>. A transaction containing a melt quote inherits melt's pending and settlement handling.</p>
+<blockquote>
+<p>[!CAUTION]</p>
+<p>A pending melt publishes its witnesses (<a href="../07/">NUT-07</a>), and a melt that fails returns its proofs to <code>UNSPENT</code>. A wallet <strong>SHOULD</strong> swap a proof it spends through a <code>hashlock</code> leaf (<a href="../10/">NUT-10</a>) before melting, so that only a completed spend reveals the preimage.</p>
+</blockquote>
 <h2 id="custom-payment-methods">Custom Payment Methods<a class="headerlink" href="#custom-payment-methods" title="Permanent link">&para;</a></h2>
 <p>Payment methods not specified in a dedicated NUT can be supported as custom payment methods. See <a href="../04/">NUT-04</a> for the custom method identifier definition and general conventions.</p>
 <h3 id="melt-quote">Melt Quote<a class="headerlink" href="#melt-quote" title="Permanent link">&para;</a></h3>

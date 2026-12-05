@@ -774,7 +774,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../11/" class="md-nav__link">
+      <a href="../11.md" class="md-nav__link">
         
   
   
@@ -802,7 +802,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../12/" class="md-nav__link">
+      <a href="../12.md" class="md-nav__link">
         
   
   
@@ -858,7 +858,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../14/" class="md-nav__link">
+      <a href="../14.md" class="md-nav__link">
         
   
   
@@ -1360,38 +1360,21 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#nut-10-sub-tlv-tag-0x08" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        NUT-10 Sub-TLV (Tag 0x08)
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="NUT-10 Sub-TLV (Tag 0x08)">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#nut-10-kind-enumeration" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        NUT-10 Kind Enumeration
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-        
-          <li class="md-nav__item">
   <a href="#supported-method-sub-tlv-tag-0x0a" class="md-nav__link">
     <span class="md-ellipsis">
       
         Supported Method Sub-TLV (Tag 0x0a)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#nutroot-sub-tlv-tag-0x0b" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Nutroot Sub-TLV (Tag 0x0b)
       
     </span>
   </a>
@@ -1729,9 +1712,9 @@ Implementations SHOULD output uppercase Bech32m strings for optimal QR code comp
 </tr>
 <tr>
 <td>0x08</td>
-<td>nut10</td>
-<td>sub-TLV</td>
-<td>NUT-10 spending conditions (corresponds to <code>nut10</code> in JSON)</td>
+<td>-</td>
+<td>-</td>
+<td>Legacy <code>nut10</code> option, which a request may still carry (<a href="../legacy/26/">legacy NUT-26</a>)</td>
 </tr>
 <tr>
 <td>0x09</td>
@@ -1744,6 +1727,12 @@ Implementations SHOULD output uppercase Bech32m strings for optimal QR code comp
 <td>supported_method</td>
 <td>sub-TLV</td>
 <td>Supported payment method with optional fee (repeatable, corresponds to <code>sm</code> in JSON)</td>
+</tr>
+<tr>
+<td>0x0b</td>
+<td>nutroot</td>
+<td>sub-TLV</td>
+<td>Nutroot locking option (corresponds to <code>nutroot</code> in JSON)</td>
 </tr>
 </tbody>
 </table>
@@ -1857,62 +1846,6 @@ If no transport is specified (tag 0x07 is absent), the payment is assumed to be 
 <li>Value string (UTF-8)</li>
 </ol>
 <p>This allows encoding arbitrary key-value pairs for extensibility.</p>
-<h3 id="nut-10-sub-tlv-tag-0x08">NUT-10 Sub-TLV (Tag 0x08)<a class="headerlink" href="#nut-10-sub-tlv-tag-0x08" title="Permanent link">&para;</a></h3>
-<p>NUT-10 spending conditions are encoded as nested TLV structures:</p>
-<table>
-<thead>
-<tr>
-<th>Sub-Tag</th>
-<th>Field</th>
-<th>Type</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>0x01</td>
-<td>kind</td>
-<td>u8</td>
-<td>Secret kind (0=P2PK, 1=HTLC, etc.)</td>
-</tr>
-<tr>
-<td>0x02</td>
-<td>data</td>
-<td>bytes</td>
-<td>Kind-specific data (UTF-8 encoded)</td>
-</tr>
-<tr>
-<td>0x03</td>
-<td>tag_tuple</td>
-<td>sub-sub-TLV</td>
-<td>Tag tuple (repeatable, uses same encoding as transport tags)</td>
-</tr>
-</tbody>
-</table>
-<h4 id="nut-10-kind-enumeration">NUT-10 Kind Enumeration<a class="headerlink" href="#nut-10-kind-enumeration" title="Permanent link">&para;</a></h4>
-<p>The following kind values are defined for NUT-10 spending conditions:</p>
-<table>
-<thead>
-<tr>
-<th>Kind Value</th>
-<th>Name</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>0x00</td>
-<td>P2PK</td>
-<td>Pay to Public Key - requires signature from specified public key</td>
-</tr>
-<tr>
-<td>0x01</td>
-<td>HTLC</td>
-<td>Hash Time Locked Contract - requires preimage of hash</td>
-</tr>
-</tbody>
-</table>
-<p>Additional kind values may be defined in future NUT specifications. Unknown kind values SHOULD be preserved when re-encoding but MAY be ignored during validation.</p>
 <h3 id="supported-method-sub-tlv-tag-0x0a">Supported Method Sub-TLV (Tag 0x0a)<a class="headerlink" href="#supported-method-sub-tlv-tag-0x0a" title="Permanent link">&para;</a></h3>
 <p>Each supported method is encoded as a nested TLV structure. The tag is repeatable, one sub-TLV per method, decoding to the <code>sm</code> array in JSON:</p>
 <table>
@@ -1940,6 +1873,39 @@ If no transport is specified (tag 0x07 is absent), the payment is assumed to be 
 </tbody>
 </table>
 <p>When the per-method fee applies and how much the payer owes is defined in <a href="../18/">NUT-18</a>.</p>
+<h3 id="nutroot-sub-tlv-tag-0x0b">Nutroot Sub-TLV (Tag 0x0b)<a class="headerlink" href="#nutroot-sub-tlv-tag-0x0b" title="Permanent link">&para;</a></h3>
+<p>The <a href="../18/">NUT-18</a> <code>nutroot</code> locking option is encoded as a nested TLV structure:</p>
+<table>
+<thead>
+<tr>
+<th>Sub-Tag</th>
+<th>Field</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0x01</td>
+<td>receiver_key</td>
+<td>bytes</td>
+<td>Static receiver key, 33-byte compressed point (corresponds to <code>k</code> in JSON)</td>
+</tr>
+<tr>
+<td>0x02</td>
+<td>leaf</td>
+<td>bytes</td>
+<td>Serialized condition leaf (repeatable, in request order; the <code>l</code> array in JSON)</td>
+</tr>
+<tr>
+<td>0x03</td>
+<td>blind_key</td>
+<td>bytes</td>
+<td>Leaf key tagged blind-me, 33 bytes (repeatable; the <code>b</code> array in JSON)</td>
+</tr>
+</tbody>
+</table>
+<p><code>receiver_key</code> is required. Keys and leaves are raw bytes, lowercase hex in JSON; a <code>leaf</code> value is exactly a serialized <a href="../10/">NUT-10</a> leaf, and repeated <code>leaf</code> tags keep request order.</p>
 <h2 id="example">Example<a class="headerlink" href="#example" title="Permanent link">&para;</a></h2>
 <p>This is an example payment request expressed as JSON:</p>
 <div class="codehilite"><pre><span></span><code><span class="p">{</span>

@@ -14,7 +14,7 @@
         <link rel="prev" href="../09/">
       
       
-        <link rel="next" href="../11/">
+        <link rel="next" href="../13/">
       
       
         
@@ -806,33 +806,67 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#basic-components" class="md-nav__link">
+  <a href="#nutroot-secrets-v3-keysets" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Basic components
+        Nutroot secrets (v3 keysets)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Nutroot secrets (v3 keysets)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-internal-key" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The internal key
       
     </span>
   </a>
   
 </li>
-      
-        <li class="md-nav__item">
-  <a href="#well-known-secret" class="md-nav__link">
+        
+          <li class="md-nav__item">
+  <a href="#condition-leaves" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Well-known Secret
+        Condition leaves
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Well-known Secret">
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-tree" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The tree
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#spend-info" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Spend info
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Spend info">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#tag-format" class="md-nav__link">
+  <a href="#receive-time-verification" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Tag format
+        Receive-time verification
       
     </span>
   </a>
@@ -843,26 +877,31 @@
     </nav>
   
 </li>
-      
-        <li class="md-nav__item">
-  <a href="#examples" class="md-nav__link">
+        
+          <li class="md-nav__item">
+  <a href="#script-path" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Examples
+        Script path
       
     </span>
   </a>
   
 </li>
-      
-        <li class="md-nav__item">
-  <a href="#mint-info-setting" class="md-nav__link">
+        
+          <li class="md-nav__item">
+  <a href="#signaling" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Mint info setting
+        Signaling
       
     </span>
   </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -882,7 +921,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../11/" class="md-nav__link">
+      <a href="../11.md" class="md-nav__link">
         
   
   
@@ -910,7 +949,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../12/" class="md-nav__link">
+      <a href="../12.md" class="md-nav__link">
         
   
   
@@ -966,7 +1005,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../14/" class="md-nav__link">
+      <a href="../14.md" class="md-nav__link">
         
   
   
@@ -1472,67 +1511,200 @@
 
 <h1 id="nut-10-spending-conditions">NUT-10: Spending conditions<a class="headerlink" href="#nut-10-spending-conditions" title="Permanent link">&para;</a></h1>
 <p><code>optional</code></p>
-<p><code>used in: NUT-11, NUT-14</code></p>
+<p><code>used in: NUT-28</code></p>
 <hr />
-<p>An ordinary ecash token is a set of <code>Proofs</code> each with a random string <code>secret</code>. To spend such a token in a <a href="../03/">swap</a> or a <a href="../05/">melt</a> operation, wallets include <code>proofs</code> in their request each with a unique <code>secret</code>. To authorize a transaction, the mint requires that the <code>secret</code> has not been seen before. This is the most fundamental spending condition in Cashu, which ensures that a token can't be double-spent.</p>
-<p>In this NUT, we define a well-known format of <code>secret</code> that can be used to express more complex spending conditions. These conditions need to be met before the mint authorizes a transaction. Note that the specific type of spending condition is not part of this document but will be explained in other documents. Here, we describe the structure of <code>secret</code> which is expressed as a JSON <code>Secret</code> with a specific format.</p>
-<p>Spending conditions are enforced by the mint which means that, upon encountering a <code>Proof</code> where <code>Proof.secret</code> can be parsed into the well-known format, the mint can require additional conditions to be met.</p>
-<p>Caution: If the mint does not support spending conditions or a specific <code>kind</code> of spending condition, proofs may be treated as regular anyone-can-spend tokens. Applications need to make sure to check whether the mint supports a specific <code>kind</code> of spending condition by checking the mint's <a href="../06/">info</a> endpoint.</p>
-<h2 id="basic-components">Basic components<a class="headerlink" href="#basic-components" title="Permanent link">&para;</a></h2>
-<p>An ecash transaction, i.e., a <a href="../03/">swap</a> or a <a href="../05/">melt</a> operation, with a spending condition consists of the following components:</p>
-<ul>
-<li>Inputs referring to the <code>Proofs</code> being spent</li>
-<li><code>Secret</code> containing the rules for unlocking a <code>Proof</code></li>
-<li>Additional witness data satisfying the unlock conditions such as signatures</li>
-<li>Outputs referring to the <code>BlindedMessages</code> with new unlock conditions to which the <code>Proofs</code> are spent</li>
-</ul>
-<p>Spending conditions are defined for each individual <code>Proof</code> and not on a transaction level that can consist of multiple <code>Proofs</code>. Similarly, spending conditions must be satisfied by providing signatures or additional witness data for each <code>Proof</code> separately. For a transaction to be valid, all <code>Proofs</code> in that transaction must be unlocked successfully.</p>
-<p>New <code>Secret</code>s of the outputs to which the inputs are spent are provided as <code>BlindedMessages</code> which means that they are blind-signed and not visible to the mint until they are actually spent.</p>
-<h2 id="well-known-secret">Well-known Secret<a class="headerlink" href="#well-known-secret" title="Permanent link">&para;</a></h2>
-<p>Spending conditions are expressed in a well-known secret format that is revealed to the mint when spending (unlocking) a token, not when the token is minted (locked). The mint parses each <code>Proof</code>'s <code>secret</code>. If it can deserialize it into the following format it executes additional spending conditions that are further specified in additional NUTs.</p>
-<p>The well-known <code>Secret</code> stored in <code>Proof.secret</code> is a JSON of the format:</p>
-<div class="codehilite"><pre><span></span><code><span class="p">[</span>
-<span class="err">ki</span><span class="kc">n</span><span class="err">d</span><span class="w"> </span><span class="err">&lt;s</span><span class="kc">tr</span><span class="err">&gt;</span><span class="p">,</span>
-<span class="w">  </span><span class="p">{</span>
-<span class="w">    </span><span class="nt">"nonce"</span><span class="p">:</span><span class="w"> </span><span class="err">&lt;s</span><span class="kc">tr</span><span class="err">&gt;</span><span class="p">,</span>
-<span class="w">    </span><span class="nt">"data"</span><span class="p">:</span><span class="w"> </span><span class="err">&lt;s</span><span class="kc">tr</span><span class="err">&gt;</span><span class="p">,</span>
-<span class="w">    </span><span class="nt">"tags"</span><span class="p">:</span><span class="w"> </span><span class="p">[[</span><span class="w"> </span><span class="s2">"key"</span><span class="p">,</span><span class="w"> </span><span class="s2">"value1"</span><span class="p">,</span><span class="w"> </span><span class="s2">"value2"</span><span class="p">,</span><span class="w"> </span><span class="err">...</span><span class="p">],</span><span class="w">  </span><span class="err">...</span><span class="w"> </span><span class="p">]</span><span class="w"> </span><span class="c1">// (optional)</span>
-<span class="w">  </span><span class="p">}</span>
-<span class="p">]</span>
+<p>The <code>secret</code> is a public key, which authorizes the spend and can commit to further conditions. A proof on a <a href="../02/#keyset-id-v3">pre-v3 keyset</a> follows <a href="../legacy/10/">legacy NUT-10</a>.</p>
+<h2 id="nutroot-secrets-v3-keysets">Nutroot secrets (v3 keysets)<a class="headerlink" href="#nutroot-secrets-v3-keysets" title="Permanent link">&para;</a></h2>
+<p><code>Proof.secret</code> is a compressed secp256k1 public key, bare for a proof without spending conditions (<a href="../00/#secret-bytes">NUT-00</a>).</p>
+<p>A proof with spending conditions commits them into the key, following <a href="https://github.com/bitcoin/bips/blob/master/bip-0341.mediawiki">BIP341</a>'s construction with Cashu tags. The secret is the tweaked key:</p>
+<div class="codehilite"><pre><span></span><code>secret = P = K + t*G,  where  t = tagged_hash("Cashu_NutrootTweak", K || merkle_root)
 </code></pre></div>
 
+<p><code>K</code> is the <strong>internal key</strong>, 33-byte compressed (parity byte included), and <code>merkle_root</code> commits to a tree of <a href="#condition-leaves">condition leaves</a>. <code>tagged_hash</code> is <a href="../00/#tagged-hashes">NUT-00</a>'s. The tweak <code>t</code> is reduced mod the curve order <code>n</code>.</p>
+<p>A secret has two spend paths, as in BIP341: the <strong>key path</strong>, a signature by the secret's own scalar (<a href="../00/#key-path">NUT-00</a>), and the <strong>script path</strong>, which reveals one leaf of the tree with its merkle path and satisfies that leaf (<a href="#script-path">below</a>).</p>
+<h3 id="the-internal-key">The internal key<a class="headerlink" href="#the-internal-key" title="Permanent link">&para;</a></h3>
+<p><code>K</code> takes one of three forms:</p>
 <ul>
-<li><code>kind</code> is the kind of the spending condition</li>
-<li><code>nonce</code> is a unique random string</li>
-<li><code>data</code> expresses the spending condition specific to each kind</li>
-<li><code>tags</code> hold additional data committed to and can be used for feature extensions</li>
+<li>A <strong>single-party</strong> key: its holder can key-path spend, and without conditions it is the secret, untweaked.</li>
+<li>An <strong>aggregated</strong> key (MuSig2, FROST: nobody holds its scalar) <strong>MUST</strong> carry at least the empty tweak <code>t = tagged_hash("Cashu_NutrootTweak", K)</code>, no merkle root bytes.</li>
+<li>A <strong>NUMS offset</strong> key makes the secret <strong>script-only</strong> (unspendable via key path): BIP341's NUMS point <code>H</code> offset by a fresh random scalar.</li>
 </ul>
-<h3 id="tag-format">Tag format<a class="headerlink" href="#tag-format" title="Permanent link">&para;</a></h3>
-<p>The optional <code>tags</code> field is an array of arrays of non-empty strings.</p>
-<p>Each individual tag is an array of <strong>ONE or more strings</strong>. The first element of the tag array is known as the tag <em>name</em> or <em>key</em> and the subsequent string(s) are the <em>tag value(s)</em>.</p>
-<p><strong>Examples of valid tags:</strong></p>
-<p><code>["pubkeys"]</code> - a tag with the key, <code>"pubkeys"</code> and no tag values ("key only").\
-<code>["pubkeys", "021..."]</code> - a tag with the key, <code>"pubkeys"</code> and ONE tag value.\
-<code>["pubkeys", "021...", "022..."]</code> - a tag with the key, <code>"pubkeys"</code> and TWO tag values.</p>
-<p>These examples only show the tag format. The NUT that defines a tag can still restrict it: for example, <a href="../11/">NUT-11</a> treats a key-only <code>pubkeys</code> tag as malformed.</p>
-<p><strong>Examples of invalid tags:</strong></p>
-<p><code>[]</code> - a tag array must contain at least <strong>ONE</strong> or more strings\
-<code>["locktime", 1765300829]</code> - a tag must contain <strong>strings</strong> only\
-<code>["locktime", ""]</code> - a tag must contain <strong>non-empty strings</strong> only</p>
-<h2 id="examples">Examples<a class="headerlink" href="#examples" title="Permanent link">&para;</a></h2>
-<p>Example use cases of this secret format are</p>
+<p><code>H = 0250929b74c1a04954b78b4b6035e97a5e078a5a0f28ec96d547bfee9ace803ac0
+  K = H + u*G          u: a fresh 32-byte random scalar per proof</code></p>
+<p><code>H</code> <strong>MUST</strong> be <code>lift_x(SHA256(G_uncompressed))</code>: SHA-256 over G's <strong>65-byte uncompressed</strong> SEC1 encoding, taken as an x-coordinate.</p>
+<p><code>u</code> <strong>MUST</strong> be fresh per proof and <strong>MUST</strong> be disclosed in <a href="#spend-info">spend info</a>; holders verify <code>K - u*G == H</code>. Seeded wallets derive it per <a href="../13/">NUT-13</a> type <code>0x02</code>.</p>
+<h3 id="condition-leaves">Condition leaves<a class="headerlink" href="#condition-leaves" title="Permanent link">&para;</a></h3>
+<div class="codehilite"><pre><span></span><code><span class="nx">leaf</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">leaf_version</span><span class="w"> </span><span class="p">(</span><span class="mi">1</span><span class="w"> </span><span class="nx">byte</span><span class="p">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">leaf_type</span><span class="w"> </span><span class="p">(</span><span class="mi">1</span><span class="w"> </span><span class="nx">byte</span><span class="p">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">field</span><span class="w"> </span><span class="nx">TLVs</span>
+</code></pre></div>
+
+<p>The field TLVs are a <a href="../00/#tlv-encoding">NUT-00</a> field stream, and that exact byte string is the leaf everywhere: in spend info, in a witness, and as the hash preimage. Leaf version <code>0x00</code> is defined here; other versions are reserved and, when a mint evaluates a spend, <strong>MUST</strong> be treated as unsatisfiable.</p>
+<p>The field vocabulary of version <code>0x00</code> (allocated types are even; odd types are reserved):</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>n</code></td>
+<td><code>0x02</code></td>
+<td>signature threshold, 1 byte</td>
+</tr>
+<tr>
+<td><code>keys</code></td>
+<td><code>0x04</code></td>
+<td>concatenated 33-byte compressed public keys, one record</td>
+</tr>
+<tr>
+<td><code>time</code></td>
+<td><code>0x06</code></td>
+<td>unix seconds, minimal big-endian, at most <code>2^53 - 1</code></td>
+</tr>
+<tr>
+<td><code>hash</code></td>
+<td><code>0x08</code></td>
+<td>SHA-256 digest, 32 bytes</td>
+</tr>
+</tbody>
+</table>
 <ul>
-<li><a href="../11/">NUT-11</a>: Pay-to-Public-Key (P2PK)</li>
-<li><a href="../14/">NUT-14</a>: Hashed Timelock Contracts (HTLCs)</li>
+<li>An unknown field, odd ones included, <strong>MUST</strong> be rejected.</li>
+<li>A known field on the wrong leaf type is malformed and <strong>MUST</strong> be rejected.</li>
 </ul>
-<h2 id="mint-info-setting">Mint info setting<a class="headerlink" href="#mint-info-setting" title="Permanent link">&para;</a></h2>
-<p>The <a href="../06/">NUT-06</a> <code>nuts</code> object indicates support for this feature:</p>
+<p>The core leaf types, each optional (<a href="#signaling">Signaling</a>):</p>
+<table>
+<thead>
+<tr>
+<th>Leaf</th>
+<th>Type</th>
+<th>Fields (all required)</th>
+<th>Satisfied by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>threshold</code></td>
+<td><code>0x01</code></td>
+<td><code>n</code>, <code>keys</code></td>
+<td>signatures by <code>n</code> distinct listed keys</td>
+</tr>
+<tr>
+<td><code>after</code></td>
+<td><code>0x02</code></td>
+<td><code>n</code>, <code>keys</code>, <code>time</code></td>
+<td>verifier's clock &gt;= <code>time</code>, plus signatures by <code>n</code> distinct listed keys</td>
+</tr>
+<tr>
+<td><code>hashlock</code></td>
+<td><code>0x03</code></td>
+<td><code>n</code>, <code>keys</code>, <code>hash</code></td>
+<td>preimage of <code>hash</code>, plus signatures by <code>n</code> distinct listed keys</td>
+</tr>
+<tr>
+<td><code>commit</code></td>
+<td><code>0x04</code></td>
+<td><code>hash</code></td>
+<td>no witness: it binds the tree to 32 bytes of outside context</td>
+</tr>
+</tbody>
+</table>
+<p>Other NUTs define further leaf types and fields, each listed in these tables with a link to its NUT; an allocated number keeps its meaning. Leaf types <code>0x05</code> to <code>0xfe</code> are unallocated, and <code>0xff</code> is never allocated. When a mint evaluates a spend, a leaf type it does not <a href="#signaling">list</a> <strong>MUST</strong> be treated as unsatisfiable, disabling only that path of that proof.</p>
+<p>Leaf validation:</p>
+<ul>
+<li><code>n</code> <strong>MUST</strong> be at least 1 and at most the number of listed keys.</li>
+<li><code>keys</code> <strong>MUST</strong> list at least one valid compressed secp256k1 point; two keys sharing an x-coordinate are one signer counted twice and <strong>MUST</strong> be rejected.</li>
+<li>A leaf body (the bytes after <code>leaf_version</code>) <strong>MUST NOT</strong> exceed 512 bytes, so a serialized leaf is at most 513 bytes.</li>
+<li>A <code>commit</code> leaf carries <code>hash</code> and no other field. A witness revealing it <strong>MUST</strong> be rejected.</li>
+</ul>
+<p>A <code>commit</code> leaf's <code>hash</code> is defined by the protocol relying on it.</p>
+<p>Every spendable leaf type names at least one key.</p>
+<h3 id="the-tree">The tree<a class="headerlink" href="#the-tree" title="Permanent link">&para;</a></h3>
+<div class="codehilite"><pre><span></span><code>leaf_hash = tagged_hash("Cashu_NutrootLeaf", serialized_leaf)
+branch    = tagged_hash("Cashu_NutrootBranch", min(h1, h2) || max(h1, h2))
+</code></pre></div>
+
+<p>The merkle root of a single leaf is its leaf hash. For more leaves, the fold is normative: sort the leaf hashes ascending (lexicographic byte order) once, then pair per level in that order, an unpaired last hash promoted to the next level unchanged, until one hash remains.</p>
+<p>Duplicate leaves are permitted; the fold <strong>MUST NOT</strong> deduplicate. See the <a href="../tests/10-tests/">test vectors</a> for a worked fold, including the promoted odd leaf and a duplicate pair.</p>
+<p>A merkle path is the list of sibling hashes from the leaf to the root. A tree of more than 8 leaves <strong>MUST</strong> be rejected, so a path has at most 3 sibling hashes.</p>
+<h3 id="spend-info">Spend info<a class="headerlink" href="#spend-info" title="Permanent link">&para;</a></h3>
+<p>The fields of <a href="../00/#spend-info">NUT-00 spend info</a> follow these rules:</p>
+<ul>
+<li><code>k</code> is mutually exclusive with <code>E</code> and with <code>u</code>: a proof <strong>MUST NOT</strong> carry <code>k</code> alongside either.</li>
+<li><code>K</code> <strong>MUST</strong> be present when a tree is disclosed with neither <code>k</code> nor <code>E</code>, and <strong>SHOULD</strong> accompany <code>E</code> so third-party leaf signers can build the control block.</li>
+<li><code>tree</code>, when present, <strong>MUST</strong> hold at least one leaf: an empty array is malformed.</li>
+<li><code>u</code> <strong>MUST</strong> be present when the internal key is a <a href="#the-internal-key">NUMS offset</a> and <strong>MUST NOT</strong> be present otherwise. <code>u</code> without a <code>tree</code> or without <code>K</code> is malformed.</li>
+<li>A key derived from <code>E</code> <strong>MUST NOT</strong> be sent on as a bearer <code>k</code>: sweep, then send.</li>
+</ul>
+<blockquote>
+<p>[!CAUTION]</p>
+<p>A key derived from <code>E</code> is the receiver's static private key offset by a value its sender knows (<a href="../28/">NUT-28</a>). If it is sent on as a bearer <code>k</code> and reaches that sender, they learn the static key. The forwarded proof looks like any other bearer proof, so only the forwarder can prevent this.</p>
+</blockquote>
+<h4 id="receive-time-verification">Receive-time verification<a class="headerlink" href="#receive-time-verification" title="Permanent link">&para;</a></h4>
+<p>These rules extend <a href="../00/#receive-time-verification">NUT-00's receive-time verification</a> for spend info that its check 1 sends here, and every rule there applies here.</p>
+<p>A receiver <strong>MUST</strong> reject spend info that carries any of: <code>k</code> alongside <code>E</code> or <code>u</code>; an empty <code>tree</code>; <code>u</code> without a <code>tree</code> or without <code>K</code>.</p>
+<p><strong>Check 1: The spend info reconstructs the secret.</strong></p>
+<p>The spend info conveys the <strong>internal key</strong>, the key the secret is built from, by the first of these routes that applies:</p>
+<ol>
+<li><strong>bearer</strong>: <code>k*G</code> from <code>k</code>;</li>
+<li><strong>NUMS</strong>: <code>H + u*G</code> from <code>u</code>; <code>E</code>, when present, blinds leaf keys only (<a href="../28/">NUT-28</a> slots <code>1..</code>);</li>
+<li><strong>receiver-keyed</strong>: a key the wallet derives from <code>E</code> (<a href="../28/">NUT-28</a> slot <code>0</code>), when <code>K</code> is absent or equals it;</li>
+<li><strong>disclosed</strong>: <code>K</code> itself; <code>E</code>, when present, blinds leaf keys only (<a href="../28/">NUT-28</a> slots <code>1..</code>).</li>
+</ol>
+<p>On routes 1 and 2, a disclosed <code>K</code> that differs from the internal key <strong>MUST</strong> reject.</p>
+<p>By spend-info shape:</p>
+<ul>
+<li>No <code>tree</code>:</li>
+<li>routes 1 and 3: the internal key or its <a href="#the-internal-key">empty tweak</a> <strong>MUST</strong> equal the secret.</li>
+<li>route 4: the internal key's <a href="#the-internal-key">empty tweak</a> <strong>MUST</strong> equal the secret.</li>
+<li>A disclosed <code>tree</code>:</li>
+<li>every leaf <strong>MUST</strong> parse (an unknown version, type, or constraint field rejects: the wallet cannot evaluate it), and a <code>commit</code> leaf adds no spend path.</li>
+<li>the internal key tweaked by the recomputed root <strong>MUST</strong> equal the secret.</li>
+<li>Anything else, including a tree without a key source: reject.</li>
+</ul>
+<p>Leaves may be transmitted in any order: a permuted <code>tree</code> reconstructs the same root and <strong>MUST</strong> be treated as equivalent.</p>
+<p><strong>Check 2: The wallet can spend it.</strong></p>
+<p>As well as the keys NUT-00 counts, the wallet holds a spend path when it holds:</p>
+<ul>
+<li>the key path, by a key derived from <code>E</code>, the scalar of a disclosed <code>K</code>, or a cosigner share of an aggregated <code>K</code>; or</li>
+<li>keys satisfying a disclosed leaf of a type the mint <a href="#signaling">lists</a>.</li>
+</ul>
+<p>Every spendable disclosed leaf is a spend path open to its signers (eg a refund after <code>time</code>), which the wallet <strong>MUST</strong> evaluate under its acceptance policy (<a href="../00/#receive-time-verification">NUT-00</a>).</p>
+<h3 id="script-path">Script path<a class="headerlink" href="#script-path" title="Permanent link">&para;</a></h3>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"leaf"</span><span class="p">:</span><span class="w"> </span><span class="s2">"&lt;serialized leaf, hex&gt;"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"control"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"K"</span><span class="p">:</span><span class="w"> </span><span class="s2">"&lt;33-byte hex&gt;"</span><span class="p">,</span><span class="w"> </span><span class="nt">"path"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"&lt;32-byte hex&gt;"</span><span class="p">,</span><span class="w"> </span><span class="err">...</span><span class="p">]</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"signatures"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"&lt;128-char hex&gt;"</span><span class="p">,</span><span class="w"> </span><span class="err">...</span><span class="p">],</span>
+<span class="w">  </span><span class="nt">"preimage"</span><span class="p">:</span><span class="w"> </span><span class="s2">"&lt;hex&gt;"</span><span class="w"> </span><span class="c1">// hashlock leaves only</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>Script-path signatures sign the <strong>script digest</strong>, which binds the <a href="../00/#the-transaction-transcript">input digest</a> to the revealed leaf:</p>
+<div class="codehilite"><pre><span></span><code>script_digest = tagged_hash("Cashu_NutrootScript", input_digest || leaf_hash)
+</code></pre></div>
+
+<p>The presence of <code>leaf</code> selects script-path verification. The verifier <strong>MUST</strong>:</p>
+<ol>
+<li>Reject a <code>path</code> containing more than 3 sibling hashes.</li>
+<li>Recompute <code>leaf_hash -&gt; root</code> through <code>path</code>, then the tweak from <code>K</code> and the root, and check that <code>K + t*G</code> equals the secret in all 33 bytes; otherwise reject.</li>
+<li>Parse the leaf, failing closed on any unknown version, type, or field.</li>
+<li>Evaluate the leaf: for <code>after</code>, check its local clock is at or past <code>time</code>; for <code>hashlock</code>, check <code>SHA256(preimage) == hash</code>, with the preimage exactly 32 bytes; then count the distinct listed keys with a valid BIP-340 signature over the script digest and require at least <code>n</code>.</li>
+</ol>
+<p>A witness is invalid if <code>control</code> is absent, if its <code>K</code> is not a valid point or a <code>path</code> entry is not 32 bytes, if <code>signatures</code> holds more entries than the leaf lists keys, if any entry is not 64 bytes, or if <code>preimage</code> is present on a leaf other than <code>hashlock</code>. Mints <strong>MAY</strong> reject a serialized witness longer than 4096 characters; every valid witness fits when compactly encoded.</p>
+<h3 id="signaling">Signaling<a class="headerlink" href="#signaling" title="Permanent link">&para;</a></h3>
+<p>Leaf types are optional. A mint <strong>MUST</strong> list the leaf types it understands in its <a href="../06/">NUT-06</a> setting; a mint that lists none, or has no setting, accepts <a href="../00/#key-path">key-path</a> witnesses only:</p>
 <div class="codehilite"><pre><span></span><code><span class="p">{</span>
 <span class="w">  </span><span class="nt">"10"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="nt">"supported"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span>
+<span class="w">    </span><span class="nt">"supported"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"leaves"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"0001"</span><span class="p">,</span><span class="w"> </span><span class="s2">"0002"</span><span class="p">,</span><span class="w"> </span><span class="s2">"0003"</span><span class="p">,</span><span class="w"> </span><span class="s2">"0004"</span><span class="p">]</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span>
 </code></pre></div>
+
+<p>Each entry is <code>leaf_version || leaf_type</code> as lowercase hex, in any order. A wallet <strong>MUST</strong> only build a lock from leaf types the mint lists. <code>supported</code> keeps its <a href="../legacy/10/#mint-info-setting">legacy meaning</a>.</p>
+<p><strong>Note:</strong> See the <a href="../tests/10-tests/">test vectors</a>.</p>
 
 
 

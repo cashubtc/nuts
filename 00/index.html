@@ -784,7 +784,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../11/" class="md-nav__link">
+      <a href="../11.md" class="md-nav__link">
         
   
   
@@ -812,7 +812,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../12/" class="md-nav__link">
+      <a href="../12.md" class="md-nav__link">
         
   
   
@@ -868,7 +868,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../14/" class="md-nav__link">
+      <a href="../14.md" class="md-nav__link">
         
   
   
@@ -1381,46 +1381,132 @@
 <li>Receiving user: <code>Carol</code></li>
 <li>Mint: <code>Bob</code></li>
 </ul>
-<h1 id="blind-diffie-hellmann-key-exchange-bdhke">Blind Diffie-Hellmann key exchange (BDHKE)<a class="headerlink" href="#blind-diffie-hellmann-key-exchange-bdhke" title="Permanent link">&para;</a></h1>
-<h2 id="variables">Variables<a class="headerlink" href="#variables" title="Permanent link">&para;</a></h2>
+<p>Cashu uses a blind BLS signature scheme on BLS12-381. Ecash secrets are secp256k1 public keys (<a href="#secret-bytes">Secret bytes</a>), and transactions are signed with Schnorr signatures over that curve (<a href="#the-signing-rule">signing rule</a>).</p>
+<h1 id="pairing-based-bls-blind-signatures">Pairing-based BLS blind signatures<a class="headerlink" href="#pairing-based-bls-blind-signatures" title="Permanent link">&para;</a></h1>
+<h2 id="groups-and-scalars">Groups and Scalars<a class="headerlink" href="#groups-and-scalars" title="Permanent link">&para;</a></h2>
 <ul>
-<li><code>G</code> elliptic curve generator point</li>
+<li><code>BLS_FR_ORDER</code> order of the BLS12-381 prime-order subgroup (and of <code>Fr</code>)</li>
+<li><code>Fr</code> finite field of integers modulo <code>BLS_FR_ORDER</code>; scalars live here.</li>
+<li><code>G1</code>, <code>G2</code> BLS12-381 prime-order groups of order <code>BLS_FR_ORDER</code> (<code>Y</code>, <code>B_</code>, <code>C_</code>, <code>C</code> live in <code>G1</code>; <code>K</code> lives in <code>G2</code>); <code>G1</code> points come from <code>hash_to_curve_G1</code>.</li>
+<li><code>g1</code>, <code>g2</code> fixed generators of <code>G1</code>, <code>G2</code></li>
 </ul>
+<h2 id="notation-and-conventions">Notation And Conventions<a class="headerlink" href="#notation-and-conventions" title="Permanent link">&para;</a></h2>
+<p>These specifications use <a href="https://datatracker.ietf.org/doc/draft-irtf-cfrg-pairing-friendly-curves/">BLS12-381</a>, a pairing-friendly curve, with a Type-3 pairing <code>e: G1 × G2 → G_T</code>.</p>
+<h3 id="types">Types<a class="headerlink" href="#types" title="Permanent link">&para;</a></h3>
+<p>Values are one of:</p>
+<ul>
+<li>Scalars: integers in <code>Fr</code> (the prime field of order <code>BLS_FR_ORDER</code>)</li>
+<li>G1 points: compressed 48 bytes / 96 hex characters</li>
+<li>G2 points: compressed 96 bytes / 192 hex characters</li>
+<li>Byte sequences</li>
+</ul>
+<p>Compressed point encoding follows the standard BLS12-381 serialisation. Hex encodings of these points in JSON fields <strong>MUST</strong> be lowercase, with no <code>0x</code> prefix and the fixed widths above; verifiers <strong>MUST</strong> reject uppercase hex. The identity point (point at infinity) is never a valid blinded message, signature, or mint key.</p>
 <h3 id="bob-mint">Bob (mint)<a class="headerlink" href="#bob-mint" title="Permanent link">&para;</a></h3>
 <ul>
-<li><code>k</code> private key of mint (one for each amount)</li>
-<li><code>K</code> public key corresponding to <code>k</code></li>
-<li><code>C_</code> blind signature (on <code>B_</code>)</li>
+<li><code>a</code> private key of mint, scalar in <code>Fr</code> (one for each amount)</li>
+<li><code>K = a·g2</code> public key in <code>G2</code> corresponding to <code>a</code> (compressed 96 bytes)</li>
+<li><code>C_</code> blind signature in <code>G1</code> on <code>B_</code></li>
 </ul>
 <h3 id="alice-user">Alice (user)<a class="headerlink" href="#alice-user" title="Permanent link">&para;</a></h3>
 <ul>
-<li><code>x</code> UTF-8-encoded random string (secret message), corresponds to point <code>Y = hash_to_curve(x)</code> on curve</li>
-<li><code>r</code> blinding factor (scalar)</li>
-<li><code>B_</code> blinded message (curve point)</li>
-<li><code>C</code> unblinded signature (curve point)</li>
-</ul>
-<h3 id="hash_to_curvex-bytes-curve-point-y"><code>hash_to_curve(x: bytes) -&gt; curve point Y</code><a class="headerlink" href="#hash_to_curvex-bytes-curve-point-y" title="Permanent link">&para;</a></h3>
-<p>Deterministically maps a message to a public key point on the secp256k1 curve, utilizing a domain separator to ensure uniqueness.</p>
-<p><code>Y = PublicKey('02' || SHA256(msg_hash || counter))</code> where <code>msg_hash</code> is <code>SHA256(DOMAIN_SEPARATOR || x)</code></p>
-<ul>
-<li><code>Y</code> derived public key</li>
-<li><code>DOMAIN_SEPARATOR</code> constant byte string <code>b"Secp256k1_HashToCurve_Cashu_"</code></li>
-<li><code>x</code> message to hash</li>
-<li><code>counter</code> uint32 counter (byte order little endian) incremented from 0 until a point is found that lies on the curve</li>
+<li><code>x</code> secret bytes (see <a href="#secret-bytes">Secret bytes</a>), corresponds to point <code>Y = hash_to_curve_G1(x)</code> in <code>G1</code></li>
+<li><code>r</code> blinding factor, scalar in <code>Fr</code></li>
+<li><code>B_ = r·Y</code> blinded message in <code>G1</code></li>
+<li><code>C</code> unblinded signature in <code>G1</code></li>
 </ul>
 <h2 id="protocol">Protocol<a class="headerlink" href="#protocol" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Mint <code>Bob</code> publishes public key <code>K = kG</code></li>
-<li><code>Alice</code> picks secret <code>x</code> and computes <code>Y = hash_to_curve(x)</code></li>
-<li><code>Alice</code> sends to <code>Bob</code>: <code>B_ = Y + rG</code> with <code>r</code> being a random blinding factor (<strong>blinding</strong>)</li>
-<li><code>Bob</code> sends back to <code>Alice</code> blinded key: <code>C_ = kB_</code> (these two steps are the DH key exchange) (<strong>signing</strong>)</li>
-<li><code>Alice</code> can calculate the unblinded key as <code>C_ - rK = kY + krG - krG = kY = C</code> (<strong>unblinding</strong>)</li>
-<li>Alice can take the pair <code>(x, C)</code> as a token and can send it to <code>Carol</code>.</li>
-<li><code>Carol</code> can send <code>(x, C)</code> to <code>Bob</code> who then checks that <code>k*hash_to_curve(x) == C</code> (<strong>verification</strong>), and if so treats it as a valid spend of a token, adding <code>x</code> to the list of spent secrets.</li>
+<li>Mint <code>Bob</code> publishes per-amount public key <code>K = a·g2</code></li>
+<li><code>Alice</code> picks secret <code>x</code> and computes <code>Y = hash_to_curve_G1(x)</code></li>
+<li><code>Alice</code> sends to <code>Bob</code>: <code>B_ = r·Y</code> with <code>r</code> a random non-zero scalar in <code>Fr</code> (<strong>blinding</strong>)</li>
+<li><code>Bob</code> sends back to <code>Alice</code>: <code>C_ = a·B_</code> (<strong>signing</strong>)</li>
+<li><code>Alice</code> unblinds: <code>C = r⁻¹·C_ = a·Y</code> (<strong>unblinding</strong>)</li>
+<li><code>Alice</code> can take the pair <code>(x, C)</code> as a token and send it to <code>Carol</code>.</li>
+<li>Anyone holding <code>K</code> can verify a proof <code>(x, C)</code> (<strong>verification</strong>) by computing <code>Y = hash_to_curve_G1(x)</code> and accepting only if <code>e(C, g2) == e(Y, K)</code>.</li>
+<li><code>Carol</code> can send <code>(x, C)</code> to <code>Bob</code>, signed under the <a href="#the-signing-rule">signing rule</a>; <code>Bob</code> treats it as a valid spend of a token, adding <code>x</code> to the list of spent secrets, if the token verifies and has not been seen before.</li>
 </ul>
-<h2 id="notation-and-conventions">Notation And Conventions<a class="headerlink" href="#notation-and-conventions" title="Permanent link">&para;</a></h2>
+<h3 id="hash_to_curve_g1x-bytes-g1-point-y"><code>hash_to_curve_G1(x: bytes) -&gt; G1 point Y</code><a class="headerlink" href="#hash_to_curve_g1x-bytes-g1-point-y" title="Permanent link">&para;</a></h3>
+<p>Maps <code>x</code> deterministically to a point in <code>G1</code> using the BLS12-381 G1 random-oracle suite defined in <a href="https://www.rfc-editor.org/rfc/rfc9380">RFC 9380</a> §8.8.1 (<code>BLS12381G1_XMD:SHA-256_SSWU_RO_</code>), with Cashu domain separation tag (DST):</p>
+<div class="codehilite"><pre><span></span><code>DST = b"CASHU_BLS12_381_G1_XMD:SHA-256_SSWU_RO_"
+</code></pre></div>
+
+<h3 id="secret-bytes">Secret bytes<a class="headerlink" href="#secret-bytes" title="Permanent link">&para;</a></h3>
+<p><code>Proof.secret</code> is a compressed secp256k1 public key encoded as 66 lowercase hex characters, and <code>x</code> is its <strong>decoded 33 bytes</strong>.</p>
+<p>A proof without spending conditions uses a bare (untweaked) key. The owner holds the keypair <code>(k, K = k*G)</code>:</p>
+<div class="codehilite"><pre><span></span><code>secret = K
+</code></pre></div>
+
+<p>A proof with spending conditions commits them into the key (<a href="../10/#nutroot-secrets-v3-keysets">NUT-10</a>).</p>
+<p>Mints <strong>MUST</strong> reject any other secret form on a <a href="../02/#keyset-id-v3">v3 keyset</a>.</p>
+<h3 id="optional-batch-verification">Optional: Batch Verification<a class="headerlink" href="#optional-batch-verification" title="Permanent link">&para;</a></h3>
+<p><code>Bob</code> (and any other verifier) can verify many proofs in a single multi-pairing.</p>
+<p>Constants:</p>
+<div class="codehilite"><pre><span></span><code>BLS_BATCH_DST = b"Cashu_BLS_Batch_v1"
+</code></pre></div>
+
+<p>For a batch of <code>n</code> proofs, each with mint key <code>K_i</code>, unblinded signature <code>C_i</code>, and secret bytes <code>secret_i</code> (the proof's <a href="#secret-bytes">secret bytes</a>, the same bytes fed to <code>hash_to_curve_G1</code>):</p>
+<ol>
+<li>Build a length-prefixed transcript:</li>
+</ol>
+<div class="codehilite"><pre><span></span><code>transcript = BLS_BATCH_DST
+for i in 0..n-1:
+    transcript ||= C_i.compressed   # 48 bytes
+    transcript ||= K_i.compressed   # 96 bytes
+    transcript ||= u32_BE(len(secret_i))
+    transcript ||= secret_i
+</code></pre></div>
+
+<ol>
+<li>Collapse to a single 32-byte challenge:</li>
+</ol>
+<div class="codehilite"><pre><span></span><code>challenge = SHA256(transcript)
+</code></pre></div>
+
+<ol>
+<li>Derive each per-proof weight <code>w_i ∈ Fr*</code> by <strong>rejection sampling</strong>. For <code>i = 0..n-1</code>, iterate <code>ctr = 0, 1, …</code> until a valid scalar is produced:</li>
+</ol>
+<div class="codehilite"><pre><span></span><code>h = SHA256(challenge || u32_BE(i) || u32_BE(ctr))
+x = OS2IP(h)
+if x == 0 or x &gt;= BLS_FR_ORDER:
+    continue   # try next ctr
+w_i = x
+</code></pre></div>
+
+<blockquote>
+<p>[!IMPORTANT]
+Rejection sampling <strong>MUST</strong> be used to avoid bias.</p>
+</blockquote>
+<ol>
+<li>Group items by distinct mint key <code>K_k</code> and check:</li>
+</ol>
+<div class="codehilite"><pre><span></span><code>e( Σ_i w_i·C_i , g2 ) == Π_k e( Σ_{i:K_i=K_k} w_i·Y_i , K_k )
+</code></pre></div>
+
+<p>Implementations <strong>SHOULD</strong> evaluate <code>Π_k e( Σ_{i:K_i=K_k} w_i·Y_i , K_k )</code> with a single call to a multi-miller loop primitive, at the end of which they <strong>SHOULD</strong> perform the final exponentiation over the accumulated miller loop.</p>
+<p>Typical batch scopes:</p>
+<ul>
+<li>A wallet receiving a token batches all v3 proofs across that token.</li>
+<li>A mint batches all v3 input proofs of a single <code>/v1/swap</code> or <code>/v1/melt</code> request.</li>
+</ul>
+<p>A batch of one proof reduces to the single-proof pairing check above.</p>
+<p>The weights are public and deterministic; security does not rely on their secrecy.</p>
+<h3 id="point-validation">Point Validation<a class="headerlink" href="#point-validation" title="Permanent link">&para;</a></h3>
+<p>Implementations <strong>MUST</strong> deserialise all v3 <code>B_</code>, <code>C_</code>, <code>C</code>, and <code>K</code> values using the canonical compressed BLS12-381 encoding, and <strong>MUST</strong> reject:</p>
+<ul>
+<li>non-canonical encodings,</li>
+<li>the identity (point at infinity),</li>
+<li>points not on the curve,</li>
+<li>points not in the prime-order subgroup of <code>G1</code> (for <code>B_</code>, <code>C_</code>, <code>C</code>) or <code>G2</code> (for <code>K</code>).</li>
+<li>points with cofactor components</li>
+</ul>
+<blockquote>
+<p>[!IMPORTANT]
+Full validation with cofactor rejection is required to defend against the <a href="https://link.springer.com/chapter/10.1007/BFb0052240">small-subgroup attack</a>.</p>
+</blockquote>
+<h1 id="cashu-conventions-and-models">Cashu conventions and models<a class="headerlink" href="#cashu-conventions-and-models" title="Permanent link">&para;</a></h1>
+<h2 id="general-notation-and-conventions">General notation and conventions<a class="headerlink" href="#general-notation-and-conventions" title="Permanent link">&para;</a></h2>
 <p>These specifications use elliptic curve public key cryptography over the field and curve parameters defined by <a href="http://www.secg.org/sec2-v2.pdf">secp256k1</a>.</p>
-<h3 id="types">Types<a class="headerlink" href="#types" title="Permanent link">&para;</a></h3>
+<h3 id="types_1">Types<a class="headerlink" href="#types_1" title="Permanent link">&para;</a></h3>
 <p>Values in these specifications are one of:</p>
 <ul>
 <li>Scalars: integers modulo the curve order <code>n</code></li>
@@ -1433,6 +1519,7 @@
 <li>All operations such as point addition, scalar multiplication, hashing, are performed on the underlying mathematical values, not on their serialized byte encodings.</li>
 <li>When a curve point is serialized as <code>hex_str</code>, it is the hex encoding of the SEC1 compressed public key bytes, unless a NUT specifies a different encoding.</li>
 <li>Integer byte order and fixed widths are defined by each NUT where relevant, if a NUT is silent, it must not be assumed.</li>
+<li>A JSON object or CBOR map that repeats a member name or key is malformed and <strong>MUST</strong> be rejected.</li>
 </ul>
 <h3 id="hashing">Hashing<a class="headerlink" href="#hashing" title="Permanent link">&para;</a></h3>
 <ul>
@@ -1460,17 +1547,21 @@
 </code></pre></div>
 
 <p><code>amount</code> is the value of the blinded token, <code>id</code> is the <a href="../02/">keyset id</a> of the mint keys that signed the token, and <code>C_</code> is the blinded signature on the secret message <code>B_</code> sent in the previous step.</p>
+<p>On v3 keysets, mints <strong>MUST NOT</strong> include a <code>dleq</code> field in a <code>BlindSignature</code> and wallets <strong>MUST NOT</strong> include one in a <code>Proof</code>. <code>C</code> is verified by the <a href="#pairing-based-bls-blind-signatures">pairing equality</a>.</p>
 <h3 id="proof"><code>Proof</code><a class="headerlink" href="#proof" title="Permanent link">&para;</a></h3>
 <p>A <code>Proof</code> is also called an <em>input</em> and is generated by <code>Alice</code> from a <code>BlindSignature</code> it received. An array <code>[Proof]</code> is called <code>Proofs</code>. <code>Alice</code> sends <code>Proofs</code> to <code>Bob</code> for <a href="../05/">melting tokens</a>. <a href="#serialization-of-tokens">Serialized</a> <code>Proofs</code> can also be sent from <code>Alice</code> to <code>Carol</code>. Upon receiving the token, <code>Carol</code> deserializes it and requests a <a href="../03/">swap</a> from <code>Bob</code> to receive new <code>Proofs</code>.</p>
 <div class="codehilite"><pre><span></span><code><span class="p">{</span>
 <span class="w">  </span><span class="nt">"amount"</span><span class="p">:</span><span class="w"> </span><span class="err">i</span><span class="kc">nt</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="err">hex_s</span><span class="kc">tr</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">"secret"</span><span class="p">:</span><span class="w"> </span><span class="err">s</span><span class="kc">tr</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">"C"</span><span class="p">:</span><span class="w"> </span><span class="err">hex_s</span><span class="kc">tr</span>
+<span class="w">  </span><span class="nt">"secret"</span><span class="p">:</span><span class="w"> </span><span class="err">hex_s</span><span class="kc">tr</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"C"</span><span class="p">:</span><span class="w"> </span><span class="err">hex_s</span><span class="kc">tr</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"witness"</span><span class="p">:</span><span class="w"> </span><span class="err">s</span><span class="kc">tr</span><span class="p">,</span><span class="w"> </span><span class="c1">// inputs only</span>
+<span class="w">  </span><span class="nt">"spend_info"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="err">...</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="c1">// tokens only</span>
 <span class="p">}</span>
 </code></pre></div>
 
-<p><code>amount</code> is the amount of the <code>Proof</code>, <code>secret</code> is the secret message and is a UTF-8-encoded string (the use of a 64 character hex string generated from 32 random bytes is recommended to prevent fingerprinting), <code>C</code> is the unblinded signature on <code>secret</code> (hex string), <code>id</code> is the <a href="../02/">keyset id</a> of the mint public keys that signed the token (hex string).</p>
+<p><code>amount</code> is the amount of the <code>Proof</code>, <code>secret</code> is the proof's <a href="#secret-bytes">secret</a> as 66 lowercase hex characters, <code>C</code> is the unblinded signature on <code>secret</code> (hex string), <code>id</code> is the <a href="../02/">keyset id</a> of the mint public keys that signed the token (hex string). <code>witness</code> is the proof's serialized <a href="#witnesses">witness</a>, required on <a href="#the-signing-rule">inputs</a>. <code>spend_info</code> is the proof's <a href="#spend-info">spend info</a>, carried in tokens.</p>
+<p>A proof on a pre-v3 keyset follows <a href="../legacy/00/#proof">legacy NUT-00</a>.</p>
 <h2 id="02-protocol">0.2 - Protocol<a class="headerlink" href="#02-protocol" title="Permanent link">&para;</a></h2>
 <h3 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h3>
 <p>In case of an error, mints respond with the HTTP status code <code>400</code> and include the following data in their response:</p>
@@ -1488,81 +1579,22 @@
 <div class="codehilite"><pre><span></span><code>cashu<span class="o">[</span>version<span class="o">][</span>token<span class="o">]</span>
 </code></pre></div>
 
-<p><code>cashu</code> is the Cashu token prefix. <code>[version]</code> is a single <code>base64_urlsafe</code> character to denote the token format version.</p>
+<p><code>cashu</code> is the Cashu token prefix. <code>[version]</code> is a single <code>base64_urlsafe</code> character to denote the token format version. Version <code>B</code> is defined below; version <code>A</code> is deprecated (<a href="../legacy/00/#v3-tokens">legacy NUT-00</a>).</p>
 <h5 id="uri-tags">URI tags<a class="headerlink" href="#uri-tags" title="Permanent link">&para;</a></h5>
 <p>To make Cashu tokens clickable on the web, we use the URI scheme <code>cashu:</code>. An example of a serialized token with URI tag is</p>
-<div class="codehilite"><pre><span></span><code>cashu:cashuAeyJwcm9vZn...
-</code></pre></div>
-
-<h3 id="v3-tokens">V3 tokens<a class="headerlink" href="#v3-tokens" title="Permanent link">&para;</a></h3>
-<blockquote>
-<p><em>V3 tokens are deprecated and the use of the more space-efficient V4 tokens is encouraged.</em></p>
-</blockquote>
-<h5 id="version">Version<a class="headerlink" href="#version" title="Permanent link">&para;</a></h5>
-<p>This token format has the <code>[version]</code> value <code>A</code>.</p>
-<h5 id="format">Format<a class="headerlink" href="#format" title="Permanent link">&para;</a></h5>
-<p>V3 tokens are base64-encoded JSON objects. The token format supports tokens from multiple mints. The JSON is serialized with a <code>base64_urlsafe</code> (base64 encoding with <code>/</code> replaced by <code>_</code> and <code>+</code> by <code>-</code>). <code>base64_urlsafe</code> strings may have padding characters (usually <code>=</code>) at the end which can be omitted. Clients need to be able to decode both cases.</p>
-<div class="codehilite"><pre><span></span><code>cashuA<span class="o">[</span>base64_token_json<span class="o">]</span>
-</code></pre></div>
-
-<p><code>[base64_token_json]</code> is the token JSON serialized in <code>base64_urlsafe</code>. <code>[base64_token_json]</code> should be cleared of any whitespace before serializing.</p>
-<h5 id="token-format">Token format<a class="headerlink" href="#token-format" title="Permanent link">&para;</a></h5>
-<p>The deserialized <code>base64_token_json</code> is</p>
-<div class="codehilite"><pre><span></span><code><span class="p">{</span>
-<span class="w">  </span><span class="nt">"token"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
-<span class="w">    </span><span class="p">{</span>
-<span class="w">      </span><span class="nt">"mint"</span><span class="p">:</span><span class="w"> </span><span class="err">s</span><span class="kc">tr</span><span class="p">,</span>
-<span class="w">      </span><span class="nt">"proofs"</span><span class="p">:</span><span class="w"> </span><span class="err">Proo</span><span class="kc">fs</span>
-<span class="w">    </span><span class="p">},</span>
-<span class="w">    </span><span class="err">...</span>
-<span class="w">  </span><span class="p">],</span>
-<span class="w">  </span><span class="nt">"unit"</span><span class="p">:</span><span class="w"> </span><span class="err">s</span><span class="kc">tr</span><span class="w"> </span><span class="err">&lt;op</span><span class="kc">t</span><span class="err">io</span><span class="kc">nal</span><span class="err">&gt;</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">"memo"</span><span class="p">:</span><span class="w"> </span><span class="err">s</span><span class="kc">tr</span><span class="w"> </span><span class="err">&lt;op</span><span class="kc">t</span><span class="err">io</span><span class="kc">nal</span><span class="err">&gt;</span>
-<span class="p">}</span>
-</code></pre></div>
-
-<p><code>mint</code> is the mint URL. The mint URL must be stripped of any trailing slashes (<code>/</code>). <code>Proofs</code> is an array of <code>Proof</code> objects. The next two elements are only for displaying the receiving user appropriate information: <code>unit</code> is the currency unit of the token keysets (see <a href="../01/">Keysets</a> for supported units), and <code>memo</code> is an optional text memo from the sender.</p>
-<h5 id="example">Example<a class="headerlink" href="#example" title="Permanent link">&para;</a></h5>
-<p>Below is a TokenV3 JSON before <code>base64_urlsafe</code> serialization.</p>
-<div class="codehilite"><pre><span></span><code><span class="p">{</span>
-<span class="w">  </span><span class="nt">"token"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
-<span class="w">    </span><span class="p">{</span>
-<span class="w">      </span><span class="nt">"mint"</span><span class="p">:</span><span class="w"> </span><span class="s2">"https://8333.space:3338"</span><span class="p">,</span>
-<span class="w">      </span><span class="nt">"proofs"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
-<span class="w">        </span><span class="p">{</span>
-<span class="w">          </span><span class="nt">"amount"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span>
-<span class="w">          </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"009a1f293253e41e"</span><span class="p">,</span>
-<span class="w">          </span><span class="nt">"secret"</span><span class="p">:</span><span class="w"> </span><span class="s2">"407915bc212be61a77e3e6d2aeb4c727980bda51cd06a6afc29e2861768a7837"</span><span class="p">,</span>
-<span class="w">          </span><span class="nt">"C"</span><span class="p">:</span><span class="w"> </span><span class="s2">"02bc9097997d81afb2cc7346b5e4345a9346bd2a506eb7958598a72f0cf85163ea"</span>
-<span class="w">        </span><span class="p">},</span>
-<span class="w">        </span><span class="p">{</span>
-<span class="w">          </span><span class="nt">"amount"</span><span class="p">:</span><span class="w"> </span><span class="mi">8</span><span class="p">,</span>
-<span class="w">          </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"009a1f293253e41e"</span><span class="p">,</span>
-<span class="w">          </span><span class="nt">"secret"</span><span class="p">:</span><span class="w"> </span><span class="s2">"fe15109314e61d7756b0f8ee0f23a624acaa3f4e042f61433c728c7057b931be"</span><span class="p">,</span>
-<span class="w">          </span><span class="nt">"C"</span><span class="p">:</span><span class="w"> </span><span class="s2">"029e8e5050b890a7d6c0968db16bc1d5d5fa040ea1de284f6ec69d61299f671059"</span>
-<span class="w">        </span><span class="p">}</span>
-<span class="w">      </span><span class="p">]</span>
-<span class="w">    </span><span class="p">}</span>
-<span class="w">  </span><span class="p">],</span>
-<span class="w">  </span><span class="nt">"unit"</span><span class="p">:</span><span class="w"> </span><span class="s2">"sat"</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">"memo"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Thank you."</span>
-<span class="p">}</span>
-</code></pre></div>
-
-<p>When serialized, this becomes:</p>
-<div class="codehilite"><pre><span></span><code>cashuAeyJ0b2tlbiI6W3sibWludCI6Imh0dHBzOi8vODMzMy5zcGFjZTozMzM4IiwicHJvb2ZzIjpbeyJhbW91bnQiOjIsImlkIjoiMDA5YTFmMjkzMjUzZTQxZSIsInNlY3JldCI6IjQwNzkxNWJjMjEyYmU2MWE3N2UzZTZkMmFlYjRjNzI3OTgwYmRhNTFjZDA2YTZhZmMyOWUyODYxNzY4YTc4MzciLCJDIjoiMDJiYzkwOTc5OTdkODFhZmIyY2M3MzQ2YjVlNDM0NWE5MzQ2YmQyYTUwNmViNzk1ODU5OGE3MmYwY2Y4NTE2M2VhIn0seyJhbW91bnQiOjgsImlkIjoiMDA5YTFmMjkzMjUzZTQxZSIsInNlY3JldCI6ImZlMTUxMDkzMTRlNjFkNzc1NmIwZjhlZTBmMjNhNjI0YWNhYTNmNGUwNDJmNjE0MzNjNzI4YzcwNTdiOTMxYmUiLCJDIjoiMDI5ZThlNTA1MGI4OTBhN2Q2YzA5NjhkYjE2YmMxZDVkNWZhMDQwZWExZGUyODRmNmVjNjlkNjEyOTlmNjcxMDU5In1dfV0sInVuaXQiOiJzYXQiLCJtZW1vIjoiVGhhbmsgeW91LiJ9
+<div class="codehilite"><pre><span></span><code>cashu:cashuBo2FtcWh0dHBzOi8vbWludC50ZXN0YXVjc2F0YXSBomFpSAIlRqsKLe6f...
 </code></pre></div>
 
 <h3 id="v4-tokens">V4 tokens<a class="headerlink" href="#v4-tokens" title="Permanent link">&para;</a></h3>
 <p>V4 tokens are a space-efficient way of serializing tokens using the CBOR binary format. All keys are single characters and hex strings are encoded in binary. V4 tokens can only hold proofs from a single mint.</p>
-<h5 id="version_1">Version<a class="headerlink" href="#version_1" title="Permanent link">&para;</a></h5>
+<h5 id="version">Version<a class="headerlink" href="#version" title="Permanent link">&para;</a></h5>
 <p>This token format has the <code>[version]</code> value <code>B</code>.</p>
-<h5 id="format_1">Format<a class="headerlink" href="#format_1" title="Permanent link">&para;</a></h5>
+<h5 id="format">Format<a class="headerlink" href="#format" title="Permanent link">&para;</a></h5>
 <p>Wallets serialize tokens in a <code>base64_urlsafe</code> format (base64 encoding with <code>/</code> replaced by <code>_</code> and <code>+</code> by <code>-</code>). <code>base64_urlsafe</code> strings may have padding characters (usually <code>=</code>) at the end which can be omitted. Clients need to be able to decode both cases.</p>
 <div class="codehilite"><pre><span></span><code>cashuB<span class="o">[</span>base64_token_cbor<span class="o">]</span>
 </code></pre></div>
 
-<h5 id="token-format_1">Token format<a class="headerlink" href="#token-format_1" title="Permanent link">&para;</a></h5>
+<h5 id="token-format">Token format<a class="headerlink" href="#token-format" title="Permanent link">&para;</a></h5>
 <p>For readability, the structure of a TokenV4 object is shown below in its equivalent JSON form.</p>
 <div class="codehilite"><pre><span></span><code><span class="p">{</span>
 <span class="w">  </span><span class="nt">"m"</span><span class="p">:</span><span class="w"> </span><span class="err">s</span><span class="kc">tr</span><span class="p">,</span><span class="w"> </span><span class="c1">// mint URL</span>
@@ -1576,12 +1608,7 @@
 <span class="w">          </span><span class="nt">"a"</span><span class="p">:</span><span class="w"> </span><span class="err">i</span><span class="kc">nt</span><span class="p">,</span><span class="w"> </span><span class="c1">// amount</span>
 <span class="w">          </span><span class="nt">"s"</span><span class="p">:</span><span class="w"> </span><span class="err">s</span><span class="kc">tr</span><span class="p">,</span><span class="w"> </span><span class="c1">// secret</span>
 <span class="w">          </span><span class="nt">"c"</span><span class="p">:</span><span class="w"> </span><span class="err">by</span><span class="kc">tes</span><span class="p">,</span><span class="w"> </span><span class="c1">// signature</span>
-<span class="w">          </span><span class="nt">"d"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="err">&lt;op</span><span class="kc">t</span><span class="err">io</span><span class="kc">nal</span><span class="err">&gt;</span><span class="w"> </span><span class="c1">// optional DLEQ proof</span>
-<span class="w">            </span><span class="nt">"e"</span><span class="p">:</span><span class="w"> </span><span class="err">by</span><span class="kc">tes</span><span class="p">,</span>
-<span class="w">            </span><span class="nt">"s"</span><span class="p">:</span><span class="w"> </span><span class="err">by</span><span class="kc">tes</span><span class="p">,</span>
-<span class="w">            </span><span class="nt">"r"</span><span class="p">:</span><span class="w"> </span><span class="err">by</span><span class="kc">tes</span>
-<span class="w">          </span><span class="p">},</span>
-<span class="w">          </span><span class="nt">"w"</span><span class="p">:</span><span class="w"> </span><span class="err">s</span><span class="kc">tr</span><span class="w"> </span><span class="err">&lt;op</span><span class="kc">t</span><span class="err">io</span><span class="kc">nal</span><span class="err">&gt;</span><span class="w"> </span><span class="c1">// optional witness</span>
+<span class="w">          </span><span class="nt">"si"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="err">...</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="err">&lt;op</span><span class="kc">t</span><span class="err">io</span><span class="kc">nal</span><span class="err">&gt;</span><span class="w"> </span><span class="c1">// spend info</span>
 <span class="w">        </span><span class="p">},</span>
 <span class="w">        </span><span class="err">...</span>
 <span class="w">      </span><span class="p">]</span>
@@ -1594,6 +1621,7 @@
 <p><code>m</code> is the mint URL. The mint URL <strong>MUST</strong> be normalized by stripping any trailing slashes (<code>/</code>). <code>u</code> is the currency unit of the token keysets. Supported units are defined in <a href="../01/">Keysets</a>. <code>d</code> is an optional, human-readable memo provided by the sender.</p>
 <p>Within the <code>t</code> (token) array, <code>i</code> denotes the keyset ID associated with the proofs contained in <code>p</code> which are grouped by <code>i</code>. <code>p</code> is an array of <code>Proof</code> objects with the original keyset ID field <code>id</code> omitted. All proofs in the corresponding <code>p</code> array MUST belong to the same keyset ID.</p>
 <p>Unless otherwise stated, fields of type <code>bytes</code> represent byte strings in the CBOR encoding. In the original JSON representation of <code>Proof</code> objects, these values are encoded as hexadecimal strings. Implementations MUST convert between hex strings and raw byte arrays when translating between JSON and CBOR representations.</p>
+<p><code>si</code> is the proof's <a href="#spend-info">spend info</a>. Wallets <strong>MUST</strong> preserve the spend info fields when re-serializing a proof, whether or not they read them, and <strong>SHOULD</strong> keep unknown <code>si</code> fields when re-serializing in the same format. An entry for a proof on a pre-v3 keyset follows <a href="../legacy/00/#v4-tokens">legacy NUT-00</a>.</p>
 <p>Optional fields <strong>MAY</strong> be omitted if not present. Receivers <strong>MUST</strong> ignore unknown fields to preserve forward compatibility. Map key order is not significant: encoders <strong>MAY</strong> emit keys in any order and receivers <strong>MUST</strong> accept any order, so encoded tokens are not byte-comparable across implementations.</p>
 <h4 id="short-keyset-id">Short keyset ID<a class="headerlink" href="#short-keyset-id" title="Permanent link">&para;</a></h4>
 <p>To reduce the size of the <code>i</code> field and the overall Token encoding, wallets <strong>MAY</strong> use the short keyset ID representation (<code>s_id</code>).</p>
@@ -1605,44 +1633,32 @@
 <p>Wallets receiving a Token <strong>MUST</strong> support both short and full keyset ID representations. When a short keyset ID is encountered, the wallet <strong>MUST</strong> resolve it to the corresponding full keyset ID before processing the contained <code>Proof</code> objects.</p>
 <p>If a short keyset ID resolves to more than one known full keyset ID, the identifier is considered ambiguous. In this case, the wallet <strong>MUST</strong> fail token parsing and return an error.</p>
 <p>The mint is unaware of the <code>s_id</code>. All API endpoints exposed by the mint use the full keyset ID.</p>
-<h5 id="example_1">Example<a class="headerlink" href="#example_1" title="Permanent link">&para;</a></h5>
-<p>Below is a TokenV4 JSON before CBOR and <code>base64_urlsafe</code> serialization.</p>
+<h5 id="example">Example<a class="headerlink" href="#example" title="Permanent link">&para;</a></h5>
+<p>Below is a TokenV4 JSON before CBOR and <code>base64_urlsafe</code> serialization, the bearer token from the <a href="../tests/00-tests/#v4-tokens-with-spend-info">spend info vectors</a>.</p>
 <div class="codehilite"><pre><span></span><code><span class="p">{</span>
+<span class="w">    </span><span class="nt">"m"</span><span class="p">:</span><span class="w"> </span><span class="s2">"https://mint.test"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"u"</span><span class="p">:</span><span class="w"> </span><span class="s2">"sat"</span><span class="p">,</span>
 <span class="w">    </span><span class="nt">"t"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
 <span class="w">        </span><span class="p">{</span>
-<span class="w">            </span><span class="nt">"i"</span><span class="p">:</span><span class="w"> </span><span class="err">h'</span><span class="mi">00</span><span class="kc">ff</span><span class="err">d</span><span class="mi">48</span><span class="err">b</span><span class="mi">8</span><span class="kc">f</span><span class="mf">5e</span><span class="err">c</span><span class="kc">f</span><span class="mi">80</span><span class="err">'</span><span class="p">,</span>
+<span class="w">            </span><span class="nt">"i"</span><span class="p">:</span><span class="w"> </span><span class="err">h'</span><span class="mi">022546</span><span class="err">ab</span><span class="mi">0</span><span class="err">a</span><span class="mi">2</span><span class="err">dee</span><span class="mi">9</span><span class="kc">f</span><span class="err">'</span><span class="p">,</span>
 <span class="w">            </span><span class="nt">"p"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
 <span class="w">                </span><span class="p">{</span>
-<span class="w">                    </span><span class="nt">"a"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
-<span class="w">                    </span><span class="nt">"s"</span><span class="p">:</span><span class="w"> </span><span class="s2">"acc12435e7b8484c3cf1850149218af90f716a52bf4a5ed347e48ecc13f77388"</span><span class="p">,</span>
-<span class="w">                    </span><span class="nt">"c"</span><span class="p">:</span><span class="w"> </span><span class="err">h'</span><span class="mi">0244538319</span><span class="err">de</span><span class="mi">485</span><span class="err">d</span><span class="mi">55</span><span class="err">bed</span><span class="mi">3</span><span class="err">b</span><span class="mi">29</span><span class="err">a</span><span class="mi">642</span><span class="err">bee</span><span class="mi">5879375</span><span class="err">ab</span><span class="mf">9e7</span><span class="err">a</span><span class="mf">620e11e48</span><span class="err">ba</span><span class="mi">482421</span><span class="kc">f</span><span class="mi">3</span><span class="err">c</span><span class="kc">f</span><span class="err">'</span><span class="p">,</span>
-<span class="w">                </span><span class="p">},</span>
-<span class="w">            </span><span class="p">],</span>
-<span class="w">        </span><span class="p">},</span>
-<span class="w">        </span><span class="p">{</span>
-<span class="w">            </span><span class="nt">"i"</span><span class="p">:</span><span class="w"> </span><span class="err">h'</span><span class="mi">00</span><span class="err">ad</span><span class="mi">268</span><span class="err">c</span><span class="mi">4</span><span class="err">d</span><span class="mi">1</span><span class="kc">f</span><span class="mi">5826</span><span class="err">'</span><span class="p">,</span>
-<span class="w">            </span><span class="nt">"p"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
-<span class="w">                </span><span class="p">{</span>
-<span class="w">                    </span><span class="nt">"a"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span>
-<span class="w">                    </span><span class="nt">"s"</span><span class="p">:</span><span class="w"> </span><span class="s2">"1323d3d4707a58ad2e23ada4e9f1f49f5a5b4ac7b708eb0d61f738f48307e8ee"</span><span class="p">,</span>
-<span class="w">                    </span><span class="nt">"c"</span><span class="p">:</span><span class="w"> </span><span class="err">h'</span><span class="mi">023456</span><span class="err">aa</span><span class="mi">110</span><span class="err">d</span><span class="mi">84</span><span class="err">b</span><span class="mi">4</span><span class="err">ac</span><span class="mi">747</span><span class="err">aebd</span><span class="mi">82</span><span class="err">c</span><span class="mi">3</span><span class="err">b</span><span class="mi">005</span><span class="err">aca</span><span class="mi">50</span><span class="err">b</span><span class="kc">f</span><span class="mf">457e</span><span class="err">bd</span><span class="mi">5737</span><span class="err">a</span><span class="mi">4414</span><span class="kc">fa</span><span class="err">c</span><span class="mi">3</span><span class="err">ae</span><span class="mi">7</span><span class="err">d</span><span class="mi">94</span><span class="err">d'</span><span class="p">,</span>
-<span class="w">                </span><span class="p">},</span>
-<span class="w">                </span><span class="p">{</span>
-<span class="w">                    </span><span class="nt">"a"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
-<span class="w">                    </span><span class="nt">"s"</span><span class="p">:</span><span class="w"> </span><span class="s2">"56bcbcbb7cc6406b3fa5d57d2174f4eff8b4402b176926d3a57d3c3dcbb59d57"</span><span class="p">,</span>
-<span class="w">                    </span><span class="nt">"c"</span><span class="p">:</span><span class="w"> </span><span class="err">h'</span><span class="mi">0273129</span><span class="err">c</span><span class="mf">5719e599379</span><span class="err">a</span><span class="mi">974</span><span class="err">a</span><span class="mi">626363</span><span class="err">c</span><span class="mi">333</span><span class="err">c</span><span class="mi">56</span><span class="err">ca</span><span class="kc">f</span><span class="err">c</span><span class="mf">0e6</span><span class="err">d</span><span class="mi">01</span><span class="err">abe</span><span class="mi">46</span><span class="err">d</span><span class="mi">5808280789</span><span class="err">c</span><span class="mi">63</span><span class="err">'</span><span class="p">,</span>
+<span class="w">                    </span><span class="nt">"a"</span><span class="p">:</span><span class="w"> </span><span class="mi">8</span><span class="p">,</span>
+<span class="w">                    </span><span class="nt">"s"</span><span class="p">:</span><span class="w"> </span><span class="s2">"0240c186f3e19f6f8cd00db81c5266d5c74ddca48ff848efd0e3e125b2846f30d9"</span><span class="p">,</span>
+<span class="w">                    </span><span class="nt">"c"</span><span class="p">:</span><span class="w"> </span><span class="err">h'a</span><span class="mi">33</span><span class="err">dd</span><span class="mi">4</span><span class="err">de</span><span class="mf">26e</span><span class="err">a</span><span class="mi">950060</span><span class="err">ae</span><span class="mi">5</span><span class="err">c</span><span class="mi">45</span><span class="err">bdc</span><span class="mi">408</span><span class="err">d</span><span class="mi">72</span><span class="err">aa</span><span class="kc">f</span><span class="mi">51</span><span class="err">ba</span><span class="mi">9</span><span class="kc">f</span><span class="mi">4</span><span class="err">ccdeee</span><span class="mi">4</span><span class="err">a</span><span class="mi">040</span><span class="err">d</span><span class="kc">f</span><span class="mi">067</span><span class="err">ca</span><span class="mi">87</span><span class="err">c</span><span class="mi">799</span><span class="err">a</span><span class="mi">406</span><span class="kc">fe</span><span class="err">c</span><span class="mi">88</span><span class="err">c</span><span class="mi">2</span><span class="err">a</span><span class="mi">328</span><span class="err">b</span><span class="mi">75</span><span class="err">b</span><span class="mf">290e27</span><span class="kc">f</span><span class="mi">7</span><span class="err">b</span><span class="mi">6</span><span class="err">'</span><span class="p">,</span>
+<span class="w">                    </span><span class="nt">"si"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                        </span><span class="nt">"k"</span><span class="p">:</span><span class="w"> </span><span class="err">h'</span><span class="mi">930</span><span class="err">c</span><span class="mi">88</span><span class="err">ad</span><span class="mi">9</span><span class="err">dc</span><span class="mi">8531</span><span class="err">c</span><span class="mi">147862</span><span class="err">d</span><span class="mf">4e</span><span class="kc">f</span><span class="mi">9</span><span class="err">c</span><span class="mi">0981200</span><span class="kc">ff</span><span class="mi">1</span><span class="kc">f</span><span class="mi">510</span><span class="err">c</span><span class="mi">0</span><span class="err">a</span><span class="mf">9e1</span><span class="err">c</span><span class="mi">024</span><span class="err">db</span><span class="mi">725</span><span class="err">a</span><span class="mi">1</span><span class="err">d</span><span class="mi">56</span><span class="err">c</span><span class="mi">6</span><span class="err">'</span><span class="p">,</span>
+<span class="w">                    </span><span class="p">},</span>
 <span class="w">                </span><span class="p">},</span>
 <span class="w">            </span><span class="p">],</span>
 <span class="w">        </span><span class="p">},</span>
 <span class="w">    </span><span class="p">],</span>
-<span class="w">    </span><span class="nt">"m"</span><span class="p">:</span><span class="w"> </span><span class="s2">"http://localhost:3338"</span><span class="p">,</span>
-<span class="w">    </span><span class="nt">"u"</span><span class="p">:</span><span class="w"> </span><span class="s2">"sat"</span><span class="p">,</span>
 <span class="p">}</span>
 </code></pre></div>
 
 <p>The <code>h''</code> values are <code>bytes</code> but displayed as hex strings here.</p>
-<p>We serialize this JSON using CBOR which can be seen <a href="https://cbor.nemo157.com/#type=hex&amp;value=a3617482a261694800ffd48b8f5ecf80617081a36161016173784061636331323433356537623834383463336366313835303134393231386166393066373136613532626634613565643334376534386563633133663737333838616358210244538319de485d55bed3b29a642bee5879375ab9e7a620e11e48ba482421f3cfa261694800ad268c4d1f5826617082a3616102617378403133323364336434373037613538616432653233616461346539663166343966356135623461633762373038656230643631663733386634383330376538656561635821023456aa110d84b4ac747aebd82c3b005aca50bf457ebd5737a4414fac3ae7d94da36161016173784035366263626362623763633634303662336661356435376432313734663465666638623434303262313736393236643361353764336333646362623539643537616358210273129c5719e599379a974a626363c333c56cafc0e6d01abe46d5808280789c63616d75687474703a2f2f6c6f63616c686f73743a33333338617563736174">here</a>. The resulting bytes are then serialized to a string using <code>base64_urlsafe</code> and the prefix <code>cashuB</code> is added. This leaves us with the following serialized TokenV4:</p>
-<div class="codehilite"><pre><span></span><code>cashuBo2F0gqJhaUgA_9SLj17PgGFwgaNhYQFhc3hAYWNjMTI0MzVlN2I4NDg0YzNjZjE4NTAxNDkyMThhZjkwZjcxNmE1MmJmNGE1ZWQzNDdlNDhlY2MxM2Y3NzM4OGFjWCECRFODGd5IXVW-07KaZCvuWHk3WrnnpiDhHki6SCQh88-iYWlIAK0mjE0fWCZhcIKjYWECYXN4QDEzMjNkM2Q0NzA3YTU4YWQyZTIzYWRhNGU5ZjFmNDlmNWE1YjRhYzdiNzA4ZWIwZDYxZjczOGY0ODMwN2U4ZWVhY1ghAjRWqhENhLSsdHrr2Cw7AFrKUL9Ffr1XN6RBT6w659lNo2FhAWFzeEA1NmJjYmNiYjdjYzY0MDZiM2ZhNWQ1N2QyMTc0ZjRlZmY4YjQ0MDJiMTc2OTI2ZDNhNTdkM2MzZGNiYjU5ZDU3YWNYIQJzEpxXGeWZN5qXSmJjY8MzxWyvwObQGr5G1YCCgHicY2FtdWh0dHA6Ly9sb2NhbGhvc3Q6MzMzOGF1Y3NhdA
+<p>We serialize this JSON using CBOR which can be seen <a href="https://cbor.nemo157.com/#type=hex&amp;value=a3616d7168747470733a2f2f6d696e742e74657374617563736174617481a2616948022546ab0a2dee9f617081a46161086173784230323430633138366633653139663666386364303064623831633532363664356337346464636134386666383438656664306533653132356232383436663330643961635830a33dd4de26ea950060ae5c45bdc408d72aaf51ba9f4ccdeee4a040df067ca87c799a406fec88c2a328b75b290e27f7b6627369a1616b5820930c88ad9dc8531c147862d4ef9c0981200ff1f510c0a9e1c024db725a1d56c6">here</a>. The resulting bytes are then serialized to a string using <code>base64_urlsafe</code> and the prefix <code>cashuB</code> is added. This leaves us with the following serialized TokenV4:</p>
+<div class="codehilite"><pre><span></span><code>cashuBo2FtcWh0dHBzOi8vbWludC50ZXN0YXVjc2F0YXSBomFpSAIlRqsKLe6fYXCBpGFhCGFzeEIwMjQwYzE4NmYzZTE5ZjZmOGNkMDBkYjgxYzUyNjZkNWM3NGRkY2E0OGZmODQ4ZWZkMGUzZTEyNWIyODQ2ZjMwZDlhY1gwoz3U3ibqlQBgrlxFvcQI1yqvUbqfTM3u5KBA3wZ8qHx5mkBv7IjCoyi3WykOJ_e2YnNpoWFrWCCTDIitnchTHBR4YtTvnAmBIA_x9RDAqeHAJNtyWh1Wxg
 </code></pre></div>
 
 <h4 id="binary-token">Binary Token<a class="headerlink" href="#binary-token" title="Permanent link">&para;</a></h4>
@@ -1654,6 +1670,191 @@ For this the serialized token is prepended with a prefix and a version byte.</p>
 <ul>
 <li>Binary Encoding V4: <code>utf8("craw") || utf8("B") || cbor(token_v4_object)</code></li>
 </ul>
+<h3 id="spend-info">Spend info<a class="headerlink" href="#spend-info" title="Permanent link">&para;</a></h3>
+<p>A token entry for a v3 proof <strong>MUST</strong> carry the spend info its receiver needs to spend it.</p>
+<p>In JSON serializations the field is <code>spend_info</code>; in a <a href="#v4-tokens">V4 token</a> it is the CBOR map <code>si</code> beside the proof fields, with byte-string values, <code>t</code> an array of them:</p>
+<table>
+<thead>
+<tr>
+<th>JSON</th>
+<th>V4</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>k</code></td>
+<td><code>k</code></td>
+<td>bearer private key, 32 bytes: "here is the key"</td>
+</tr>
+<tr>
+<td><code>E</code></td>
+<td><code>e</code></td>
+<td>ephemeral public key, 33 bytes: "derive your key" (<a href="../28/">NUT-28</a>)</td>
+</tr>
+<tr>
+<td><code>K</code></td>
+<td><code>i</code></td>
+<td>internal public key, 33 bytes: the key the secret is built from</td>
+</tr>
+<tr>
+<td><code>tree</code></td>
+<td><code>t</code></td>
+<td>array of serialized <a href="../10/#condition-leaves">leaves</a>, in slot order</td>
+</tr>
+<tr>
+<td><code>u</code></td>
+<td><code>u</code></td>
+<td><a href="../10/#the-internal-key">NUMS offset</a>, 32 bytes: proves <code>K = H + u*G</code> has no key path</td>
+</tr>
+</tbody>
+</table>
+<p><a href="../10/#spend-info">NUT-10</a> gives the field rules. A receiver <strong>MUST</strong> ignore a member not named in the column for its format.</p>
+<h4 id="receive-time-verification">Receive-time verification<a class="headerlink" href="#receive-time-verification" title="Permanent link">&para;</a></h4>
+<p>On receiving a v3 proof, the wallet <strong>MUST</strong> verify both of the following, and reject on any failure.</p>
+<p><strong>Check 1: The spend info reconstructs the secret.</strong></p>
+<ul>
+<li>No spend info, or none of the fields above: nothing to reconstruct; check 2 decides.</li>
+<li><code>k</code> and none of the other fields above: <code>k*G</code> equal to the secret passes.</li>
+<li>Anything else, a <code>k</code> whose <code>k*G</code> is not the secret included, follows <a href="../10/#receive-time-verification">NUT-10</a>; a wallet that does not implement it rejects.</li>
+</ul>
+<p>Equality is of 33-byte compressed encodings: a secret whose x-coordinate matches but whose parity byte differs <strong>MUST</strong> reject. A <code>k</code> or <code>u</code> outside <code>[1, n-1]</code> <strong>MUST</strong> reject.</p>
+<p><strong>Check 2: The wallet can spend it.</strong></p>
+<p>A wallet that swaps on receive enforces this implicitly. Otherwise it <strong>MUST</strong> check that it holds the key path (<code>k</code>, or its own key for a proof with no spend info) or another spend path that <a href="../10/#receive-time-verification">NUT-10</a> counts.</p>
+<p>A proof the wallet cannot spend <strong>MUST NOT</strong> be treated as received value, and a wallet <strong>MUST NOT</strong> count two proofs with the same <code>secret</code> as separate value. Before treating a payment as received, a wallet <strong>MUST</strong> evaluate every spend path open to another party against its acceptance policy: a key path another party holds spends at any time.</p>
+<p>Wallets <strong>MUST</strong> verify <code>C</code> by the <a href="#pairing-based-bls-blind-signatures">pairing equality</a> when unblinding and on receive. Wallets <strong>SHOULD</strong> sweep received proofs to their own seed-derived secrets promptly.</p>
+<h2 id="04-transactions-v3-keysets">0.4 - Transactions (v3 keysets)<a class="headerlink" href="#04-transactions-v3-keysets" title="Permanent link">&para;</a></h2>
+<h3 id="tagged-hashes">Tagged hashes<a class="headerlink" href="#tagged-hashes" title="Permanent link">&para;</a></h3>
+<p>We use BIP340's construction, over the tag's UTF-8 bytes:</p>
+<div class="codehilite"><pre><span></span><code>tagged_hash(tag, message) = SHA256(SHA256(tag) || SHA256(tag) || message)
+</code></pre></div>
+
+<h3 id="tlv-encoding">TLV encoding<a class="headerlink" href="#tlv-encoding" title="Permanent link">&para;</a></h3>
+<p>Transaction transcripts and <a href="../10/#condition-leaves">NUT-10</a> leaf bodies share one record shape:</p>
+<div class="codehilite"><pre><span></span><code><span class="nx">record</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="k">type</span><span class="w"> </span><span class="p">(</span><span class="mi">1</span><span class="w"> </span><span class="nx">byte</span><span class="p">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">length</span><span class="w"> </span><span class="p">(</span><span class="mi">2</span><span class="w"> </span><span class="nx">bytes</span><span class="p">,</span><span class="w"> </span><span class="nx">big</span><span class="o">-</span><span class="nx">endian</span><span class="p">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">value</span>
+</code></pre></div>
+
+<p>Integers encode as minimal big-endian bytes: zero encodes to zero bytes, and a leading zero byte is non-canonical and <strong>MUST</strong> be rejected. There are two stream kinds:</p>
+<ul>
+<li><strong>Field streams</strong> (a leaf body; the fields inside a transcript container): record types <strong>MUST</strong> strictly ascend.</li>
+<li><strong>Container streams</strong> (the transcript's top level): container types repeat, one record per element. Containers are grouped in ascending type order and elements keep request order within their type.</li>
+</ul>
+<h3 id="the-transaction-transcript">The transaction transcript<a class="headerlink" href="#the-transaction-transcript" title="Permanent link">&para;</a></h3>
+<p>Every spending operation is a transaction with an input section (value sources) and an output section (value sinks):</p>
+<ul>
+<li><strong>inputs</strong>: proofs, and paid mint quotes</li>
+<li><strong>outputs</strong>: blinded messages, and melt quotes</li>
+</ul>
+<p>Today's operations are instances of this shape on their existing endpoints: mint (<a href="../04/">NUT-04</a>) is quote inputs to blinded outputs, swap (<a href="../03/">NUT-03</a>) is proof inputs to blinded outputs, melt (<a href="../05/">NUT-05</a>) is proof inputs to a melt quote output plus blank change outputs (<a href="../08/">NUT-08</a>).</p>
+<p>A transaction <strong>MUST</strong> have at least one input and at least one output, and <strong>MUST NOT</strong> contain the same proof <code>Y</code>, mint quote id, melt quote id or output <code>B_</code> more than once.</p>
+<p>The TLV transcript serializes the transaction, one TLV container record per element:</p>
+<table>
+<thead>
+<tr>
+<th>Container</th>
+<th>Type</th>
+<th>Fields (nested TLV)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>proof input</td>
+<td><code>0x11</code></td>
+<td><code>01</code> amount, <code>02</code> keyset id, <code>03</code> <code>Y</code>, <code>04</code> <code>C</code></td>
+</tr>
+<tr>
+<td>mint quote input</td>
+<td><code>0x12</code></td>
+<td><code>01</code> amount, <code>02</code> quote id, <code>03</code> lock key, <code>04</code> issued</td>
+</tr>
+<tr>
+<td>blinded message output</td>
+<td><code>0x21</code></td>
+<td><code>01</code> amount, <code>02</code> keyset id, <code>03</code> <code>B_</code> hash</td>
+</tr>
+<tr>
+<td>melt quote output</td>
+<td><code>0x22</code></td>
+<td><code>01</code> amount, <code>02</code> quote id, <code>03</code> fee index</td>
+</tr>
+<tr>
+<td>authorized request</td>
+<td><code>0xF1</code></td>
+<td><code>01</code> method, <code>02</code> target, <code>03</code> body hash</td>
+</tr>
+</tbody>
+</table>
+<p>The high nibble of a container type is its section: <code>0x1n</code> inputs, <code>0x2n</code> outputs, and <code>0xFn</code> containers outside transactions (eg a <a href="../22/#nutroot-blind-authentication-v3-keysets">NUT-22</a> request transcript), which <strong>MUST NOT</strong> appear in a transaction.</p>
+<p>Ordering follows the <a href="#tlv-encoding">TLV encoding</a> rules for container streams. Element encodings:</p>
+<ul>
+<li>amounts, <code>issued</code> and fee indexes: minimal big-endian</li>
+<li>points (<code>Y</code>, <code>C</code>): raw bytes</li>
+<li>keyset ids: decoded from hex when the id is an even-length string of hex digits; the UTF-8 bytes of the string otherwise</li>
+<li>quote ids: UTF-8 bytes</li>
+<li>lock keys: 33-byte compressed secp256k1 public keys, raw bytes</li>
+<li><code>Y</code>: the keyset's <code>hash_to_curve</code> of the proof's secret: <a href="#secret-bytes">secret bytes</a> for a v3 proof, <a href="../legacy/00/#hash_to_curvex-bytes---curve-point-y">legacy NUT-00</a>'s for a pre-v3 one</li>
+<li><code>B_</code> hash: <code>SHA256</code> over the blinded message's compressed point in its keyset's encoding: 48 bytes after <a href="#point-validation">point validation</a> for a v3 output, 33 bytes for a pre-v3 one</li>
+</ul>
+<p>Quote and output binding:</p>
+<ul>
+<li>A mint quote input binds its quote id, its lock key, which <strong>MUST</strong> equal the quote's <code>pubkey</code> (<a href="../04/">NUT-04</a>), the amount this transaction issues against the quote, which <strong>MUST NOT</strong> exceed the quote's mintable amount, <code>amount_paid - amount_issued</code>, and <code>issued</code>, the quote's <code>amount_issued</code> when the mint accepts the transaction, read from the mint's own quote state and present even when zero.</li>
+<li>A melt quote output binds its quote id and the quote's <code>amount</code> plus the fee reserve the request selects: the quote's <code>fee_reserve</code>, or for a quote offering <code>fee_options</code> (<a href="../30/">NUT-30</a>) the entry its <code>fee_index</code> names, read from the mint's own quote state. For a quote offering <code>fee_options</code> it also binds that <code>fee_index</code>, present even when zero; any other quote has no fee index field.</li>
+<li>Outputs are bound exactly as they appear in the request, including blank change outputs.</li>
+</ul>
+<p>Each input signs its own digest:</p>
+<div class="codehilite"><pre><span></span><code>transaction_digest = SHA256(TLV transcript)
+input_id           = SHA256(input TLV container record)
+input_digest       = tagged_hash("Cashu_TransactionInput", transaction_digest || input_id)
+</code></pre></div>
+
+<p><code>input_id</code> hashes the input's complete outer TLV container record (type, length and nested fields), byte-identical to its appearance in the transcript.</p>
+<h3 id="the-signing-rule">The signing rule<a class="headerlink" href="#the-signing-rule" title="Permanent link">&para;</a></h3>
+<p><strong>Inputs sign.</strong> Every v3 input <strong>MUST</strong> carry a <a href="#witnesses">witness</a> that satisfies its key over its <a href="#the-transaction-transcript">input digest</a>:</p>
+<ul>
+<li>a proof input's key is its secret,</li>
+<li>a mint quote input's key is its quote lock key (<a href="../04/">NUT-04</a>).</li>
+</ul>
+<p>Verification is per input, so keyset versions mix in one transaction, each element under its own rules:</p>
+<table>
+<thead>
+<tr>
+<th>Element</th>
+<th>Rules</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>v3 proof input</td>
+<td>carries a witness over its input digest</td>
+</tr>
+<tr>
+<td>pre-v3 proof input</td>
+<td>a bearer secret needs no witness; a <a href="../legacy/10/#well-known-secret">well-known Secret</a> follows <a href="../legacy/11/">NUT-11</a> or <a href="../legacy/14/">NUT-14</a>, and a <code>SIG_ALL</code> input holds every input of the transaction to <a href="../legacy/11/#signature-flag-sig_all">its rule</a></td>
+</tr>
+<tr>
+<td>mint quote input</td>
+<td>carries a witness over its input digest (<a href="../04/#nutroot-transactions-v3-keysets">NUT-04</a>)</td>
+</tr>
+<tr>
+<td>blinded message output</td>
+<td>follows its own keyset's rules; a mint request's outputs are all one version (<a href="../04/#executing-a-mint-quote">NUT-04</a>)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="witnesses">Witnesses<a class="headerlink" href="#witnesses" title="Permanent link">&para;</a></h3>
+<p>A witness is a serialized JSON object with no canonical encoding:</p>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"signatures"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"&lt;128-char hex BIP-340 signature&gt;"</span><span class="p">,</span><span class="w"> </span><span class="err">...</span><span class="p">],</span>
+<span class="w">  </span><span class="c1">// Additional fields may be added (eg: NUT-10 script path)</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>The <a href="../10/#script-path">NUT-10 script path</a> defines the other optional fields; a witness without <code>leaf</code> is a key-path witness. A verifier <strong>MUST</strong> reject a member it does not recognize, or one whose value is <code>null</code>.</p>
+<p>A proof's <a href="#proof"><code>witness</code></a> is always the serialized object. A mint quote's <code>signature</code> field (<a href="../04/#nutroot-transactions-v3-keysets">NUT-04</a>) also accepts a key-path witness as the bare 128-character hex signature.</p>
+<p>v3 proofs in serialized tokens <strong>MUST NOT</strong> carry a <code>witness</code>, and wallets <strong>MUST</strong> drop one when encoding or decoding a token.</p>
+<h4 id="key-path">Key path<a class="headerlink" href="#key-path" title="Permanent link">&para;</a></h4>
+<p>One signature over the input digest by the secret's key: <code>k</code> for a bare secret, or <code>p' = (k + t) mod n</code> for a <a href="../10/#nutroot-secrets-v3-keysets">tweaked</a> one, where <code>k*G = K</code>. <code>signatures</code> <strong>MUST</strong> contain exactly one entry, checked against the secret's x-coordinate, and a key-path witness carrying <code>control</code> or <code>preimage</code> <strong>MUST</strong> be rejected.</p>
+<p>Key-path signatures verify x-only, so <code>02 || x</code> and <code>03 || x</code> are distinct secrets with separate spent-state entries that one scalar spends.</p>
 
 
 

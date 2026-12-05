@@ -651,6 +651,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#nutroot-transactions-v3-keysets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Nutroot transactions (v3 keysets)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#custom-payment-methods" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -965,7 +976,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../11/" class="md-nav__link">
+      <a href="../11.md" class="md-nav__link">
         
   
   
@@ -993,7 +1004,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../12/" class="md-nav__link">
+      <a href="../12.md" class="md-nav__link">
         
   
   
@@ -1049,7 +1060,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../14/" class="md-nav__link">
+      <a href="../14.md" class="md-nav__link">
         
   
   
@@ -1585,19 +1596,19 @@
 <span class="w">  </span><span class="nt">"unit"</span><span class="p">:</span><span class="w"> </span><span class="err">&lt;s</span><span class="kc">tr</span><span class="err">_e</span><span class="kc">nu</span><span class="err">m</span><span class="p">[</span><span class="err">UNIT</span><span class="p">]</span><span class="err">&gt;</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">"amount"</span><span class="p">:</span><span class="w"> </span><span class="err">&lt;i</span><span class="kc">nt</span><span class="err">&gt;</span><span class="p">,</span><span class="w">        </span><span class="c1">// Optional</span>
 <span class="w">  </span><span class="nt">"description"</span><span class="p">:</span><span class="w"> </span><span class="err">&lt;s</span><span class="kc">tr</span><span class="err">&gt;</span><span class="p">,</span><span class="w">   </span><span class="c1">// Optional</span>
-<span class="w">  </span><span class="nt">"pubkey"</span><span class="p">:</span><span class="w"> </span><span class="err">&lt;s</span><span class="kc">tr</span><span class="err">&gt;</span><span class="w">         </span><span class="c1">// Optional, NUT-20</span>
+<span class="w">  </span><span class="nt">"pubkey"</span><span class="p">:</span><span class="w"> </span><span class="err">&lt;s</span><span class="kc">tr</span><span class="err">&gt;</span><span class="w">         </span><span class="c1">// NUT-20</span>
 <span class="w">  </span><span class="c1">// Additional method-specific fields may be required</span>
 <span class="p">}</span>
 </code></pre></div>
 
-<p><code>amount</code>, <code>description</code> and <code>pubkey</code> are common optional fields; method-specific NUTs make them required or ignore them as needed (e.g. NUT-23 requires <code>amount</code>, NUT-20 defines <code>pubkey</code>).</p>
+<p><code>amount</code> and <code>description</code> are common optional fields; method-specific NUTs make them required or ignore them as needed (e.g. NUT-23 requires <code>amount</code>). <code>pubkey</code> (<a href="../20/">NUT-20</a>) locks the quote, and minting onto a <a href="#nutroot-transactions-v3-keysets">v3 keyset</a> requires a locked quote.</p>
 <p>The mint <code>Bob</code> responds with a quote that includes some common fields for all methods:</p>
 <div class="codehilite"><pre><span></span><code><span class="p">{</span>
 <span class="w">  </span><span class="nt">"quote"</span><span class="p">:</span><span class="w"> </span><span class="err">&lt;s</span><span class="kc">tr</span><span class="err">&gt;</span><span class="p">,</span><span class="w"> </span><span class="c1">// UUID v7</span>
 <span class="w">  </span><span class="nt">"request"</span><span class="p">:</span><span class="w"> </span><span class="err">&lt;s</span><span class="kc">tr</span><span class="err">&gt;</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">"unit"</span><span class="p">:</span><span class="w">  </span><span class="err">&lt;s</span><span class="kc">tr</span><span class="err">_e</span><span class="kc">nu</span><span class="err">m</span><span class="p">[</span><span class="err">UNIT</span><span class="p">]</span><span class="err">&gt;</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">"expiry"</span><span class="p">:</span><span class="w"> </span><span class="err">&lt;i</span><span class="kc">nt</span><span class="err">|</span><span class="kc">null</span><span class="err">&gt;</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">"pubkey"</span><span class="p">:</span><span class="w"> </span><span class="err">&lt;s</span><span class="kc">tr</span><span class="err">&gt;</span><span class="p">,</span><span class="w">             </span><span class="c1">// Optional</span>
+<span class="w">  </span><span class="nt">"pubkey"</span><span class="p">:</span><span class="w"> </span><span class="err">&lt;s</span><span class="kc">tr</span><span class="err">&gt;</span><span class="p">,</span><span class="w">             </span><span class="c1">// NUT-20</span>
 <span class="w">  </span><span class="nt">"method"</span><span class="p">:</span><span class="w"> </span><span class="err">&lt;s</span><span class="kc">tr</span><span class="err">&gt;</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">"amount_paid"</span><span class="p">:</span><span class="w"> </span><span class="err">&lt;i</span><span class="kc">nt</span><span class="err">&gt;</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">"amount_issued"</span><span class="p">:</span><span class="w"> </span><span class="err">&lt;i</span><span class="kc">nt</span><span class="err">&gt;</span><span class="p">,</span>
@@ -1623,7 +1634,7 @@
 <p>Mints <strong>MUST</strong> update <code>updated_at</code> whenever <code>amount_paid</code> or <code>amount_issued</code> changes. Mints <strong>MUST</strong> ensure that <code>updated_at</code> monotonically increases for each quote, even if multiple updates occur within the same timestamp resolution. Wallets that receive multiple responses for the same quote <strong>MUST NOT</strong> replace locally stored quote data with a response whose <code>updated_at</code> is lower than the latest processed value for that quote. Wallets <strong>MUST NOT</strong> decrease locally stored <code>amount_paid</code> or <code>amount_issued</code> values based on stale responses.</p>
 <blockquote>
 <p>[!CAUTION]</p>
-<p><code>quote</code> is a <strong>unique and random</strong> id generated by the mint to internally look up the payment state. <code>quote</code> <strong>SHOULD</strong> be UUID v7 with all 74 variable bits generated by a CSPRNG and <strong>MUST</strong> remain a secret between user and mint and <strong>MUST NOT</strong> be derivable from the payment request. A third party who knows the <code>quote</code> ID can front-run and steal the tokens that this operation mints. To prevent this, use <a href="../20/">NUT-20</a> locks to enforce public key authentication during minting.</p>
+<p><code>quote</code> is a <strong>unique and random</strong> id generated by the mint to internally look up the payment state. <code>quote</code> <strong>SHOULD</strong> be UUID v7 with all 74 variable bits generated by a CSPRNG and <strong>MUST</strong> remain a secret between user and mint and <strong>MUST NOT</strong> be derivable from the payment request. A third party who knows the <code>quote</code> ID can front-run and steal the tokens that this operation mints. <a href="../20/">NUT-20</a> locks prevent this.</p>
 </blockquote>
 <h3 id="check-mint-quote">Check Mint Quote<a class="headerlink" href="#check-mint-quote" title="Permanent link">&para;</a></h3>
 <p>To check the current accounting data of a mint quote, the wallet makes a <code>GET /v1/mint/quote/{method}/{quote_id}</code>.</p>
@@ -1639,11 +1650,13 @@
 <p>The wallet includes the following common data in its request:</p>
 <div class="codehilite"><pre><span></span><code><span class="p">{</span>
 <span class="w">  </span><span class="nt">"quote"</span><span class="p">:</span><span class="w"> </span><span class="err">&lt;s</span><span class="kc">tr</span><span class="err">&gt;</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">"outputs"</span><span class="p">:</span><span class="w"> </span><span class="err">&lt;Array</span><span class="p">[</span><span class="err">Bli</span><span class="kc">n</span><span class="err">dedMessage</span><span class="p">]</span><span class="err">&gt;</span>
+<span class="w">  </span><span class="nt">"outputs"</span><span class="p">:</span><span class="w"> </span><span class="err">&lt;Array</span><span class="p">[</span><span class="err">Bli</span><span class="kc">n</span><span class="err">dedMessage</span><span class="p">]</span><span class="err">&gt;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"signature"</span><span class="p">:</span><span class="w"> </span><span class="err">&lt;s</span><span class="kc">tr</span><span class="err">&gt;</span><span class="w"> </span><span class="c1">// NUT-20</span>
 <span class="p">}</span>
 </code></pre></div>
 
-<p>with the <code>quote</code> being the quote ID from the previous step and <code>outputs</code> being <code>BlindedMessages</code> (see <a href="../00/">NUT-00</a>) that the wallet requests signatures on. The total output amount <strong>MUST NOT</strong> exceed the quote's currently mintable amount, <code>amount_paid - amount_issued</code>.</p>
+<p>with the <code>quote</code> being the quote ID from the previous step and <code>outputs</code> being <code>BlindedMessages</code> (see <a href="../00/">NUT-00</a>) that the wallet requests signatures on. The total output amount <strong>MUST NOT</strong> exceed the quote's currently mintable amount, <code>amount_paid - amount_issued</code>, and the <code>outputs</code> <strong>MUST</strong> use the quote's unit.</p>
+<p>A mint request's outputs <strong>MUST</strong> be all on v3 keysets or all on pre-v3 keysets: v3 outputs follow <a href="#nutroot-transactions-v3-keysets">Nutroot transactions</a>, pre-v3 outputs <a href="../legacy/04/">legacy NUT-04</a>.</p>
 <p>The mint then responds with:</p>
 <div class="codehilite"><pre><span></span><code><span class="p">{</span>
 <span class="w">  </span><span class="nt">"signatures"</span><span class="p">:</span><span class="w"> </span><span class="err">&lt;Array</span><span class="p">[</span><span class="err">Bli</span><span class="kc">n</span><span class="err">dSig</span><span class="kc">nature</span><span class="p">]</span><span class="err">&gt;</span>
@@ -1651,10 +1664,19 @@
 </code></pre></div>
 
 <p>where <code>signatures</code> is an array of blind signatures on the outputs.</p>
+<h2 id="nutroot-transactions-v3-keysets">Nutroot transactions (v3 keysets)<a class="headerlink" href="#nutroot-transactions-v3-keysets" title="Permanent link">&para;</a></h2>
+<p>Minting onto a <a href="../02/#keyset-id-v3">v3 keyset</a> follows <a href="../00/#the-transaction-transcript">NUT-00's transaction model</a>: the paid quote is a transaction <strong>input</strong>, and inputs sign.</p>
+<ul>
+<li>A mint request with any output on a v3 keyset follows this section.</li>
+<li>The quote <strong>MUST</strong> include the <code>pubkey</code> locking field. Mints <strong>MUST</strong> reject minting an unlocked quote onto a v3 keyset, and a mint whose active keysets for the unit are all v3 <strong>MUST</strong> reject a quote request without <code>pubkey</code>, with error <code>20009</code> (<a href="../20/">NUT-20</a>). A mint <strong>SHOULD</strong> keep a pre-v3 keyset active while an unlocked quote can still be paid or has a mintable amount.</li>
+<li>The quote's witness signs the quote input's <a href="../00/#the-transaction-transcript">input digest</a> and travels in the mint request's <code>signature</code> field (<a href="../20/">NUT-20</a>), as a serialized <a href="../00/#witnesses">witness</a> or a key-path signature as 128 hex characters; mints <strong>MUST</strong> accept both.</li>
+<li>The quote input commits the quote's starting <code>amount_issued</code> and the amount this request will issue from it: the sum of its <code>outputs</code>, or its <code>quote_amounts</code> entry in a <a href="../29/">NUT-29</a> batch (<a href="../00/#the-transaction-transcript">NUT-00</a>). The mint <strong>MUST</strong> reject the request if the quote's <code>amount_issued</code> is not the one the witness signed, with error <code>20008</code> (<a href="../20/">NUT-20</a>), and <strong>MUST</strong> make this check and the increase of <code>amount_issued</code> one atomic <a href="../02/#active-keysets">acceptance</a> step.</li>
+<li>A quote lock <strong>MAY</strong> be a nutroot point committing condition leaves (<a href="../10/#condition-leaves">NUT-10</a>). The wallet keeps such a lock's keys and leaves with the quote: <a href="../20/">NUT-20</a> recovers bare lock keys.</li>
+</ul>
 <h2 id="custom-payment-methods">Custom Payment Methods<a class="headerlink" href="#custom-payment-methods" title="Permanent link">&para;</a></h2>
 <p>Payment methods not specified in a dedicated NUT can be supported as custom payment methods. A custom payment method is identified by a lowercase string <code>{method}</code> (e.g., <code>paypal</code>, <code>stripe</code>, <code>onchain-payment-processor</code>). The <code>{method}</code> string <strong>MUST</strong> contain only ASCII alphanumeric characters, hyphens (<code>-</code>), and underscores (<code>_</code>), and <strong>MUST</strong> be non-empty.</p>
 <h3 id="mint-quote">Mint Quote<a class="headerlink" href="#mint-quote" title="Permanent link">&para;</a></h3>
-<p>For a custom <code>{method}</code>, the wallet sends a request following the common mint quote request format (see <a href="#general-flow">General Flow</a>). Method-specific fields (e.g., an <code>amount</code> of tokens to mint, a <code>description</code>, or a <code>pubkey</code> for <a href="../20/">NUT-20</a> locks) are defined by the method-specific NUT.</p>
+<p>For a custom <code>{method}</code>, the wallet sends a request following the common mint quote request format (see <a href="#general-flow">General Flow</a>). Method-specific fields (e.g., an <code>amount</code> of tokens to mint or a <code>description</code>) are defined by the method-specific NUT.</p>
 <p>The mint responds with the common mint quote response format and <strong>MUST</strong> include the <code>amount_paid</code>, <code>amount_issued</code> and <code>updated_at</code> accounting fields. The <code>request</code> field contains the method-specific payment request (e.g., a payment URL, an on-chain address, an account identifier). Additional method-specific fields are defined by the method-specific NUT.</p>
 <h3 id="method-specific-fields">Method-Specific Fields<a class="headerlink" href="#method-specific-fields" title="Permanent link">&para;</a></h3>
 <p>Custom payment methods <strong>MAY</strong> include additional fields in requests and responses. Implementations <strong>MUST</strong> ignore unrecognized fields to preserve forward compatibility. When a custom method gains widespread adoption, its fields <strong>MAY</strong> be formalized in a dedicated NUT.</p>
@@ -1694,7 +1716,7 @@
 <p><code>min_amount</code> and <code>max_amount</code> indicate the minimum and maximum amount for an operation of this method-unit pair. <code>options</code> are method-specific and can be defined in method-specific NUTs.</p>
 <p><code>method_name</code> is a human-readable name for the payment method. If <code>null</code> or omitted, wallets <strong>SHOULD</strong> derive it from <code>method</code> by replacing <code>_</code> and <code>-</code> with spaces and title-casing each word (e.g. <code>bolt11</code> -&gt; <code>Bolt11</code>, <code>apple-pay</code> -&gt; <code>Apple Pay</code>).</p>
 <h2 id="unblinding-signatures">Unblinding Signatures<a class="headerlink" href="#unblinding-signatures" title="Permanent link">&para;</a></h2>
-<p>Upon receiving the <code>BlindSignatures</code> from the mint, the wallet unblinds them to generate <code>Proofs</code> (using the blinding factor <code>r</code> and the mint's public key <code>K</code>, see BDHKE <a href="../00/">NUT-00</a>). The wallet then stores these <code>Proofs</code> in its database.</p>
+<p>Upon receiving the <code>BlindSignatures</code> from the mint, the wallet unblinds them to generate <code>Proofs</code> (unblinding with the blinding factor <code>r</code> and verifying against the mint's public key <code>K</code>, see NUT-00's <a href="../00/#pairing-based-bls-blind-signatures">BLS blind signatures</a>). The wallet then stores these <code>Proofs</code> in its database.</p>
 
 
 

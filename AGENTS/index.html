@@ -770,7 +770,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../11/" class="md-nav__link">
+      <a href="../11.md" class="md-nav__link">
         
   
   
@@ -798,7 +798,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../12/" class="md-nav__link">
+      <a href="../12.md" class="md-nav__link">
         
   
   
@@ -854,7 +854,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../14/" class="md-nav__link">
+      <a href="../14.md" class="md-nav__link">
         
   
   
@@ -1364,7 +1364,7 @@
 <p>This is a <strong>markdown-only</strong> specs repo. There is no application code, no build system, and no test runner. The only CI check is <strong>Prettier</strong> formatting on every push and pull request.</p>
 <h2 id="repository-layout">Repository Layout<a class="headerlink" href="#repository-layout" title="Permanent link">&para;</a></h2>
 <div class="codehilite"><pre><span></span><code><span class="p">.</span>
-<span class="err">├──</span><span class="w"> </span><span class="mi">00</span><span class="p">.</span><span class="nx">md</span><span class="w"> </span><span class="err">–</span><span class="w"> </span><span class="mi">30</span><span class="p">.</span><span class="nx">md</span><span class="w">          </span><span class="err">#</span><span class="w"> </span><span class="nx">NUT</span><span class="w"> </span><span class="nx">specifications</span><span class="w"> </span><span class="p">(</span><span class="nx">zero</span><span class="o">-</span><span class="nx">padded</span><span class="w"> </span><span class="nx">two</span><span class="o">-</span><span class="nx">digit</span><span class="w"> </span><span class="nx">numbers</span><span class="p">)</span>
+<span class="err">├──</span><span class="w"> </span><span class="mi">00</span><span class="p">.</span><span class="nx">md</span><span class="w"> </span><span class="err">–</span><span class="w"> </span><span class="mi">30</span><span class="p">.</span><span class="nx">md</span><span class="w">          </span><span class="err">#</span><span class="w"> </span><span class="nx">NUT</span><span class="w"> </span><span class="nx">specifications</span><span class="w"> </span><span class="p">(</span><span class="nx">zero</span><span class="o">-</span><span class="nx">padded</span><span class="w"> </span><span class="nx">two</span><span class="o">-</span><span class="nx">digit</span><span class="w"> </span><span class="nx">numbers</span><span class="p">;</span><span class="w"> </span><span class="mi">11</span><span class="p">,</span><span class="w"> </span><span class="mi">12</span><span class="w"> </span><span class="k">and</span><span class="w"> </span><span class="mi">14</span><span class="w"> </span><span class="nx">live</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="nx">legacy</span><span class="o">/</span><span class="p">)</span>
 <span class="err">├──</span><span class="w"> </span><span class="nx">README</span><span class="p">.</span><span class="nx">md</span><span class="w">               </span><span class="err">#</span><span class="w"> </span><span class="nx">Spec</span><span class="w"> </span><span class="nx">index</span><span class="w"> </span><span class="nx">with</span><span class="w"> </span><span class="nx">mandatory</span><span class="o">/</span><span class="nx">optional</span><span class="w"> </span><span class="nx">tables</span><span class="w"> </span><span class="k">and</span><span class="w"> </span><span class="nx">implementation</span><span class="w"> </span><span class="nx">support</span><span class="w"> </span><span class="nx">matrix</span>
 <span class="err">├──</span><span class="w"> </span><span class="nx">CONTRIBUTING</span><span class="p">.</span><span class="nx">md</span><span class="w">         </span><span class="err">#</span><span class="w"> </span><span class="nx">Contribution</span><span class="w"> </span><span class="nx">guide</span><span class="p">,</span><span class="w"> </span><span class="nx">PR</span><span class="w"> </span><span class="nx">naming</span><span class="p">,</span><span class="w"> </span><span class="nx">review</span><span class="w"> </span><span class="k">and</span><span class="w"> </span><span class="nx">merge</span><span class="w"> </span><span class="nx">process</span>
 <span class="err">├──</span><span class="w"> </span><span class="nx">error_codes</span><span class="p">.</span><span class="nx">md</span><span class="w">          </span><span class="err">#</span><span class="w"> </span><span class="nx">Protocol</span><span class="w"> </span><span class="nx">error</span><span class="w"> </span><span class="nx">code</span><span class="w"> </span><span class="nx">registry</span>
@@ -1373,6 +1373,10 @@
 <span class="err">├──</span><span class="w"> </span><span class="p">.</span><span class="nx">gitignore</span>
 <span class="err">├──</span><span class="w"> </span><span class="nx">tests</span><span class="o">/</span>
 <span class="err">│</span><span class="w">   </span><span class="err">├──</span><span class="w"> </span><span class="nx">NN</span><span class="o">-</span><span class="nx">tests</span><span class="p">.</span><span class="nx">md</span><span class="w">        </span><span class="err">#</span><span class="w"> </span><span class="nx">Test</span><span class="w"> </span><span class="nx">vectors</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="nx">NUTs</span><span class="w"> </span><span class="nx">involving</span><span class="w"> </span><span class="nx">crypto</span><span class="w"> </span><span class="k">or</span><span class="w"> </span><span class="nx">serialization</span>
+<span class="err">│</span><span class="w">   </span><span class="err">└──</span><span class="w"> </span><span class="nx">README</span><span class="p">.</span><span class="nx">md</span>
+<span class="err">├──</span><span class="w"> </span><span class="nx">legacy</span><span class="o">/</span>
+<span class="err">│</span><span class="w">   </span><span class="err">├──</span><span class="w"> </span><span class="nx">NN</span><span class="p">.</span><span class="nx">md</span><span class="w">              </span><span class="err">#</span><span class="w"> </span><span class="nx">main</span><span class="err">'</span><span class="nx">s</span><span class="w"> </span><span class="nx">pre</span><span class="o">-</span><span class="nx">v3</span><span class="w"> </span><span class="nx">NUTs</span><span class="p">,</span><span class="w"> </span><span class="nx">unchanged</span><span class="w"> </span><span class="nx">apart</span><span class="w"> </span><span class="nx">from</span><span class="w"> </span><span class="nx">a</span><span class="w"> </span><span class="nx">header</span><span class="w"> </span><span class="k">and</span><span class="w"> </span><span class="nx">link</span><span class="w"> </span><span class="nx">targets</span>
+<span class="err">│</span><span class="w">   </span><span class="err">├──</span><span class="w"> </span><span class="nx">tests</span><span class="o">/</span><span class="nx">NN</span><span class="o">-</span><span class="nx">tests</span><span class="p">.</span><span class="nx">md</span><span class="w">  </span><span class="err">#</span><span class="w"> </span><span class="nx">Their</span><span class="w"> </span><span class="nx">test</span><span class="w"> </span><span class="nx">vectors</span><span class="p">,</span><span class="w"> </span><span class="nx">likewise</span>
 <span class="err">│</span><span class="w">   </span><span class="err">└──</span><span class="w"> </span><span class="nx">README</span><span class="p">.</span><span class="nx">md</span>
 <span class="err">├──</span><span class="w"> </span><span class="nx">suppl</span><span class="o">/</span>
 <span class="err">│</span><span class="w">   </span><span class="err">├──</span><span class="w"> </span><span class="nx">NN</span><span class="p">.</span><span class="nx">md</span><span class="w">              </span><span class="err">#</span><span class="w"> </span><span class="nx">Supplementary</span><span class="w"> </span><span class="nx">material</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="nx">specific</span><span class="w"> </span><span class="nx">NUTs</span>
@@ -1397,7 +1401,7 @@
 <li><strong>Type annotations in JSON</strong>: Use <code>`&lt;angle-bracket&gt;`</code> placeholders to annotate the type of a field instead of writing a concrete value (e.g. <code>&lt;str&gt;</code>, <code>&lt;int&gt;</code>, <code>&lt;Array[Proof]&gt;</code>). The types used across the existing NUTs are loose and not a fixed enumeration, so pick whatever placeholder is clearest rather than treating these as a closed set.</li>
 <li><strong>Curl examples</strong>: Include a <code>bash</code> code block with a representative <code>curl</code> command when documenting an endpoint.</li>
 <li><strong>Mint info settings</strong>: If the NUT is discoverable via NUT-06, include a <code>## Mint info setting</code> section showing the JSON structure under <code>"nuts"</code>.</li>
-<li><strong>Reference links</strong>: Every NUT file ends with a block of reference-style Markdown links. At minimum include all NUTs referenced in the document. The full block looks like:</li>
+<li><strong>Reference links</strong>: Every NUT file ends with a block of reference-style Markdown links. At minimum include all NUTs referenced in the document. A definition may point into <code>legacy/</code> (e.g. <code>[11]: legacy/11.md</code>) when the NUT it names lives there. The full block looks like:</li>
 </ul>
 <div class="codehilite"><pre><span></span><code>[00]: 00.md
 [01]: 01.md

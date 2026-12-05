@@ -770,7 +770,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../11/" class="md-nav__link">
+      <a href="../../11.md" class="md-nav__link">
         
   
   
@@ -798,7 +798,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../12/" class="md-nav__link">
+      <a href="../../12.md" class="md-nav__link">
         
   
   
@@ -854,7 +854,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../14/" class="md-nav__link">
+      <a href="../../14.md" class="md-nav__link">
         
   
   
@@ -1422,26 +1422,6 @@
 </code></pre></div>
 
 <hr />
-<h3 id="payment-request-with-nut-10-locking">Payment Request with NUT-10 Locking<a class="headerlink" href="#payment-request-with-nut-10-locking" title="Permanent link">&para;</a></h3>
-<p>A payment request requiring P2PK-locked tokens with timeout tag.</p>
-<div class="codehilite"><pre><span></span><code><span class="p">{</span>
-<span class="w">  </span><span class="nt">"i"</span><span class="p">:</span><span class="w"> </span><span class="s2">"c9e45d2a"</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">"a"</span><span class="p">:</span><span class="w"> </span><span class="mi">500</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">"u"</span><span class="p">:</span><span class="w"> </span><span class="s2">"sat"</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">"m"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"https://mint.example.com"</span><span class="p">],</span>
-<span class="w">  </span><span class="nt">"nut10"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="nt">"k"</span><span class="p">:</span><span class="w"> </span><span class="s2">"P2PK"</span><span class="p">,</span>
-<span class="w">    </span><span class="nt">"d"</span><span class="p">:</span><span class="w"> </span><span class="s2">"02c3b5bb27e361457c92d93d78dd73d3d53732110b2cfe8b50fbc0abc615e9c331"</span><span class="p">,</span>
-<span class="w">    </span><span class="nt">"t"</span><span class="p">:</span><span class="w"> </span><span class="p">[[</span><span class="s2">"timeout"</span><span class="p">,</span><span class="w"> </span><span class="s2">"3600"</span><span class="p">]]</span>
-<span class="w">  </span><span class="p">}</span>
-<span class="p">}</span>
-</code></pre></div>
-
-<p>Encoded:</p>
-<div class="codehilite"><pre><span></span><code>CREQB1QYQQSCEEV56R2EPJVYPQQZQQQQQQQQQQQ86QXQQPQQZSQXRGW368QUE69UHK66TWWSHX27RPD4CXCEFWVDHK6ZQQTYQSQQGQQGQYYVPJVVEKYDTZVGERWEFNXCCNGDFHVVUNYEPEXDJRWWRYVSMNXEPNVS6NXDENXGCNZVRZXF3KVEFCVG6NQENZVVCXZCNRXCCN2EFEVVENXVGRQQXSWARFD4JK7AT5QSENVVPS2N5FAS
-</code></pre></div>
-
-<hr />
 <h3 id="http-post-transport-kind0x01">HTTP POST Transport (kind=0x01)<a class="headerlink" href="#http-post-transport-kind0x01" title="Permanent link">&para;</a></h3>
 <p>A payment request using HTTP POST transport with custom tags.</p>
 <div class="codehilite"><pre><span></span><code><span class="p">{</span>
@@ -1635,33 +1615,6 @@
 </code></pre></div>
 
 <hr />
-<h3 id="nut-10-htlc-locking-kind1">NUT-10 HTLC Locking (kind=1)<a class="headerlink" href="#nut-10-htlc-locking-kind1" title="Permanent link">&para;</a></h3>
-<p>A payment request requiring HTLC-locked tokens with preimage tag.</p>
-<div class="codehilite"><pre><span></span><code><span class="p">{</span>
-<span class="w">  </span><span class="nt">"i"</span><span class="p">:</span><span class="w"> </span><span class="s2">"htlc_test"</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">"a"</span><span class="p">:</span><span class="w"> </span><span class="mi">1000</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">"u"</span><span class="p">:</span><span class="w"> </span><span class="s2">"sat"</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">"m"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"https://mint.example.com"</span><span class="p">],</span>
-<span class="w">  </span><span class="nt">"d"</span><span class="p">:</span><span class="w"> </span><span class="s2">"HTLC locked payment"</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">"nut10"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="nt">"k"</span><span class="p">:</span><span class="w"> </span><span class="s2">"HTLC"</span><span class="p">,</span>
-<span class="w">    </span><span class="nt">"d"</span><span class="p">:</span><span class="w"> </span><span class="s2">"a]0e66820bfb412212cf7ab3deb0459ce282a1b04fda76ea6026a67e41ae26f3dc"</span><span class="p">,</span>
-<span class="w">    </span><span class="nt">"t"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
-<span class="w">      </span><span class="p">[</span><span class="s2">"locktime"</span><span class="p">,</span><span class="w"> </span><span class="s2">"1700000000"</span><span class="p">],</span>
-<span class="w">      </span><span class="p">[</span>
-<span class="w">        </span><span class="s2">"refund"</span><span class="p">,</span>
-<span class="w">        </span><span class="s2">"033281c37677ea273eb7183b783067f5244933ef78d8c3f15b1a77cb246099c26e"</span>
-<span class="w">      </span><span class="p">]</span>
-<span class="w">    </span><span class="p">]</span>
-<span class="w">  </span><span class="p">}</span>
-<span class="p">}</span>
-</code></pre></div>
-
-<p>Encoded:</p>
-<div class="codehilite"><pre><span></span><code>CREQB1QYQQJ6R5D3347AR9WD6QYQQGQQQQQQQQQQP7SQCQQYQQ2QQCDP68GURN8GHJ7MTFDE6ZUETCV9KHQMR99E3K7MGXQQF5S4ZVGVSXCMMRDDJKGGRSV9UK6ETWWSYQPTGPQQQSZQSQGFS46VR9XCMRSV3SVFNXYDP3XGERZVNRVCMKZC3NV3JKYVP5X5UKXEFJ8QEXZVTZXQ6XVERPXUMX2CFKXQERVCFKXAJNGVTPV5ERVE3NV33SXQQ5PPKX7CMTW35K6EG2XYMNQVPSXQCRQVPSQVQY5PNJV4N82MNYGGCRXVEJ8QCKXVEHXCMNWETPXGMNXETZXUCNSVMZXUURXVPKXANR2V35XSUNXVM9VCMNSEPCVVEKVVF4VGCKZDEHVD3RYDPKXQUNJCEJXEJS4EHJHC
-</code></pre></div>
-
-<hr />
 <h3 id="custom-currency-unit">Custom Currency Unit<a class="headerlink" href="#custom-currency-unit" title="Permanent link">&para;</a></h3>
 <p>A payment request using a custom currency unit (string encoding, not a known unit).</p>
 <div class="codehilite"><pre><span></span><code><span class="p">{</span>
@@ -1691,6 +1644,26 @@
 
 <p>Encoded:</p>
 <div class="codehilite"><pre><span></span><code>CREQB1QYQP2URJV4NX2UNJV4J97EN9V40K6ET5DPHKGUCZQQYQQQQQQQQQQQRYQVQQZQQ9QQVXSAR5WPEN5TE0D45KUAPWV4UXZMTSD3JJUCM0D5YSQQGPPGQQJQGQQE3X7MR5XYCS5QQ5QYQQVCN0D36RZVSZQQYQQQQQQQQQQQQ9FJ2568
+</code></pre></div>
+
+<hr />
+<h3 id="nutroot-locking">Nutroot Locking<a class="headerlink" href="#nutroot-locking" title="Permanent link">&para;</a></h3>
+<p>A payment request carrying the <a href="../../18/#nutroot-locking-v3-keysets">NUT-18</a> <code>nutroot</code> option (tag 0x0b): the payee's static receiver key (sub-tag 0x01), one requested leaf (sub-tag 0x02), and one blind-me key (sub-tag 0x03). It is the <a href="../18-tests/">NUT-18 test vectors</a>' nutroot request; keys and leaves are raw bytes on the wire.</p>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"a"</span><span class="p">:</span><span class="w"> </span><span class="mi">8</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"u"</span><span class="p">:</span><span class="w"> </span><span class="s2">"sat"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"nutroot"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"k"</span><span class="p">:</span><span class="w"> </span><span class="s2">"02f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"l"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">      </span><span class="s2">"00020200010104002102e493dbf1c10d80f3581e4904930b1404cc6c13900ee0758474fa94abe8c4cd1306000468a3be80"</span>
+<span class="w">    </span><span class="p">],</span>
+<span class="w">    </span><span class="nt">"b"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"02e493dbf1c10d80f3581e4904930b1404cc6c13900ee0758474fa94abe8c4cd13"</span><span class="p">]</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>Encoded:</p>
+<div class="codehilite"><pre><span></span><code>CREQB1QGQQSQQQQQQQQQQQPQPSQQGQPVQ8CQGQYYP0JVY2QXF93SCSFY6YLP0CN4FZNDF3EPZCXMUEKZRQRUGNHNSRD7GZQQCSQQSZQQQSZPQQYYPWFY7M78QSMQ8NTQ0YJPYNPV2QFNRVZWGQACR4S360499TARZV6YCXQQZX3GA7SQPSQGGZUJFAHUWPPKQ0XKQ7FYZFXZC5QNXXCYUSPMS8TPR5L222H6XYE5FSC2L8YN
 </code></pre></div>
 
 
