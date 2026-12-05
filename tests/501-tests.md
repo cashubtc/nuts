@@ -112,9 +112,9 @@ C_0:          aebcdc6b0c6a6ae0c59d21fdc9b88d33e0e8b4be95fa185f8e91a1edec34869c28
 bls_verify_0: true
 
 # Post-Quantum Keccak-p[800, 12] + NIST R3 UOV ov-Ip-pkc
-# B_pq_0 = keccak_p800(b"cash�c0" || r_pq_0 || x_0 || zeros(28))[0:32]
+# B_pq_0 = keccak_p800(b"cash\x00c0" || r_pq_0 || x_0 || zeros(28))[0:32]
 B_pq_0:       c76b23aed548d046087ac32002776d36bf21956c09203567a55c40d1a456e042
-# t_0 = keccak_p800(b"cash�t0" || B_pq_0 || id_bytes || u64_BE(amount) || zeros(20))[0:45]
+# t_0 = keccak_p800(b"cash\x00t0" || B_pq_0 || id_bytes || u64_BE(amount) || zeros(20))[0:45]
 t_0 (amt=8):  06fec91765071d0d3cabf46ba05d1878e8c1b561146a540a9cc8bcdba2a4e78eb693e22286f2c72f97cf157360
 t_0 (amt=1):  2d92309320028d8437bdd450a113ee37fc66b402025aa3790eb401757dd69be3139040d1b28cf3627cdb94ff10
 # C_pq__0 = uov_sign(sk_pq, t_0 (amt=8)) (119 bytes)
@@ -145,7 +145,10 @@ Generated deterministically via `vole_mole::cashu::prove_with_seed` with 16-byte
 
 ```shell
 # Reproducible with a1denvalu3/vole-mole (branch cashu-nut-501):
-# ./build/examples/example_cashu_vectors --roundtrip #   039fc1ebd5fefb46373a175112d48b6493d4427dc7e4546d0ae6722db88781d87a #   0220f957444d1cd1b349f291883300b2559a9154c4e1f04ff642fb7542de6d218a 76f72e10b61b7430cfee207d67879e23ad9e4799aff1ababd22af1d9936bca20 #   035a9b23c7571b24f00adb52c51b4a1bb783e9e23637cd6039e1452eaddae8b5cb 6614ac00a7c3bfb71bab8292bdd0bf14d6bea9566bff8bdde067b1f54e4bc12f
+# ./build/examples/example_cashu_vectors --roundtrip \
+#   039fc1ebd5fefb46373a175112d48b6493d4427dc7e4546d0ae6722db88781d87a \
+#   0220f957444d1cd1b349f291883300b2559a9154c4e1f04ff642fb7542de6d218a 76f72e10b61b7430cfee207d67879e23ad9e4799aff1ababd22af1d9936bca20 \
+#   035a9b23c7571b24f00adb52c51b4a1bb783e9e23637cd6039e1452eaddae8b5cb 6614ac00a7c3bfb71bab8292bdd0bf14d6bea9566bff8bdde067b1f54e4bc12f
 
 prove_seed:       000102030405060708090a0b0c0d0e0f
 
@@ -199,7 +202,7 @@ Spending Note 0 (`amount = 8`) and Note 1 (`amount = 4`), both covered by `pq_pr
 
 ## TokenV4 (`cashuB`) and NUT-22 `authB` Serialization Vectors
 
-Using the full real proofs from the roundtrip above on `https://mint.test` (`unit = sat`, short keyset ID `039fc1ebd5fefb46`):
+Using the full real proofs from the roundtrip above on `https://mint.test` (`unit = sat`, short keyset ID `039fc1ebd5fefb46`). Because CBOR map key order is not canonical across implementations ([NUT-00](../00.md#v4-tokens), [NUT-22](../22.md#serialization)), `tok1_sha256`, `tok2_sha256`, and `auth_sha256` below are `SHA256` digests of the unpadded UTF-8 `cashuB...` / `authB...` strings encoded with the exact CBOR map key ordering shown in the compact fixtures that follow:
 
 ```shell
 # Real 1-note cashuB (with 9,109-byte proof_1 in "cpq")
@@ -212,9 +215,22 @@ tok2_cbor_bytes:  15905
 tok2_chars:       21213
 tok2_sha256:      2988363fbf39bbc11fba375b77cf323dba5ffc2d1852eb10e8fd0792b816abc2
 
-# Real 1-BAT authB (with 9,109-byte proof_1 in "cpq")
-auth_cbor_bytes:  9394
-auth_chars:       12531
+# Real 1-BAT authB (verifiable on auth keyset 03a3483491a441889a7ece3356c1ed3019df89e5b2e78e8dc011a2cd5bb61afa83, amount = 1)
+# Reproducible via:
+# ./build/examples/example_cashu_vectors --single \
+#   03a3483491a441889a7ece3356c1ed3019df89e5b2e78e8dc011a2cd5bb61afa83 1 \
+#   02f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9 50ecc6e3bfe4d4abf46e4eb3b0dfed62cc72e73c470d0ee2db0a264fd7f6805a
+auth_keyset_id:   03a3483491a441889a7ece3356c1ed3019df89e5b2e78e8dc011a2cd5bb61afa83
+auth_r_bls:       5602b514567892bc8cabb9023e31cd15d6889fb6781e878e4c367ef69339c6bc
+auth_r_pq:        50ecc6e3bfe4d4abf46e4eb3b0dfed62cc72e73c470d0ee2db0a264fd7f6805a
+auth_C:           899dfea3596bff54a5d037f7779905270d46168f7533b5e68ba97fb0a98f5e2bb4273ec137d4ae243a23d8bafb6b445d
+auth_B_pq:        efb0ef78c6c1e6bccced1ef879c6942971ed3141816e710606e1ba433ab604e8
+auth_t_amt1:      3eaee0afc01f728ee5209e868bf865272ab3e66e0b605e4d2c023de373010112d81be61dec806d0883f98d4fb1
+auth_C_pq_blind:   3de08169fce521e95520530d6011bef12f53ee58851a020facbb4d8a07d9753e29827403efc72bd7e82fbc61f198f166206eca911f382fee886b155e517a7a2c69710fd21622f0e19ea21c6144b3cc2e532655349c254ffaadf0d9b95cd734282754517a0112d58a8f57e53a96d91e320bfd01aa4653f8
+auth_proof_sha256: 73ca47d2d98d9b539d92b2d02be7910845e9021d63e440f2a3a16b7fc06758e8
+auth_cbor_bytes:   9394
+auth_chars:        12531
+auth_sha256:       af9e0400a986b0199c097840ea869846a450b2c67c981b25135fa1ed413287f0
 ```
 
 For quick CBOR structure checks without scrolling through multi-kilobyte base64url strings, the three compact fixtures below encode the exact same roundtrip fields with 32-byte placeholder proof bytes (`0xab * 32` for `"cpq"`, `0xcd * 32` for `"pq"`).
@@ -239,12 +255,12 @@ For quick CBOR structure checks without scrolling through multi-kilobyte base64u
 
 ### Compact NUT-22 `authB` CBOR BAT
 
-Using `keyset_id = 0301547e7e77d37464436236b4161537697c80d02acb38848dec2921b32816a227` (`unit = auth`), `C = C_0` above, and the secret and witness from [NUT-22 test vectors](22-tests.md):
+Using `keyset_id = 03a3483491a441889a7ece3356c1ed3019df89e5b2e78e8dc011a2cd5bb61afa83` (`unit = auth`, single key `K_1` from the roundtrip mint keyset above + `pk_pq`), `C = auth_C` above, and the secret and witness from [NUT-22 test vectors](22-tests.md):
 
 ```json
 {
-  "cbor_hex": "a5616958210301547e7e77d37464436236b4161537697c80d02acb38848dec2921b32816a2276173582102f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f961635830aebcdc6b0c6a6ae0c59d21fdc9b88d33e0e8b4be95fa185f8e91a1edec34869c284524cd48e8049c9ceda474b8a9d28c636370715820abababababababababababababababababababababababababababababababab617778937b227369676e617475726573223a5b223737356664633833373434626436663962326230353161646535336364393739663561333535326362316635336331336265363934613535396566326164633666656166363962313930316134633064636532306663313762646333616532306161303737613730336162376433373066343761346334393164653630323630225d7d",
-  "bat": "authBpWFpWCEDAVR-fnfTdGRDYja0FhU3aXyA0CrLOISN7CkhsygWoidhc1ghAvkwigGSWMMQSTRPhfidUim1MchFg2-ZsIYB8RO84Db5YWNYMK683GsMamrgxZ0h_cm4jTPg6LS-lfoYX46Roe3sNIacKEUkzUjoBJyc7aR0uKnSjGNjcHFYIKurq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urYXd4k3sic2lnbmF0dXJlcyI6WyI3NzVmZGM4Mzc0NGJkNmY5YjJiMDUxYWRlNTNjZDk3OWY1YTM1NTJjYjFmNTNjMTNiZTY5NGE1NTllZjJhZGM2ZmVhZjY5YjE5MDFhNGMwZGNlMjBmYzE3YmRjM2FlMjBhYTA3N2E3MDNhYjdkMzcwZjQ3YTRjNDkxZGU2MDI2MCJdfQ"
+  "cbor_hex": "a56169582103a3483491a441889a7ece3356c1ed3019df89e5b2e78e8dc011a2cd5bb61afa836173582102f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f961635830899dfea3596bff54a5d037f7779905270d46168f7533b5e68ba97fb0a98f5e2bb4273ec137d4ae243a23d8bafb6b445d636370715820abababababababababababababababababababababababababababababababab617778937b227369676e617475726573223a5b223737356664633833373434626436663962326230353161646535336364393739663561333535326362316635336331336265363934613535396566326164633666656166363962313930316134633064636532306663313762646333616532306161303737613730336162376433373066343761346334393164653630323630225d7d",
+  "bat": "authBpWFpWCEDo0g0kaRBiJp-zjNWwe0wGd-J5bLnjo3AEaLNW7Ya-oNhc1ghAvkwigGSWMMQSTRPhfidUim1MchFg2-ZsIYB8RO84Db5YWNYMImd_qNZa_9UpdA393eZBScNRhaPdTO15oupf7Cpj14rtCc-wTfUriQ6I9i6-2tEXWNjcHFYIKurq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urYXd4k3sic2lnbmF0dXJlcyI6WyI3NzVmZGM4Mzc0NGJkNmY5YjJiMDUxYWRlNTNjZDk3OWY1YTM1NTJjYjFmNTNjMTNiZTY5NGE1NTllZjJhZGM2ZmVhZjY5YjE5MDFhNGMwZGNlMjBmYzE3YmRjM2FlMjBhYTA3N2E3MDNhYjdkMzcwZjQ3YTRjNDkxZGU2MDI2MCJdfQ"
 }
 ```
 
@@ -252,10 +268,12 @@ Using `keyset_id = 0301547e7e77d37464436236b4161537697c80d02acb38848dec2921b3281
 
 Implementations **MUST** reject all of the following:
 
-- A v4 (`03`) `BlindedMessage` missing `B_pq`, or a v3 (`02`) `BlindedMessage` carrying `B_pq`, or a `B_pq` that is not 32 bytes / 64 hex chars (error `10003`).
+- A v4 (`03`) `BlindedMessage` missing `B_pq`, or a v3 (`02`) `BlindedMessage` carrying `B_pq`, or a `B_pq` that is not 32 bytes / 64 lowercase hex chars (error `10003`).
+- Duplicate `B_pq` within a request (`11008`) or a previously-signed `B_pq` on a non-restore request (`11003`).
 - A v4 (`03`) `Proof` covered by neither `C_pq` nor an aggregated proof, or covered by both (error `10003`), or carrying `dleq`, or failing either the BLS12-381 pairing check (`10001`) or `pomfrit_verify` (`10002`).
-- A `pq_proofs` entry with empty `indices`, more than `16` `indices`, duplicate, out-of-range, overlapping, or non-v4 `indices` (`10003` / `10002`).
+- A `pq_proofs` array that is `null` or empty, or a `PqBatchProof` with empty `indices`, more than `16` `indices`, wrong decoded `proof` length, duplicate, out-of-range, overlapping, or non-v4 `indices` (`10003`).
 - A v4 (`03`) `Proof` whose proof was generated for a different `amount`, `keyset_id`, or note order than stated in the request (`10002`).
-- A v4 (`03`) keyset whose `pq_key` in `GetKeysResponse` does not decode to `46,591` bytes, has `SHA256(base64url_decode(pq_key)) != pq_key_hash`, disagrees with `id`, or advertises an unknown `cipher_suite` (`12004`).
+- A v4 (`03`) BAT encoded as `authA`, or an `authB` with a pre-v3 or non-33-byte `i`, or missing, unexpected, or wrong-length `cpq` (`10003`), or failing `pomfrit_verify` on `amount = 1` (`10002`).
+- A v4 (`03`) keyset whose `pq_key` in `GetKeysResponse` does not decode to `46,591` bytes, has `SHA256(base64url_decode(pq_key)) != pq_key_hash`, disagrees with `id`, or advertises an unknown `cipher_suite` (mints signal unsupported suites with `12004`).
 - A v4 (`03`) swap/mint transaction whose `0x21` output TLV omits field `04` (32-byte `B_pq`), or whose `0x11` input TLV omits field `05` (32-byte `SHA256(C_pq)`).
 - [NUT-13](../13.md) type `0x04` derivation invoked with a non-33-byte scope (e.g. short keyset ID `03350d9860aacab9`) or a non-`03` keyset ID.

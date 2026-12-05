@@ -63,7 +63,7 @@ Wallets and mints that support [v3 keysets](02.md#keyset-id-v3) `MUST` implement
 
 ### Legacy
 
-[Pre-v3 keysets](02.md#keyset-id-v3) are specified in [`legacy/`](legacy/README.md), and an implementation that serves only those follows the specifications there.
+[Pre-v3 keysets](02.md#deriving-the-keyset-id) are specified in [`legacy/`](legacy/README.md), and an implementation that serves only those follows the specifications there.
 
 | #                  | Description                       | Wallets                                                                                  | Mints                                 |
 | ------------------ | --------------------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------- |
