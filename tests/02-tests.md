@@ -70,7 +70,7 @@ Keys:
 
 ## Version 4
 
-The following hybrid post-quantum keysets ([NUT-02](../02.md#keyset-id-v4), [NUT-501](../501.md)) use the same BLS12-381 G2 keys as Version 3 above and the deterministic NIST Round 3 UOV `ov-Ip-pkc` public key (`46,591` bytes) in [NUT-501 test vectors](501-tests.md#deterministic-uov-ov-ip-pkc-keypair). As in Version 3, `final_expiry` is not committed.
+The following hybrid post-quantum keysets ([NUT-02](../02.md#keyset-id-v4), [NUT-501](../501.md)) use the 4-key BLS12-381 G2 `sat` keyset (`1, 2, 4, 8` from Version 3 Vectors 1–2) and 1-key `auth` keyset (Version 3 Vector 4) above together with the deterministic NIST Round 3 UOV `ov-Ip-pkc` public key (`46,591` bytes) in [NUT-501 test vectors](501-tests.md#deterministic-uov-ov-ip-pkc-keypair). As in Version 3, `final_expiry` is not committed.
 
 ### Vector 1 (`sat`, fee `0`, `HYBRID_BLS12_381_POMFRIT_UOV_128S`)
 
