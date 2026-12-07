@@ -222,6 +222,35 @@ A leaf missing a field of its type is malformed: `threshold_1of1_key3` without `
 
 Listing Carol's key-path signature twice, or Alice's script-path signature twice (her leaf lists one key), makes each witness above invalid.
 
+Script-path `signatures` follow the order of the leaf's keys. `threshold_2of2_keys3_4` over the illustrative input digest has the script digest `607bf71498a28e7dcfbb70972288fd91a993a156e854184330dbb9f3df64d5c5`; keys `3` and `4` sign it. `valid` satisfies the leaf, and the same two signatures swapped **MUST** be rejected:
+
+```json
+{
+  "valid": [
+    "828e384961cb05a019d18a9b0512e7ca83aa2c243d42f91ed674073a3712433c6c5a2c2a3618a24f6d819b81ce3a78403a21fd0f0f8664487ef06cf98ef45275",
+    "f1c05e1cebb17b327f4905626a2226831346c2e1d18150c6d561e2f11f34112fcc4c880e39c545e36408c60fc0a792d6ff2dacfd7ea52bd14b805e459cb835de"
+  ],
+  "out_of_order": [
+    "f1c05e1cebb17b327f4905626a2226831346c2e1d18150c6d561e2f11f34112fcc4c880e39c545e36408c60fc0a792d6ff2dacfd7ea52bd14b805e459cb835de",
+    "828e384961cb05a019d18a9b0512e7ca83aa2c243d42f91ed674073a3712433c6c5a2c2a3618a24f6d819b81ce3a78403a21fd0f0f8664487ef06cf98ef45275"
+  ]
+}
+```
+
+The same leaf with `n = 1` is `00010200010104004202f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f902e493dbf1c10d80f3581e4904930b1404cc6c13900ee0758474fa94abe8c4cd13`, with the script digest `beb3672bc48b171417205e80e9729d961a5a26d32972a4b0f5c4ad82bde6db9c`. Key `3`'s signature alone satisfies it. Followed by an entry that does not verify, here key `4`'s signature from the 2-of-2 above, it **MUST** be rejected:
+
+```json
+{
+  "valid": [
+    "5c8e2a2f05a0bb83ac4e5b0e1843c075be39796ef923728905e60616b48905c0364da419e21264de404280cfed6c384988471e31455fa69a81deef7259454708"
+  ],
+  "entry_does_not_verify": [
+    "5c8e2a2f05a0bb83ac4e5b0e1843c075be39796ef923728905e60616b48905c0364da419e21264de404280cfed6c384988471e31455fa69a81deef7259454708",
+    "f1c05e1cebb17b327f4905626a2226831346c2e1d18150c6d561e2f11f34112fcc4c880e39c545e36408c60fc0a792d6ff2dacfd7ea52bd14b805e459cb835de"
+  ]
+}
+```
+
 Receive-time verification **MUST** reject each of these spend infos. The first three are on the bearer proof of [NUT-13 V3](13-tests.md) counter `0`, the rest on the [commit leaf](#worked-example-a-commit-leaf) proof:
 
 ```json
