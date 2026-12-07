@@ -21,8 +21,8 @@ This is a **markdown-only** specs repo. There is no application code, no build s
 │   ├── NN-tests.md        # Test vectors for NUTs involving crypto or serialization
 │   └── README.md
 ├── legacy/
-│   ├── NN.md              # main's pre-v3 NUTs, unchanged apart from a header and link targets
-│   ├── tests/NN-tests.md  # Their test vectors, likewise
+│   ├── NN.md              # The pre-v3 NUTs
+│   ├── tests/NN-tests.md  # Their test vectors
 │   └── README.md
 ├── suppl/
 │   ├── NN.md              # Supplementary material for specific NUTs
