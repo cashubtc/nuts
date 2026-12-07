@@ -1657,6 +1657,7 @@ Implementations SHOULD output uppercase Bech32m strings for optimal QR code comp
 <li><strong>Value</strong> (variable): Field data</li>
 </ul>
 <p>Fields of type <code>u64</code> are encoded as fixed 8-byte big-endian values.</p>
+<p>A known tag not marked repeatable MUST occur at most once in a TLV sequence, at any nesting level. Decoders MUST reject a repeat.</p>
 <h3 id="top-level-tlv-tags">Top-Level TLV Tags<a class="headerlink" href="#top-level-tlv-tags" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
