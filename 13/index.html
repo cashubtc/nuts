@@ -1637,14 +1637,16 @@
 <span class="w">          </span><span class="o">||</span><span class="w"> </span><span class="nx">type_specific_suffix</span><span class="w">        </span><span class="err">#</span><span class="w"> </span><span class="nx">empty</span><span class="w"> </span><span class="nx">unless</span><span class="w"> </span><span class="nx">the</span><span class="w"> </span><span class="k">type</span><span class="w"> </span><span class="nx">defines</span><span class="w"> </span><span class="nx">one</span>
 </code></pre></div>
 
-<p><code>scope_bytes</code> is the 33-byte keyset ID decoded from its full hex form. A scope that is not exactly 33 bytes, a short keyset ID included, <strong>MUST</strong> be refused.</p>
+<p>For types <code>0x00</code>-<code>0x03</code>, <code>scope_bytes</code> is the 33-byte keyset ID decoded from its full hex form. For type <code>0x04</code>, it is the mint's 33-byte compressed <a href="../06/">NUT-06</a> identity public key decoded from hex. A scope that is not exactly 33 bytes, a short keyset ID included, <strong>MUST</strong> be refused.</p>
 <table>
 <thead>
 <tr>
 <th>Type</th>
 <th>Derives</th>
 <th>Order</th>
+<th>Scope</th>
 <th>Suffix</th>
+<th>Counter</th>
 </tr>
 </thead>
 <tbody>
@@ -1652,29 +1654,46 @@
 <td><code>0x00</code></td>
 <td>internal private key <code>k</code> (secret <code>K = k*G</code>)</td>
 <td><code>SECP256K1_N</code></td>
+<td>keyset id</td>
 <td>none</td>
+<td>proof</td>
 </tr>
 <tr>
 <td><code>0x01</code></td>
 <td>blinding factor <code>r</code></td>
 <td><code>BLS_FR_ORDER</code></td>
+<td>keyset id</td>
 <td>none</td>
+<td>proof</td>
 </tr>
 <tr>
 <td><code>0x02</code></td>
 <td>NUMS offset <code>u</code> for a script-only secret</td>
 <td><code>SECP256K1_N</code></td>
+<td>keyset id</td>
 <td>none</td>
+<td>proof</td>
 </tr>
 <tr>
 <td><code>0x03</code></td>
 <td>self-owned leaf key at index <code>i</code></td>
 <td><code>SECP256K1_N</code></td>
+<td>keyset id</td>
 <td><code>u32_BE(i)</code></td>
+<td>proof</td>
+</tr>
+<tr>
+<td><code>0x04</code></td>
+<td>mint quote lock key</td>
+<td><code>SECP256K1_N</code></td>
+<td>mint identity key</td>
+<td>none</td>
+<td>quote</td>
 </tr>
 </tbody>
 </table>
-<p>All types share the keyset's counter; one counter value defines one proof allocation.</p>
+<p>Types <code>0x00</code>-<code>0x03</code> share the keyset's proof counter; one counter value defines one proof allocation. Type <code>0x04</code> uses a separate quote counter per mint identity.</p>
+<p>Type <code>0x04</code> needs the mint to publish its identity key. To recover a quote lock key, derive candidates under the mint identity key the quote was created under and match them against the quote's <code>pubkey</code>.</p>
 <p><strong>Adding derivation types</strong> Any future derivation type <strong>MUST</strong> keep the message parseable left to right without knowing its total length: every variable-length field length-framed, including fields in the suffix.</p>
 <h4 id="v3-secret-key">V3 secret key<a class="headerlink" href="#v3-secret-key" title="Permanent link">&para;</a></h4>
 <p>The <code>0x00</code> output is the internal private key <code>k</code>, and the secret is <code>K = k*G</code> (<a href="../00/#secret-bytes">NUT-00</a>). It is rejection sampled against <code>SECP256K1_N</code>: for <code>attempt = 0, 1, 2, …</code>, take the first digest in range:</p>
