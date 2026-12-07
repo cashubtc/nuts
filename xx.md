@@ -2,7 +2,7 @@
 
 `optional`
 
-`depends on: NUT-02, NUT-06, NUT-07, NUT-12`
+`depends on: NUT-00, NUT-02, NUT-06, NUT-07, NUT-10`
 
 ---
 
@@ -12,6 +12,8 @@ A mint can nominate multiple delegates with increasing eligibility delays. Recov
 
 > [!IMPORTANT]
 > This is **ordered custodial failover, not trustless unilateral exit.** It improves recovery from liveness failures, not from malicious custody. Users are **not** protected if the original mint steals reserves before failing or is insolvent, and after failover they inherit the usual custodial trust assumptions under the delegate mint. It provides a recovery path when reserve ownership and proof eligibility can be established; it does not guarantee redemption after every failure.
+
+Delegation under this NUT covers only [v3 keysets][keyset-v3].
 
 ## Overview
 
@@ -29,7 +31,7 @@ Throughout, the original/custodial mint is **Bob** and a delegate mint is **Dave
 - Delegates mirror events in the background but do not co-sign, receive Bob's reserve key or gate his normal spending.
 - The handover is triggered by Bitcoin consensus (relative timelocks), not by any interaction with Bob, who may be permanently gone.
 - Delegates are ordered from most to least trusted. Later delegates become eligible after longer delays; earlier delegates remain eligible. Only a successful spend of the reserve excludes other claims to that output.
-- Public proof verification ([NUT-12][12]) lets Dave validate proofs it never signed, using only Bob's public keys.
+- [NUT-00 BLS verification][bls] lets Dave verify an unblinded v3 proof using the original mint's public key for that amount.
 
 ## Advertisement
 
@@ -40,7 +42,7 @@ A mint signals support and announces its delegation arrangement via its [NUT-06]
 
 ## Spent-proof firehose
 
-The original mint exposes changes from its existing proof-state storage as an append-only **firehose**. It includes spent proofs, pending spends and definitive releases of pending spends. Each delegate persists its own local mirror. This NUT requires no third-party journal service and no delegate acknowledgement in the primary mint's spend path.
+The original mint exposes changes to the state of its v3 proofs as an append-only **firehose**. It includes spent proofs, pending spends and definitive releases of pending spends. Each delegate persists its own local mirror. This NUT requires no third-party journal service and no delegate acknowledgement in the primary mint's spend path.
 
 A consumer with contiguous events through sequence `n` knows the published state through `n`. This does not establish that `n` is the final state when the primary disappears; see [Consistency model](#consistency-model).
 
@@ -52,7 +54,7 @@ The original mint's mirror and the delegate's own proof state are separate logic
 
 ### Proof-state event
 
-The proof identifier reuses `Y = hash_to_curve(secret)` from [NUT-00][00] / [NUT-07][07], no new identifier is introduced. A `ProofStateEvent` is:
+The proof identifier is the v3 `Y` from [NUT-07][07]. Compute `Y = hash_to_curve_G1(x)` using [NUT-00][bls], where `x` is the decoded 33-byte compressed secp256k1 public key in [`Proof.secret`][secret-bytes]. Hash the full key, including the parity byte. A proof without conditions uses a bare key. A proof with conditions uses the tweaked key from [NUT-10][nutroot]. A `ProofStateEvent` is:
 
 ```json
 {
@@ -61,21 +63,23 @@ The proof identifier reuses `Y = hash_to_curve(secret)` from [NUT-00][00] / [NUT
   "id": <hex_str>,
   "amount": <int>,
   "state": <"PENDING"|"SPENT"|"UNSPENT">,
-  "witness": <str|null>
+  "witness": <str|null>,
+  "input_digest": <hex_str|null>
 }
 ```
 
-- `seq` is a strictly increasing, gap-free integer sequence number assigned by the original mint across all its keysets. It MUST start at `0` and increment by exactly `1` per event. It MUST NOT be reordered or reused.
-- `Y` is the proof's identifier, the hex-encoded compressed point `Y = hash_to_curve(secret)`.
+- `seq` is a strictly increasing, gap-free integer sequence number assigned by the original mint across all its v3 keysets. It MUST start at `0` and increment by exactly `1` per event. It MUST NOT be reordered or reused.
+- `Y` is the compressed BLS12-381 G1 point encoded as 96 lowercase hex characters.
 - `id` is the keyset ID ([NUT-02][02]) the proof was signed under.
 - `amount` is the proof's amount.
 - `state` is `PENDING` for an input reserved for spending, `SPENT` when finalized, or `UNSPENT` after a definitive release of a pending spend. A timeout or unknown payment outcome is not a definitive release. `SPENT` is terminal.
-- `witness` is the serialized witness for a finalized `SPENT` proof with a [NUT-10][10] spending condition (as in [NUT-07][07]); it MUST be `null` otherwise.
+- For `SPENT`, `witness` is the serialized [NUT-00 witness][witnesses] used to spend the proof by its key path or script path. For `PENDING` and `UNSPENT`, it MUST be `null`.
+- `input_digest` is the digest of that input in the original spending transaction, encoded as 32 bytes of hex per [NUT-07][07]. It MUST be present with a witness and `null` otherwise.
 
-Neither `secret`, `r` nor private keys are published. `C` is not required: `Y` identifies the proof for state lookup; signature verification uses the `C` supplied in the redemption request.
+The event carries `Y` for state lookup. Dave obtains `secret` and `C` from the redemption input and verifies its witness against the new transaction.
 
 > [!IMPORTANT]
-> The original mint MUST durably record one event for each transition to `PENDING`, `SPENT`, or a released `UNSPENT` state. The proof-state change and its event/sequence MUST commit atomically in the mint's storage. Only committed events may be served. Delivery MAY be asynchronous and replayed; it MUST be recoverable after restart. An in-memory notification alone does not satisfy this requirement. When enabling the feed on an existing database, its initial history MUST include the existing spent/pending records consistently with concurrent transitions.
+> The original mint MUST durably record one event for each v3 transition to `PENDING`, `SPENT`, or a released `UNSPENT` state. The proof-state change and its event/sequence MUST commit atomically in the mint's storage. Only committed events may be served. Delivery MAY be asynchronous and replayed; it MUST be recoverable after restart. An in-memory notification alone does not satisfy this requirement. When enabling the feed on an existing database, its initial history MUST include the existing v3 spent/pending records consistently with concurrent transitions.
 
 ### Real-time stream (Server-Sent Events)
 
@@ -90,7 +94,7 @@ The mint responds with `Content-Type: text/event-stream` and emits one SSE event
 ```
 id: 42
 event: proof_state
-data: {"seq": 42, "Y": "02...", "id": "00ad...", "amount": 2, "state": "SPENT", "witness": null}
+data: {"seq": 42, "Y": "90f53b3088936b80ecfcc065a0746c5c1843ffd4527dbe3b9aba5a6109aed338ddc0f109511e9dfd37342aa99dd816d8", "id": "022546ab0a2dee9f79510f4e20a4e3d9e894a97361047c594902573a7e64f9d701", "amount": 8, "state": "PENDING", "witness": null, "input_digest": null}
 ```
 
 **Reconnection.** A standard `EventSource` client reconnects automatically and sends the last received `id` back in the `Last-Event-ID` HTTP header. On reconnection with a `Last-Event-ID` of `n`, the mint MUST resume the stream from `seq == n + 1`, so no events are missed across a dropped connection without any application-layer handshake.
@@ -163,22 +167,19 @@ Dave may enter **failover mode** for Bob only after its reserve timelock matures
 
 After losing authority over the reserve, Bob MUST NOT issue or redeem against that backing. Restarting Bob does not restore the lost authority. Requests while recovery is inactive return `33002`. Existing spent/pending errors `11001` and `11002` apply to known spent or pending inputs.
 
-In failover mode, Dave exposes Bob's keysets as **inactive** keysets (`active: false`, [NUT-02][02]): they contain public verification keys only and may be accepted as inputs to swap ([NUT-03][03]) and melt ([NUT-05][05]) but are never used to sign new outputs. A user simply points their wallet at Dave and submits Bob's proofs as inputs in the normal `/v1/swap` (to receive fresh Dave ecash) or `/v1/melt` (to withdraw to Bitcoin/Lightning) flows.
+In failover mode, Dave exposes Bob's keysets as **inactive** keysets (`active: false`, [NUT-02][02]): they contain public verification keys only and may be accepted as inputs to swap ([NUT-03][03]) and melt ([NUT-05][05]) but are never used to sign new outputs. A user simply points their wallet at Dave and submits Bob's proofs as inputs in the normal `/v1/swap` (to receive fresh Dave ecash) or `/v1/melt/{method}` (to withdraw using a method Dave supports) flows.
 
 For each input proof signed under a Bob keyset, Dave accepts it **only if all** of the following hold:
 
-1. The proof's `id` belongs to a Bob keyset that Dave mirrors and has the public keys for.
-2. The proof's signature **publicly verifies** via its DLEQ proof ([NUT-12][12]) against that keyset's amount public key. The wallet MUST include the DLEQ proof with the blinding factor `r` on the proof (the "user to user" `Proof` form of [NUT-12][12]) so Dave can verify without Bob's private key.
+1. The proof's `id` belongs to a v3 Bob keyset that Dave mirrors and has the public keys for.
+2. The proof's unblinded signature `C` verifies under [NUT-00][bls]. Dave derives `Y` from the proof's secret bytes and checks `e(C, g2) == e(Y, K)`, where `K` is Bob's BLS public key for the proof's keyset and amount. Invalid proofs use the existing `10001` error.
 3. The proof is neither `SPENT` nor `PENDING` in the covered source state, and has not been redeemed or reserved by Dave for Bob. Unknown state coverage is not evidence that a proof is unspent.
-4. Its spending conditions and the normal transaction checks, including units, fees and duplicate inputs, are satisfied.
+4. The [NUT-00 signing rule][signing-rule] is satisfied for the transaction submitted to Dave, including any [NUT-10][10] spending conditions. Normal transaction checks for units, fees and duplicate inputs also apply.
 5. The confirmed reserve recovered for Bob has enough unallocated backing for the operation.
 
 Dave MUST atomically reserve the inputs and corresponding recovery budget before signing outputs or initiating payment. On success it records the inputs as redeemed for Bob. Pending payment outcomes remain reserved until definitively reconciled. The same recovered reserve MUST NOT be credited twice, including through different keysets of Bob.
 
 Swap outputs and melt change MUST use Dave's own active keysets, never Bob's keys. Backing assigned to those new liabilities is no longer available for another recovery payment.
-
-> [!NOTE]
-> **Privacy cost today.** The NUT-12 proof refers to the blinded issuance points, so Dave needs `r` to reconstruct them. The recovery data permits linking to issuance if the corresponding issuance records are available; `r` alone is not the user's identity. A future blind-BLS ecash scheme could verify its unblinded signatures publicly without this DLEQ/blinding data. That would avoid this disclosure for BLS-issued tokens, not restore privacy already lost or replace spent-state checks. BLS is not a prerequisite for this NUT.
 
 ### Consistency model
 
@@ -190,7 +191,7 @@ Before accepting recovery, Dave MUST establish coverage of the authoritative fin
 
 ## Wallet considerations
 
-Wallets do not maintain the delegates' proof-state mirrors or participate in reserve claims. Recovery uses the existing swap/melt flows, but the client must route the original proofs to an eligible delegate and preserve the NUT-12 `(e, s, r)` data required above. Normal wallet-to-mint paths that omit `r` are insufficient for this recovery flow. Automatic delegate discovery is optional; manual selection can use the same APIs. A successful swap yields Dave's tokens, not Bob's tokens with a changed mint URL.
+Wallets do not maintain the delegates' proof-state mirrors or participate in reserve claims. The wallet routes Bob's original v3 proofs to an eligible delegate using the existing swap or melt flow. It builds the transaction for Dave and generates a witness over the new input digest for each proof under the [NUT-00 signing rule][signing-rule]. A wallet using a Nutroot script path includes the required [NUT-10 witness][script-path]. Automatic delegate discovery is optional. A successful swap yields fresh proofs signed under Dave's keys.
 
 ## Circular delegation
 
@@ -243,7 +244,7 @@ A mint signals support via [NUT-06][06] with the following setting. Both roles a
 - `reserves` describes the on-chain reserve(s) backed by this scheme. `descriptor`/`address` are informational and let third parties watch the reserve; they are not required for the wire protocol.
 - `delegates` lists the nominated delegate mints **in priority order**. `pubkey` is the delegate's reserve script-path key and `delay` is the relative timelock (in blocks) after which that delegate becomes eligible. The first entry has the smallest `delay`.
 - `firehose` gives the Server-Sent Events stream (`sse`) and the HTTP catch-up/batch (`http`) URLs for this mint's proof-state feed.
-- `delegate_for` lists the mints this mint backs and the specific keyset IDs ([NUT-02][02]) it will honor on failover. Wallets use this to discover, ahead of time, where a given mint's tokens can be redeemed if it goes dark.
+- `delegate_for` lists the mints this mint backs and the specific v3 keyset IDs ([NUT-02][02]) it will honor on failover. Wallets use this to discover, ahead of time, where a given mint's tokens can be redeemed if it goes dark.
 
 Example:
 
@@ -263,7 +264,7 @@ Example:
       "http": "https://bob.example/v1/firehose/batch"
     },
     "delegate_for": [
-      { "mint_url": "https://dave.example", "keysets": ["00ad268c4d1f5826", "0193c8..."] }
+      { "mint_url": "https://dave.example", "keysets": ["022546ab0a2dee9f79510f4e20a4e3d9e894a97361047c594902573a7e64f9d701"] }
     ]
   }
 }
@@ -289,18 +290,15 @@ Bob reserve (Taproot output):
 
 While Bob is live, it periodically **consolidates** reserve funds by spending the UTXO back to the same script via the key path. This rolls deposits into a single reserve UTXO and **re-arms** the relative timelocks, so long as confirmed renewals occur before delegate eligibility. If Bob stops rolling the reserve, each delegate becomes eligible when its own delay matures. Earlier delegates remain eligible after later delays mature; the delays create head starts, not exclusive spending windows. A confirmed claim spends that output and excludes competing claims to it (see [BIP-112][csv]).
 
-This pairs well with TEE-based mints. A TEE reduces custody trust but increases liveness risk (losing access to sealed key material can strand reserves). Naming a non-TEE mint as a delegate restores liveness and can remove the TEE from the disaster-recovery path entirely.
-
 ## Error codes
 
-See [error_codes.md][errors]. Codes relevant to this NUT:
+See [error_codes.md][errors]. Codes defined by this NUT:
 
 | Code  | Description                             |
 | ----- | --------------------------------------- |
 | 33001 | Proof from unknown or unmirrored keyset |
 | 33002 | Delegation not active                   |
 | 33003 | Recovered reserve exhausted             |
-| 33004 | Proof DLEQ verification failed          |
 | 33005 | Firehose sequence out of range          |
 
 [00]: 00.md
@@ -314,12 +312,16 @@ See [error_codes.md][errors]. Codes relevant to this NUT:
 [08]: 08.md
 [09]: 09.md
 [10]: 10.md
-[11]: 11.md
-[12]: 12.md
-[14]: 14.md
 [21]: 21.md
 [22]: 22.md
 [30]: 30.md
+[bls]: 00.md#pairing-based-bls-blind-signatures
+[secret-bytes]: 00.md#secret-bytes
+[signing-rule]: 00.md#the-signing-rule
+[witnesses]: 00.md#witnesses
+[keyset-v3]: 02.md#keyset-id-v3
+[nutroot]: 10.md#nutroot-secrets-v3-keysets
+[script-path]: 10.md#script-path
 [errors]: error_codes.md
 [sse]: https://html.spec.whatwg.org/multipage/server-sent-events.html
 [csv]: https://github.com/bitcoin/bips/blob/master/bip-0112.mediawiki

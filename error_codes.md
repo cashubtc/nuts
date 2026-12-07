@@ -41,7 +41,6 @@
 | 33001 | Proof from unknown or unmirrored keyset         | [NUT-XX][XX]                                           |
 | 33002 | Delegation not active                           | [NUT-XX][XX]                                           |
 | 33003 | Recovered reserve exhausted                     | [NUT-XX][XX]                                           |
-| 33004 | Proof DLEQ verification failed                  | [NUT-XX][XX]                                           |
 | 33005 | Firehose sequence out of range                  | [NUT-XX][XX]                                           |
 
 [00]: 00.md
