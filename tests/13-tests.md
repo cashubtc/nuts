@@ -115,7 +115,7 @@ Using [NUT-13](../13.md#v4-pq-blinding-factor) with the same 64-byte test seed a
     "secret": "0269745849cfb0515848087e4aab73cbaaebc2b06ff6fb578fbb2e5c5514f037f6",
     "blinding_factor": "2c372ea2351a6e2de3cf62c9511fc11f4d7fb80fb0d67fd97daa39144d8b9f7a",
     "nums_offset": "13978097e88f679e2f2d4491610bc5a70e4cc75b711978ea4edb2d372b058b06",
-    "r_pq": "ac7bb8539bcd2a125663b846dd8ac3ca711bcb57578f035e6a5bd8e5eaf6ca7a"
+    "r_pq": "b7f55b6efce26af2810bad322cab03c174d5a84e4e670b1dffad6e6b0a419cf8"
   },
   {
     "counter": 1,
@@ -123,7 +123,7 @@ Using [NUT-13](../13.md#v4-pq-blinding-factor) with the same 64-byte test seed a
     "secret": "033124f1b1db2862f9e9acaa89d97b2d59926f0b8953ae59bf473b415c4f1f3bdc",
     "blinding_factor": "3916c187ddfab82e8921094d95ce840d66b7b73c2c7d6ea999a66d7315d874e4",
     "nums_offset": "e3629197dff2e31c4b0ef93fa8fae16a032ade4774bffefe28116c941fb53195",
-    "r_pq": "b24a526659cc03476bc59f6039d36f8c48f9de7343541cec7694f5c6c278305f"
+    "r_pq": "441831a5b78632bd66f59b7fd868465c12b6a677aaf2e3a8d2a4bb0820769ace"
   },
   {
     "counter": 2,
@@ -131,7 +131,7 @@ Using [NUT-13](../13.md#v4-pq-blinding-factor) with the same 64-byte test seed a
     "secret": "02837ec5e43b7b3049280313b3e4873a50982b261d02d8b5e5eac93e6ab9d96782",
     "blinding_factor": "253b73e3a517b1d715dbd8aa286444d04c9884bfb929b1266337165a1407b011",
     "nums_offset": "542d2dc309b1608cb6662080d909be790f695c1a6aff04c8a22e41c94d7bbb2e",
-    "r_pq": "5b581b2019fa18c2c147f795f33cf218df986f8bba4f0728af6b3f8eaffa63a8"
+    "r_pq": "d3ba802fae594054c8118349c5c9a60d8bc7e26d8df34cc99ca45e449d67edfa"
   },
   {
     "counter": 3,
@@ -139,9 +139,9 @@ Using [NUT-13](../13.md#v4-pq-blinding-factor) with the same 64-byte test seed a
     "secret": "037560b6a5901f1060d3f9e1b7f67ec9ef5b503732d48a0af56fa290c4fe07ec01",
     "blinding_factor": "0dcd8f02ab4de7d9f35abf9da696a85d07302d907d24928b426489ba2a0061ba",
     "nums_offset": "31af3962f78a9b755d16aca4d21c2d884335ac5c318dcebc173cdf204f7d87b0",
-    "r_pq": "8405d0796ed5db457317b6b78b4a927344a6a0398f85cd433aeb87e9b5fb1dc5"
+    "r_pq": "a519fdee29727b66d36339791fd9fa8dafb32cc16ae437d9819856b4bd9980c9"
   }
 ]
 ```
 
-The short ID `03350d9860aacab9` is not a 33-byte scope, so derivation of any type (including `0x04`) **MUST** be refused for it.
+The short ID `03350d9860aacab9` is not a 33-byte scope, so derivation of any type (including `0x05`) **MUST** be refused for it.
