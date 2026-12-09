@@ -67,3 +67,30 @@ Keys:
   "1": "8d0273f6bf31ed37c3b8d68083ec3d8e20b5f2cc170fa24b9b5be35b34ed013f9a921f1cad1644d4bdb14674247234c8049cd1dbb2d2c3581e54c088135fef36505a6823d61b859437bfc79b617030dc8b40e32bad1fa85b9c0f368af6d38d3c"
 }
 ```
+
+## Version 4
+
+The following hybrid post-quantum keysets ([NUT-02](../02.md#keyset-id-v4), [NUT-501](../501.md)) use the 4-key BLS12-381 G2 `sat` keyset (`1, 2, 4, 8` from Version 3 Vectors 1–2) and 1-key `auth` keyset (Version 3 Vector 4) above together with the deterministic NIST Round 3 UOV `ov-Ip-pkc` public key (`46,591` bytes) in [NUT-501 test vectors](501-tests.md#deterministic-uov-ov-ip-pkc-keypair). As in Version 3, `final_expiry` is not committed.
+
+### Vector 1 (`sat`, fee `0`, `HYBRID_BLS12_381_POMFRIT_UOV_128S`)
+
+- Keyset id: `03350d9860aacab906457e2e2b19e1ee0e1f7e84defb840137758d5c2f720405d6`
+- Unit: `sat`
+- Cipher suite: `HYBRID_BLS12_381_POMFRIT_UOV_128S`
+- `pq_key_hash`: `cf66f49f1d9d2a3ed1218a0925ae568e11cb4cc1004f5140cbf9d722e2855e2c`
+
+### Vector 2 (`sat`, fee `100`, `HYBRID_BLS12_381_POMFRIT_UOV_128S`)
+
+- Keyset id: `0355c254047678322b7a2254fb49b3898a28c53e090d02215d17192187016e6d2c`
+- Unit: `sat`
+- Input fee ppk: `100`
+- Final expiry: `2000000000`
+- Cipher suite: `HYBRID_BLS12_381_POMFRIT_UOV_128S`
+- `pq_key_hash`: `cf66f49f1d9d2a3ed1218a0925ae568e11cb4cc1004f5140cbf9d722e2855e2c`
+
+### Vector 3 (`auth`, amount `1` only, `HYBRID_BLS12_381_POMFRIT_UOV_128S`)
+
+- Keyset id: `0301547e7e77d37464436236b4161537697c80d02acb38848dec2921b32816a227`
+- Unit: `auth`
+- Cipher suite: `HYBRID_BLS12_381_POMFRIT_UOV_128S`
+- `pq_key_hash`: `cf66f49f1d9d2a3ed1218a0925ae568e11cb4cc1004f5140cbf9d722e2855e2c`
