@@ -2444,12 +2444,14 @@ branch    = tagged_hash("Cashu_NutrootBranch", min(h1, h2) || max(h1, h2))
 <div class="codehilite"><pre><span></span><code>script_digest = tagged_hash("Cashu_NutrootScript", input_digest || leaf_hash)
 </code></pre></div>
 
+<p><code>signatures</code> <strong>MUST</strong> hold at most one signature per listed key, in the order those keys appear in the leaf's <code>keys</code>.</p>
 <p>The presence of <code>leaf</code> selects script-path verification. The verifier <strong>MUST</strong>:</p>
 <ol>
 <li>Reject a <code>path</code> containing more than 3 sibling hashes.</li>
 <li>Recompute <code>leaf_hash -&gt; root</code> through <code>path</code>, then the tweak from <code>K</code> and the root, and check that <code>K + t*G</code> equals the secret in all 33 bytes; otherwise reject.</li>
 <li>Parse the leaf, failing closed on any unknown version, type, or field.</li>
-<li>Evaluate the leaf: for <code>after</code>, check its local clock is at or past <code>time</code>; for <code>hashlock</code>, check <code>SHA256(preimage) == hash</code>, with the preimage exactly 32 bytes; then count the distinct listed keys with a valid BIP-340 signature over the script digest and require at least <code>n</code>.</li>
+<li>Evaluate the leaf: for <code>after</code>, check its local clock is at or past <code>time</code>; for <code>hashlock</code>, check <code>SHA256(preimage) == hash</code>, with the preimage exactly 32 bytes.</li>
+<li>Check the signatures. Every <code>signatures</code> entry must be a valid BIP-340 signature over the script digest by a different listed key, the entries must be in the same order as their keys, and there must be at least <code>n</code> entries to meet the leaf's signature threshold.</li>
 </ol>
 <p>A witness is invalid if <code>control</code> is absent, if its <code>K</code> is not a valid point or a <code>path</code> entry is not 32 bytes, if <code>signatures</code> holds more entries than the leaf lists keys, if any entry is not 64 bytes, or if <code>preimage</code> is present on a leaf other than <code>hashlock</code>. Mints <strong>MAY</strong> reject a serialized witness longer than 4096 characters; every valid witness fits when compactly encoded.</p>
 <h3 id="signaling">Signaling<a class="headerlink" href="#signaling" title="Permanent link">&para;</a></h3>
