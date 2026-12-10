@@ -1,5 +1,7 @@
 # NUT-12: Offline ecash signature validation
 
+> Applies to [pre-v3 keysets](../02.md#keyset-id-v3). On v3 keysets this ground is covered by [NUT-00](../00.md).
+
 `optional`
 
 ---
@@ -8,7 +10,7 @@ In this document, we present an extension of Cashu's crypto system to allow a us
 
 # The DLEQ proof
 
-The purpose of this DLEQ is to prove that the mint has used the same private key `a` for creating its public key `A` ([NUT-01][01]) and for signing the BlindedMessage `B'`. `Bob` returns the DLEQ proof additional to the blind signature `C'` for a mint or swap operation.
+The purpose of this DLEQ is to prove that the mint has used the same private key `a` for creating its public key `A` ([NUT-01][01]) and for signing the BlindedMessage `B'`. `Bob` returns the DLEQ proof in addition to the blind signature `C'` for a mint or swap operation.
 
 The complete DLEQ proof reads
 
@@ -47,7 +49,7 @@ where:
 
 ### Hash function
 
-The hash function `hash(x: <Array<[PublicKey]>) -> bytes` generates a deterministic SHA256 hash for a given input list of `PublicKey`. The uncompressed (32+32+1)-byte hexadecimal representations (130 characters) of each `PublicKey` is concatenated before taking the SHA256 hash.
+The hash function `hash(x: Array[PublicKey]) -> bytes` generates a deterministic SHA256 hash for a given input list of `PublicKey`. The uncompressed (32+32+1)-byte hexadecimal representations (130 characters) of each `PublicKey` are concatenated before taking the SHA256 hash.
 
 ```python
 def hash_e(*publickeys: PublicKey) -> bytes:
@@ -65,7 +67,7 @@ def hash_e(*publickeys: PublicKey) -> bytes:
 
 ### Mint to user: DLEQ in `BlindSignature`
 
-The mint produces these DLEQ proofs when returning `BlindSignature`'s in the responses for minting ([NUT-04][04]) and swapping ([NUT-03][03]) tokens. The `BlindSignature` object is extended in the following way to include the DLEQ proof:
+The mint produces these DLEQ proofs when returning `BlindSignature`s in the responses for minting ([NUT-04][04]) and swapping ([NUT-03][03]) tokens. The `BlindSignature` object is extended in the following way to include the DLEQ proof:
 
 ```json
 {
@@ -84,7 +86,7 @@ The mint produces these DLEQ proofs when returning `BlindSignature`'s in the res
 
 ### User to user: DLEQ in `Proof`
 
-In order for `Alice` to communicate the DLEQ to another user `Carol`, we extend the `Proof` (see [NUT-00][00]) object and include the DLEQ proof. As explained below, we also need to include the blinding factor `r` for the proof to be convincing to another user `Carol`.
+In order for `Alice` to communicate the DLEQ to another user `Carol`, we extend the `Proof` (see [NUT-00][00]) object and include the DLEQ proof. As explained below, `Alice` **MUST** also include the blinding factor `r` for the proof to be convincing to `Carol`.
 
 ```json
 {
@@ -104,7 +106,7 @@ In order for `Alice` to communicate the DLEQ to another user `Carol`, we extend 
 
 > [!IMPORTANT]
 >
-> **Privacy:** The blinding factor `r` should not be shared with the mint or otherwise, the mint will be able to associate the `BlindSignature` with the `Proof`.
+> **Privacy:** The entire `dleq` field **SHOULD** be removed before sending a `Proof` to the mint as an input. The mint can associate the `BlindSignature` with the `Proof` given `e` and `s`, or using the blinding factor `r`.
 
 ## Alice (minting user) verifies DLEQ proof
 
@@ -151,7 +153,7 @@ If a DLEQ proof is included in a received token, wallets **MUST** verify the pro
 
 ## Mint info setting
 
-The [NUT-06][06] `MintMethodSetting` indicates support for this feature:
+The [NUT-06][06] `nuts` object indicates support for this feature:
 
 ```json
 {
