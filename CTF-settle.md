@@ -36,8 +36,9 @@ Multi-party mode is detected by the `participants` key (same request/response sh
 ```
 
 - `condition_id`: shared across all participants; 64-char hex (error 13021 if unknown).
-- `parent_collection_id`: reserved for nested conditions; MUST be omitted or all-zero in v1.
-- `participants`: ≥ 2 records. Input conditions follow [NUT-Exchange][exchange]: each input is validated under its own spending condition. Every proof's keyset is either the regular collateral keyset of the condition's unit, or a conditional keyset registered under this `condition_id`.
+- `condition_ids`: given in place of `condition_id` for a settlement over several conditions; see [Joint settlement](#joint-settlement).
+- `parent_collection_id`: reserved; MUST be omitted or all-zero in v1.
+- `participants`: ≥ 2 records. Input conditions follow [NUT-Exchange][exchange]: each input is validated under its own spending condition. Every proof's keyset is either the regular collateral keyset of the condition's unit, or a root conditional keyset of this `condition_id`.
 - A participant record MAY additionally carry `pool_manifest` and `pool_selection` to authorise a **range order** (partial fill); see [Range orders](#range-orders-partial-fill). A single request MAY mix standard-mode and pool-mode participants; the mint validates each participant under its own mode's rules (standard participants follow base [NUT-Exchange][exchange] rules 6–7 and 12; pool participants follow rules 6p–9p from [NUT-Exchange-partial-fill][partial-fill]).
 
 Response: `{signatures: [...]}` — one `BlindSignature` array per participant, same as [NUT-Exchange][exchange].
@@ -75,7 +76,7 @@ Conservation rule, fee model, coverage from keyset metadata, and canonical colle
 
 Standard participants inherit rules 1–7, 9, 11–12 from [NUT-Exchange][exchange] and reject the optional `alt_outputs`, `allow_change`, and `min_output_amount` tags. Pool-mode (range-order) participants instead inherit rules 6p, 7p, 9p and the per-participant clauses of 8p from [NUT-Exchange-partial-fill][partial-fill] (see [Range orders](#range-orders-partial-fill)). For all participants, rules 8 and 10 are **replaced**:
 
-- **Rule 8 (replaced):** Every input/output keyset MUST be active. Collateral keysets MUST be regular with unit equal to the condition's collateral unit. Conditional keysets MUST be registered under this `condition_id`. Either class is valid on either side of a convert.
+- **Rule 8 (replaced):** Every input/output keyset MUST be active. Collateral keysets MUST be regular with unit equal to the condition's collateral unit. Conditional keysets MUST be root keysets of this `condition_id`; a keyset of a nested collection is valid only in a [joint settlement](#joint-settlement). Either class is valid on either side of a convert.
 - **Rule 10 (replaced):** Per-outcome conservation with `in(o)` / `out(o)` summed across all participants: `out(o) == in(o) − F` for every `o ∈ Ω` (error 13041). Since collateral covers every outcome, an uncovered outcome (no participant receives tokens covering it) would force `out(o) = 0 = in(o) − F`, making the fee absorb all collateral — a degenerate settlement. Multi-party convert therefore requires at least one output to cover each outcome. (Single-party convert inherits split-merge's rule, which permits `out(o) == 0` when the fee legitimately consumes one outcome's value.)
 
 Additional multi-party rules:
@@ -148,11 +149,30 @@ A pool-mode participant carries the `pool_manifest` and `pool_selection` fields 
 
 Recovery, refund, and the discard-safety rule (an owner MUST NOT discard any unselected entry's secret or blinding factor before a definitive settlement outcome) are inherited unchanged from [NUT-Exchange-partial-fill][partial-fill].
 
+## Joint settlement
+
+_[Not in NUT-Exchange.]_ A request with `condition_ids` in place of `condition_id` is a multi-party [joint convert](CTF-split-merge.md#joint-convert). It settles trades of [nested collections](CTF-split-merge.md#nested-collections), and trades that cross a root market and a nested market. The rules of this NUT apply with these substitutions:
+
+- **Request.** `condition_ids` follows the rules of the joint convert (errors 13041, 13051). A request MUST NOT have both `condition_id` and `condition_ids` (error 13041).
+- **Keysets (rule 8).** Every input and output keyset MUST be active. It MUST be a regular keyset of the collateral unit, or a root or nested keyset whose components all belong to listed conditions.
+- **Conservation (rule 10).** `o` ranges over the joint outcomes of the listed conditions. `in(o)` and `out(o)` are summed across all participants, and at least one output MUST cover each joint outcome.
+- **Cutoff.** The request is rejected once any listed condition has a recorded attestation (error 13042). The commit takes the row-level lock of [Attestation atomicity](#attestation-atomicity) on the record of every listed condition, in ascending order of `condition_id`.
+- **Expiry bound.** Additional rule 5 uses the earliest explicit `final_expiry` among the conditional keysets of the request.
+- **Digest.** `req_canonical` uses `joint_id` in place of `condition_id`, followed by 32 zero bytes as for an omitted `parent_collection_id`:
+
+```
+joint_id = tagged_hash("Cashu_joint_conditions", condition_ids[0] || condition_ids[1] || ...)
+```
+
+Each `condition_ids[i]` is 32 raw bytes. `request_digest` and `coordinator_digest` therefore commit to the list of conditions. A `PAY_TO_UNLOCK` input commits only its own `offer_keyset` and receive outputs, as in a settlement on one condition.
+
+A participant can pay plain ecash and receive a nested token, so a nested token has a price in the collateral unit. The three [match types](#polymarket-match-types) work across markets. For example, three buyers of 100 `PARTY_A∧HI` at 0.30, 100 `PARTY_A∧LO` at 0.25 and 100 `PARTY_B` at 0.45 pay 100 of collateral together, before fees. The settlement mints the three positions, because they cover every joint outcome exactly once.
+
 ## Attestation atomicity
 
 _[Not in NUT-Exchange.]_ After the oracle attests the winning outcome, the condition is resolved. If a convert commits in the same instant — between the attestation write and keyset deactivation — the mint issues new conditional tokens for an already-resolved condition. Those tokens are worthless to holders but still backed by collateral, creating phantom liabilities.
 
-To prevent this race, every `/v1/ctf/convert` commit (single-party and multi-party) MUST take the same row-level lock on the condition record as the [NUT-CTF][CTF] attestation write. Either the attestation records first (convert is rejected — condition resolved) or the convert commits first (attestation waits — condition still open). No race is possible.
+To prevent this race, every `/v1/ctf/convert` commit (single-party and multi-party) MUST take the same row-level lock on the condition record as the [NUT-CTF][CTF] attestation write. A joint convert takes this lock on the record of every listed condition. Either the attestation records first (convert is rejected — condition resolved) or the convert commits first (attestation waits — condition still open). No race is possible.
 
 ## Liability accounting
 
@@ -166,6 +186,8 @@ _[Not in NUT-Exchange.]_
 - `ΔL(o) = out_conditional(o) − in_conditional(o)` (change in conditional liability on outcome `o`).
 - Per-outcome conservation rearranges to `ΔL(o) = ΔR − F` for every `o`.
 - Since `ΔR − ΔL(o) = F ≥ 0`, the solvency margin `R − L(o)` grows by `F` on every outcome.
+
+In a joint settlement, `o` ranges over the joint outcomes of the listed conditions, and the same four lines hold.
 
 ## Polymarket match types
 

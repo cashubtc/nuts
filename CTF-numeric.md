@@ -99,7 +99,7 @@ curl -X POST https://mint.host:3338/v1/conditions \
 - `condition_type`: `"numeric"` (vs default `"enum"` for existing [NUT-CTF][CTF] conditions). When omitted, defaults to `"enum"`.
 - `lo_bound`: Lower bound of the range (integer)
 - `hi_bound`: Upper bound of the range (integer, MUST be > `lo_bound`)
-- `precision`: Base-10 exponent for the oracle's digit decomposition (from the DLC event descriptor). A precision of `n` means the oracle's attested digits represent a value multiplied by `10^n`. For example, precision `0` means the digits represent the value directly, precision `-2` means the digits represent cents (divide by 100).
+- `precision`: Base-10 exponent for the oracle's digit decomposition (from the DLC event descriptor). A precision of `n` means the oracle's attested digits represent a value multiplied by `10^n`. For example, precision `0` means the digits represent the value directly, precision `-2` means the digits represent cents (divide by 100). `precision` does not change a payout: `lo_bound`, `hi_bound` and the attested value are compared as the integer that the digits form. It tells a client how to display that integer.
 
 **Response** of `Bob`:
 
@@ -163,12 +163,18 @@ the signatures before labeling the numeric result oracle-authenticated.
 At [attestation submission](CTF.md#attestation-submission), the mint:
 
 1. Extracts the digit values from `digit_sigs` by verifying each signature against the corresponding R-value from the oracle announcement
-2. Reconstructs the numeric value from the digit values (accounting for sign and `precision`) and records it
+2. Reconstructs the integer from the digit values and the sign, and records it
 
 At redemption, the mint:
 
 3. Clamps the recorded value to `[lo_bound, hi_bound]`
 4. Computes the payout ratio
+
+## Knock-Out
+
+The oracle can attest before `event_maturity_epoch`: for [NUT-CTF][CTF], event maturity is not a precondition for an attestation. An oracle can use this to end a condition when the value leaves the range. This is called a **knock-out**. The oracle attests a value at or beyond a bound, and the [payout calculation](#payout-calculation) then gives 100% to one side and 0% to the other.
+
+A knock-out has no field and no rule of its own. `Bob` handles it as any attestation. Redemption starts when `Bob` records the result. It stays available until the end of the [vesting period](CTF.md#vesting-period), which counts from `event_maturity_epoch` and not from the attestation. Whether and when an oracle attests early is the oracle's rule, and `Bob` does not check it.
 
 ## Redemption
 
@@ -212,7 +218,7 @@ Exact-equality conservation preserves the HI/LO face vector, so the proportional
 
 ## Combinatorial Markets
 
-Numeric conditions can participate in root-level [NUT-CTF-split-merge][CTF-split-merge] convert operations. Nested/combinatorial construction is out of scope for this version.
+`HI` and `LO` can be components of a nested collection ([NUT-CTF-split-merge][CTF-split-merge]), for example "`PARTY_A` wins **and** `HI`". The payout of the nested token uses `hi_payout_ratio` or `lo_payout_ratio` as the ratio of the numeric component.
 
 ## Error Codes
 

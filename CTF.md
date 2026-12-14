@@ -59,7 +59,7 @@ Each requested outcome collection gets a unique keyset created during [condition
 - **Signing keys**: Unique keys derived by the mint from condition parameters
 - **Unit**: Matches the collateral unit (e.g., `"sat"`)
 - **Discovery**: Via `GET /v1/conditional_keysets` (see [Conditional Keyset Discovery](#conditional-keyset-discovery))
-- **Active flag**: `true` during condition lifetime, `false` after resolution + vesting period
+- **Active flag**: `true` during condition lifetime, `false` after the [vesting period](#vesting-period)
 - **Expiry**: MAY use `final_expiry` corresponding to vesting period end
 
 ### Keyset ID Derivation
@@ -240,6 +240,7 @@ Registers a new condition and creates requested conditional keysets.
   "announcements": <Array[hex_str]>,
   "collateral": <str>,
   "outcome_collections": <Array[str]>,
+  "parent_collection_id": <hex_str>,
   "fee": <Array[Proof]>,
   "outputs": <Array[BlindedMessage]>
 }
@@ -250,6 +251,7 @@ Registers a new condition and creates requested conditional keysets.
 - `announcements`: Hex-encoded oracle announcement TLV bytes
 - `collateral`: Unit string for root conditions (e.g., `"sat"`). REQUIRED if `outcome_collections` is present or if the mint's default keyset creation rule creates keysets. The unit SHOULD be advertised in `registration_fees`; mints SHOULD reject new condition registration for non-advertised collateral units (error 13048).
 - `outcome_collections` (optional): Canonical outcome collections to create keysets for. If omitted, the mint applies its `default_keyset_creation` policy. If the mint advertises `default_keyset_creation` as `"one-vs-rest"` or `"all"`, clients MUST omit this field and the mint MUST reject client-defined collections.
+- `parent_collection_id` (optional): Omitted or the all-zero 32-byte hex string registers a condition as this section describes. Any other value creates keysets of nested collections for a condition that is already registered; see [Nested Keyset Creation](CTF-split-merge.md#nested-keyset-creation). A mint that does not support nested collections MUST reject it (error 13051).
 - `fee` (optional): Anti-spam registration fee inputs paid as `Proof` objects. The proofs MUST be from a **regular** keyset ([NUT-02][02]) whose unit equals `collateral`; conditional-keyset proofs MUST be rejected (error 13017). REQUIRED when the mint advertises a non-zero registration fee for the requested `collateral` unit (see [Mint Info Setting](#mint-info-setting)); MAY be omitted when the advertised fee for that unit is `0`. The mint retains exactly `required_fee` as revenue and returns any excess as regular ecash change using `outputs` / `change` as described in [Registration Fee](#registration-fee).
 - `outputs` (optional): Blank `BlindedMessage` objects for returning excess fee input as regular ecash change, following the [NUT-08][08] blank-output model. The `amount` field in these messages is ignored by the mint and MAY be set to any valid placeholder amount by the client. Outputs MUST use a regular keyset whose unit equals `collateral`; conditional-keyset outputs MUST be rejected (error 13017). Clients SHOULD provide enough blank outputs to represent the maximum possible change from the selected `fee` proofs.
 
@@ -275,6 +277,8 @@ curl -X POST https://mint.host:3338/v1/conditions \
 
 #### Mint Behavior
 
+A request with a non-zero `parent_collection_id` follows [Nested Keyset Creation](CTF-split-merge.md#nested-keyset-creation) in place of steps 3 to 6.
+
 1. Parses and verifies announcement signatures (error 13011 if failed)
 2. Computes `condition_id`
 3. Determines requested keysets:
@@ -298,6 +302,8 @@ required_fee = registration_fee_base + registration_fee_per_keyset * num_keysets
 ```
 
 where `registration_fee_base` and `registration_fee_per_keyset` are taken from the selected fee setting, and `num_keysets` is the number of conditional keysets this registration creates (after step 3 above). When `registration_fee_base` and `registration_fee_per_keyset` are both `0`, registration is free and the `fee` field MAY be omitted.
+
+A request with a non-zero `parent_collection_id` is not a repeated registration. It is charged `registration_fee_per_keyset` for each keyset that it creates, as [Nested Keyset Creation](CTF-split-merge.md#nested-keyset-creation) defines, under the rules of this section for `fee`, `outputs` and `change`.
 
 The registration fee is mint-authoritative: the mint computes `num_keysets` after canonicalization, validation, default policy expansion, duplicate removal, and full-set exclusion. Clients MUST NOT rely on a locally computed keyset count as the payment authority.
 
@@ -333,7 +339,7 @@ Where:
 - `hash_to_curve`: Same approach as [NUT-00][00]'s `hash_to_curve` with domain separation via tagged hash input
 - `x_only`: Per [BIP-340](https://github.com/bitcoin/bips/blob/master/bip-0340.mediawiki)
 
-This version defines root-level outcome collections only. Combinatorial/nested condition construction is intentionally out of scope until the registration API includes an explicit way to create parent-scoped keysets.
+An outcome collection of one condition is a **root-level** collection. [NUT-CTF-split-merge][CTF-split-merge] defines **nested collections**, which combine root-level collections of different conditions. A registration request with `parent_collection_id` creates their keysets.
 
 ## Conditional Keyset Discovery
 
@@ -546,6 +552,8 @@ When `Bob` receives a `POST /v1/redeem_outcome` request:
 3. The condition MUST have a recorded result (error 13014)
 4. Verify this outcome collection contains the recorded atomic outcome (error 13015)
 
+Inputs from the keyset of a nested collection follow [NUT-CTF-split-merge][CTF-split-merge] instead of rules 2 to 4. Such a redemption can pay conditional tokens of the components that remain.
+
 ### Attestation Handling
 
 The mint records a result only through
@@ -593,6 +601,7 @@ status alone.
 The mint MAY deactivate conditional keysets after a vesting period following event maturity.
 
 - Vesting period SHOULD be at least 30 days after `event_maturity_epoch`
+- The vesting period counts from `event_maturity_epoch`, also when the mint recorded the result earlier. The mint MUST NOT deactivate a conditional keyset before `event_maturity_epoch + vesting_period`. If the announcements of a condition differ in `event_maturity_epoch`, the latest value is used
 - Mints MUST communicate vesting period via [Mint Info Setting](#mint-info-setting)
 - After expiry: keyset `active` set to `false`; mint MAY refuse redemptions and delete event data
 - Wallets SHOULD prominently display the deadline and alert users as it approaches
@@ -628,6 +637,7 @@ unlocking of proofs whose spending conditions have been met.
 | 13048 | Unsupported CTF collateral unit                             |
 | 13049 | Conflicting valid oracle attestations                       |
 | 13050 | Condition does not accept an attestation                    |
+| 13051 | Invalid parent collection or depth                          |
 
 ## Mint Info Setting
 

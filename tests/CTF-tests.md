@@ -39,11 +39,10 @@ C:                  02<compressed_point>
 ### Test 3: Outcome Collection ID (root condition)
 
 ```shell
-# outcome_collection_id(parent_collection_id, condition_id, outcome_collection_string):
+# outcome_collection_id(condition_id, outcome_collection_string):
 #   1. h = tagged_hash("Cashu_outcome_collection_id", condition_id || outcome_collection_string_bytes)
 #   2. P = hash_to_curve(h)
-#   3. If parent_collection_id is identity (32 zero bytes): return x_only(P)
-#      Else: return x_only(EC_add(lift_x(parent_collection_id), P))
+#   3. Return x_only(P)
 
 # Tag preimage
 tag:                "Cashu_outcome_collection_id"
@@ -57,19 +56,18 @@ outcome_collection_utf8: 594553
 # Condition ID (32 bytes)
 condition_id:          3a7f8d2e1b4c5a6f9e0d8c7b6a5f4e3d2c1b0a9f8e7d6c5b4a3f2e1d0c9b8a7f
 
-# Parent collection ID (root condition = identity)
-parent_collection_id:  0000000000000000000000000000000000000000000000000000000000000000
-
 # Step 1: h = tagged_hash("Cashu_outcome_collection_id", condition_id || outcome_collection_utf8)
 # msg = condition_id || outcome_collection_utf8
 msg:                3a7f8d2e1b4c5a6f9e0d8c7b6a5f4e3d2c1b0a9f8e7d6c5b4a3f2e1d0c9b8a7f || 594553
 # h = SHA256(tag_hash || tag_hash || msg)
+h:                  3717d4862e13c7eb179eb607ee2b0e964594b20a4a2599c0d08786d2dd98862b
 
 # Step 2: P = hash_to_curve(h)
 # hash_to_curve as defined in NUT-00
 
-# Step 3: parent is identity, so outcome_collection_id = x_only(P)
+# Step 3: outcome_collection_id = x_only(P)
 # Result is a 32-byte x-only public key (64 hex chars)
+outcome_collection_id: 190ef5f2508f52eb1eaf6796ca894f1d37dc44279ef350ed73e563258e5be91d
 ```
 
 ### Test 4: Outcome Collection ID for outcome collection
@@ -82,15 +80,14 @@ outcome_collection_utf8: 414c4943457c424f42
 # Condition ID (32 bytes)
 condition_id:          7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d
 
-# Parent collection ID (root condition = identity)
-parent_collection_id:  0000000000000000000000000000000000000000000000000000000000000000
-
 # Step 1: h = tagged_hash("Cashu_outcome_collection_id", condition_id || outcome_collection_utf8)
 # msg = condition_id || outcome_collection_utf8
 msg:                7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d || 414c4943457c424f42
+h:                  850b86dd46a07fa99cf644beb295ebff357a0dd234e23c4c5e31db4963b24f4f
 
 # Step 2: P = hash_to_curve(h)
-# Step 3: parent is identity, so outcome_collection_id = x_only(P)
+# Step 3: outcome_collection_id = x_only(P)
+outcome_collection_id: cfff91bc00bc42678afcfb880f1952f8cd0f4a5a4843445e47329b2ef69305ea
 
 # Different outcome collection strings produce different outcome_collection_ids
 # Different condition_ids produce different outcome_collection_ids

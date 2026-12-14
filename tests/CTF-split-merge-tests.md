@@ -563,22 +563,24 @@ parsed_outcome:     ["A|B"]  # Single outcome with literal pipe
 ### Test 29: Outcome collection ID computation
 
 ```shell
-# Outcome collection ID computation (NUT-CTF algorithm)
-# outcome_collection_id(parent, condition_id, outcome_collection_string):
+# Root collection (NUT-CTF algorithm):
 #   h = tagged_hash("Cashu_outcome_collection_id", condition_id || outcome_collection_string_bytes)
 #   P = hash_to_curve(h)
-#   If parent is identity: return x_only(P)
-#   Else: return x_only(EC_add(lift_x(parent), P))
+#   outcome_collection_id = x_only(P)
+# Nested collection with the root components 1..k (NUT-CTF-split-merge):
+#   nested_collection_id = x_only(P_1 + ... + P_k)
+#   The sum uses the points of the root components. It never uses lift_x of
+#   the ID of a smaller nested collection.
 
-# Root condition (parent = identity/zero)
-parent_collection_id: 0000000000000000000000000000000000000000000000000000000000000000
-condition_id_A:        a1b2c3d4e5f6789012345678901234567890123456789012345678901234abcd
+condition_id_A:   a1b2c3d4e5f6789012345678901234567890123456789012345678901234abcd
 outcome_A:        "YES"
 outcome_A_utf8:   594553
 
 # Step 1: h = tagged_hash("Cashu_outcome_collection_id", condition_id_A || "YES")
+h:                b298141bca964bb3d672dfe5e6afc3c108312b10a513c73b079464ed1b439acd
 # Step 2: P_A = hash_to_curve(h)
-# Step 3: outcome_collection_id_A = x_only(P_A)  (parent is identity)
+# Step 3: outcome_collection_id_A = x_only(P_A)
+outcome_collection_id_A: 381e62445852a95248d3acc3ac80eec774d9646c913e399ee2d5f347b733ad44
 ```
 
 ### Test 30: Combinatorial condition commutativity
@@ -586,22 +588,49 @@ outcome_A_utf8:   594553
 ```shell
 # Two conditions
 election_condition_id:  a1b2c3d4e5f6789012345678901234567890123456789012345678901234abcd
-btc_price_condition_id:  b2c3d4e5f67890123456789012345678901234567890123456789012345678ef
+btc_price_condition_id: b2c3d4e5f67890123456789012345678901234567890123456789012345678ef
 
-# Path 1: Election first, then BTC price
-# Step 1a: oc_A = outcome_collection_id(0, election_condition_id, "PARTY_A")
-# Step 1b: oc_AB = outcome_collection_id(oc_A, btc_price_condition_id, "UP")
+# Root components
+id_of_PARTY_A:  74a6ab5ca7d84a6b920d0359acdc60fa381e1ec52d1705f14c8abd85ed73f880
+id_of_UP:       f040868cae811647c769354135c53267459ab741b2295cc0df095be6eb6b94bb
 
-# Path 2: BTC price first, then election
-# Step 2a: oc_B = outcome_collection_id(0, btc_price_condition_id, "UP")
-# Step 2b: oc_BA = outcome_collection_id(oc_B, election_condition_id, "PARTY_A")
+# Path 1: parent = PARTY_A, condition = BTC price, collection = "UP"
+#   components: (election, "PARTY_A"), (btc_price, "UP")
+# Path 2: parent = UP, condition = election, collection = "PARTY_A"
+#   components: (btc_price, "UP"), (election, "PARTY_A")
 
-# Commutativity: oc_AB == oc_BA
-# This holds because EC point addition is commutative:
-#   P_election_A + P_btc_UP = P_btc_UP + P_election_A
+# Both paths name the same set of components, so both give
+#   nested_collection_id = x_only(P_election_A + P_btc_UP)
+id_of_PARTY_A∧UP: bf87fef713fc73328fdf8ab69bef529c3c7d7c050f38b5f4ee8f81e3f7799b53
+
+# Three components (depth 3): every order of adding the components gives
+#   x_only(P_1 + P_2 + P_3)
+# because the sum is over the root points.
+third_condition_id: 8264d7b0373740ef0b372e4801c6c63b9228253f263d98bc51001d94757240a4
+id_of_HI:           dcec1d1a312f6d3353b59d711d6e80f3222c5f37f823208892c505deafe7d03f
+id_of_PARTY_A∧UP∧HI: 18d7c1e98c35b48b38a04345ff9b276ef6997a8f68f03e7d0b857e4fd4b86b7d
+
+# P_election_A + P_btc_UP has odd y. Adding P_HI to lift_x of id_of_PARTY_A∧UP
+# therefore gives another value. It is NOT the ID of PARTY_A∧UP∧HI.
+wrong_id_from_lift_x: d75bc43ba77dcc84f2b80915247200445ce3d123da059bc8bbe98672c8b71604
+
+# Keyset IDs. Keys, unit ("sat"), input_fee_ppk (100) and final_expiry (2059210353) of
+# Vector 1 of the NUT-02 version 2 test vectors:
+regular_keyset_id: 015ba18a8adcd02e715a58358eb618da4a4b3791151a4bee5e968bb88406ccf76a
+
+# Root keyset of PARTY_A (NUT-CTF): the base preimage followed by
+#   "|condition_id:" + election_condition_id + "|outcome_collection_id:" + id_of_PARTY_A
+root_keyset_id:    01064c53ecb3e8252625d014bc3e90d1c10068e759824c5f5ba18203cb410fbe60
+
+# Nested keyset of PARTY_A∧UP: the base preimage followed by one pair for
+# each component, in ascending order of the condition ID. Each pair has the
+# root collection ID of its component, not the nested collection ID:
+#   "|condition_id:" + election_condition_id  + "|outcome_collection_id:" + id_of_PARTY_A
+#   "|condition_id:" + btc_price_condition_id + "|outcome_collection_id:" + id_of_UP
+nested_keyset_id:  0133e86dc1b9b89186b867fac8dd0c5481274c900c0f5f85103d77fc21619312b9
 ```
 
-### Test 31: Nested parent collection rejected
+### Test 31: Parent collection of the same condition rejected
 
 ```shell
 # Step 1a: Register root election condition (POST /v1/conditions)
@@ -620,48 +649,114 @@ root_condition_response: {
   }
 }
 
-# Nested/combinatorial construction is out of scope for this version.
-convert_request: {
-  "condition_id": "<election_condition_id>",
+# The parent collection MUST belong to another condition. A registration of
+# the election condition under one of its own collections is rejected.
+nested_registration_request: {
+  "threshold": 1,
+  "announcements": ["<hex_encoded_tlv>"],
+  "collateral": "sat",
   "parent_collection_id": "<x_only_pubkey_of_PARTY_A>"
 }
 
-error_code: 13041
+error_code: 13051
 ```
 
-### Test 32: Nested condition split rejected
+### Test 32: Nested split (joint convert)
 
 ```shell
-# Non-zero parent_collection_id is reserved for future nested support.
-request_json:       {
-  "condition_id": "<btc_price_condition_id>",
-  "parent_collection_id": "<x_only_pubkey_of_PARTY_A>",
-  "inputs": {"*": [{"amount": 100, "id": "009a1f293253e41e", "secret": "secret", "C": "02..."}]},
-  "outputs": {"UP": [{"amount": 99, "id": "00cc33dd44ee55ff", "B_": "03..."}]}
+# Step 1: Create the nested keysets (POST /v1/conditions with
+# parent_collection_id). The body repeats the registration of the BTC price
+# condition, which is already registered.
+nested_registration_request: {
+  "threshold": 1,
+  "announcements": ["<btc_price_announcement_tlv>"],
+  "collateral": "sat",
+  "parent_collection_id": "<x_only_pubkey_of_PARTY_A>"
 }
 
-error_code:         13041
+nested_registration_response: {
+  "condition_id": "<btc_price_condition_id>",
+  "keysets": {
+    "UP": "00cc33dd44ee55ff",
+    "DOWN": "00dd44ee55ff6600"
+  }
+}
+
+# Step 2: Joint convert over the two conditions. condition_ids is in
+# ascending byte order. The map keys are collection IDs.
+# Split 100 PARTY_A tokens. Fee F = 1 is paid in plain ecash under "*",
+# because PARTY_A does not cover the joint outcomes of PARTY_B.
+request_json:       {
+  "condition_ids": ["<election_condition_id>", "<btc_price_condition_id>"],
+  "inputs": {
+    "*": [{"amount": 1, "id": "009a1f293253e41e", "secret": "fee_secret", "C": "02..."}],
+    "<id_of_PARTY_A>": [{"amount": 100, "id": "00aa11bb22cc33dd", "secret": "secret", "C": "02..."}]
+  },
+  "outputs": {
+    "<id_of_PARTY_A∧UP>": [{"amount": 100, "id": "00cc33dd44ee55ff", "B_": "03..."}],
+    "<id_of_PARTY_A∧DOWN>": [{"amount": 100, "id": "00dd44ee55ff6600", "B_": "03..."}]
+  }
+}
+
+# Joint outcomes: (PARTY_A, UP), (PARTY_A, DOWN), (PARTY_B, UP), (PARTY_B, DOWN)
+# in  = 101, 101, 1, 1
+# out = 100, 100, 0, 0  = in − F on every joint outcome
+# Result: 100 PARTY_A∧UP and 100 PARTY_A∧DOWN
 ```
 
-### Test 33: Nested condition merge rejected
+### Test 33: Two-level split and nested merge (joint convert)
 
 ```shell
+# Two-level split: plain ecash to nested tokens in one request. F = 1.
 request_json:       {
+  "condition_ids": ["<election_condition_id>", "<btc_price_condition_id>"],
+  "inputs": {"*": [{"amount": 100, "id": "009a1f293253e41e", "secret": "secret", "C": "02..."}]},
+  "outputs": {
+    "<id_of_PARTY_A∧UP>": [{"amount": 99, "id": "00cc33dd44ee55ff", "B_": "03..."}],
+    "<id_of_PARTY_A∧DOWN>": [{"amount": 99, "id": "00dd44ee55ff6600", "B_": "03..."}],
+    "<id_of_PARTY_B>": [{"amount": 99, "id": "00bb22cc33dd44ee", "B_": "03..."}]
+  }
+}
+
+# in = 100 and out = 99 on every joint outcome.
+
+# Nested merge. F = 1 under "*".
+request_json:       {
+  "condition_ids": ["<election_condition_id>", "<btc_price_condition_id>"],
+  "inputs": {
+    "*": [{"amount": 1, "id": "009a1f293253e41e", "secret": "fee_secret", "C": "02..."}],
+    "<id_of_PARTY_A∧UP>": [{"amount": 100, "id": "00cc33dd44ee55ff", "secret": "up_secret_1", "C": "02..."}],
+    "<id_of_PARTY_A∧DOWN>": [{"amount": 100, "id": "00dd44ee55ff6600", "secret": "down_secret_1", "C": "02..."}]
+  },
+  "outputs": {"<id_of_PARTY_A>": [{"amount": 100, "id": "00aa11bb22cc33dd", "B_": "03..."}]}
+}
+
+# in  = 101, 101, 1, 1
+# out = 100, 100, 0, 0
+# Result: 100 PARTY_A root tokens
+
+# A nested keyset is rejected in a convert on one condition.
+invalid_request:    {
   "condition_id": "<btc_price_condition_id>",
-  "parent_collection_id": "<x_only_pubkey_of_PARTY_A>",
-  "inputs": {"UP": [{"amount": 100, "id": "00cc33dd44ee55ff", "secret": "up_secret_1", "C": "02..."}]},
+  "inputs": {
+    "UP": [{"amount": 100, "id": "00cc33dd44ee55ff", "secret": "up_secret_1", "C": "02..."}],
+    "DOWN": [{"amount": 100, "id": "00dd44ee55ff6600", "secret": "down_secret_1", "C": "02..."}]
+  },
   "outputs": {"*": [{"amount": 99, "id": "009a1f293253e41e", "B_": "03..."}]}
 }
-
 error_code:         13041
 ```
 
-### Test 34: Maximum depth unsupported
+### Test 34: More conditions than max_depth rejected
 
 ```shell
-# This version has no max_depth setting; all non-root parent_collection_id values are rejected.
-error_code:         13041
-error_message:      "Convert payoff/fee violation"
+# The mint advertises max_depth = 2.
+request_json:       {
+  "condition_ids": ["<election_condition_id>", "<btc_price_condition_id>", "<third_condition_id>"]
+}
+
+error_code:         13051
+error_message:      "Invalid parent collection or depth"
 ```
 
 ## Complete Flow Example
