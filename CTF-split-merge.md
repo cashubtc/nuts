@@ -376,7 +376,7 @@ Check of the nested split: `in` is 101 on `(PARTY_A, HI)` and `(PARTY_A, LO)`, a
 
 ### Issuance Invariant
 
-Every conditional token, by any issuance path, MUST be backed by locked collateral at least equal to its face amount. `split`/`convert` satisfy this; a face-value [NUT-04][04] mint into a conditional keyset would too. Sub-face or market-priced issuance into a conditional keyset is forbidden — that is a trading operation, not minting, and would break solvency.
+Every conditional token, by any issuance path, MUST be backed by locked collateral at least equal to its face amount. A convert satisfies this. A [NUT-04][04] mint quote pays for collateral only: the mint MUST reject a [NUT-04][04] request with an output in a conditional keyset, root or nested (error 13017). Sub-face or market-priced issuance into a conditional keyset is forbidden — that is a trading operation, not minting, and would break solvency.
 
 ## Full-Set and Reserved Key Rules
 
