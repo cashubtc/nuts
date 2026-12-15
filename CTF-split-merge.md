@@ -254,7 +254,7 @@ Nested keysets are created by `POST /v1/conditions` ([NUT-CTF][CTF]) with a `par
 ```
 
 - `threshold`, `announcements`, `collateral`: The values of the condition's registration. A numeric condition also repeats the fields of [NUT-CTF-numeric][CTF-numeric]. `tags` are ignored.
-- `parent_collection_id`: The `outcome_collection_id` of a collection that has a keyset at this mint. It is a root collection or a nested collection.
+- `parent_collection_id`: The `outcome_collection_id` of a collection that has a keyset at this mint, as 64 lowercase hexadecimal characters. It is a root collection or a nested collection.
 - `outcome_collections` (optional): Canonical collections of the condition. If omitted, every collection of the condition that has a root keyset.
 - `fee`, `outputs`: As in a registration.
 
@@ -416,7 +416,7 @@ The [NUT-06][06] `MintMethodSetting`:
 ```
 
 - `supported`: Boolean indicating support for the convert operation.
-- `max_depth` (optional): The largest depth of a collection that the mint supports, and the largest number of conditions in a [joint convert](#joint-convert). Default: `1`, which means no nested collections and no joint convert (error 13051). `2` allows collections of two components.
+- `max_depth` (optional): The largest depth of a collection that the mint supports, and the largest number of conditions in a [joint convert](#joint-convert). An integer from 1 to 255. Default: `1`, which means no nested collections and no joint convert (error 13051). `2` allows collections of two components.
 
 For a complete end-to-end example including registration, convert, trading, and redemption, see the [supplementary material](suppl/CTF-split-merge.md).
 
