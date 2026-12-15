@@ -2559,14 +2559,14 @@
 <div class="codehilite"><pre><span></span><code>msg = secret_0 || C_0 || ... || secret_n || C_n || amount_0 || B_0 || ... || amount_m || B_m
 </code></pre></div>
 
-<p>Here, <code>||</code> denotes string concatenation. The <code>C</code> of each input and <code>B_</code> of each output are <strong>hex strings</strong> and <code>amount</code> is a UTF-8-encoded string.</p>
+<p>Here, <code>||</code> denotes string concatenation. The <code>C</code> of each input and <code>B_</code> of each output are <strong>lowercase hex strings</strong> and <code>amount</code> is a UTF-8-encoded string.</p>
 <h5 id="aggregation-for-melt">Aggregation for <code>melt</code><a class="headerlink" href="#aggregation-for-melt" title="Permanent link">&para;</a></h5>
 <p>For a melt transaction, the message to sign is composed of all the inputs, the quote ID being paid, and the <a href="../08/">NUT-08</a> blank <code>outputs</code>.</p>
 <p>If a melt transaction has <code>n</code> inputs, <code>m</code> blank outputs, and a quote ID <code>quote_id</code>, the message to sign becomes:</p>
 <div class="codehilite"><pre><span></span><code>msg = secret_0 || C_0 || ... || secret_n || C_n || amount_0 || B_0 || ... || amount_m || B_m || quote_id
 </code></pre></div>
 
-<p>Here, <code>||</code> denotes string concatenation. The <code>C</code> of each input and <code>B_</code> of each output are <strong>hex strings</strong> and <code>amount</code> is a UTF-8-encoded string.</p>
+<p>Here, <code>||</code> denotes string concatenation. The <code>C</code> of each input and <code>B_</code> of each output are <strong>lowercase hex strings</strong> and <code>amount</code> is a UTF-8-encoded string.</p>
 <h2 id="locktime-tag">Locktime Tag<a class="headerlink" href="#locktime-tag" title="Permanent link">&para;</a></h2>
 <p>The <code>locktime</code> tag signals which set of locking rules the mint should apply. There are three possible states the <code>locktime</code> tag can represent:</p>
 <h3 id="permanent-lock">Permanent Lock<a class="headerlink" href="#permanent-lock" title="Permanent link">&para;</a></h3>
