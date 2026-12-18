@@ -71,7 +71,7 @@ D = SHA256("cashu-att-pay-v1" || k || SHA256(secret_1) || ... || SHA256(secret_n
 
 ## Payment
 
-The payer builds the `PaymentRequestPayload` of [NUT-18][18] from unlocked proofs. Proofs from pre-v3 keysets **MUST** carry their [NUT-12][12] `dleq`. It adds an `att` member that holds the evidence:
+The payer builds the `PaymentRequestPayload` of [NUT-18][18] from unlocked proofs. Proofs from v3 keysets **MUST** be bearer proofs on a bare key: their [spend info](00.md#spend-info) carries the bearer private key and no other member, and the secret is that key's public key, untweaked. The spend info names this private key `k` too; it is unrelated to the request key `k` of this NUT. Proofs from pre-v3 keysets **MUST** carry their [NUT-12][12] `dleq`. It adds an `att` member that holds the evidence:
 
 ```json
 {
@@ -108,8 +108,11 @@ A payment whose envelope never reaches the receiver, or reaches it after the pri
 
 The receiver decrypts `c` with the conversation key of the private key of `k` and the x-coordinate of `E`. It **MUST** reject the payment, and discard the proofs, unless without network access:
 
-1. every proof is from a mint in `m` and its mint signature verifies against cached keys, and
-2. none of the secrets has been received before.
+1. every proof is from a mint in `m` and its mint signature verifies against cached keys,
+2. every proof on a v3 keyset passes [receive-time verification](00.md#receive-time-verification) with spend info that carries the bearer private key and none of `E`, `K`, `tree` or `u`, and
+3. no secret occurs twice in the payload, and none has been received before.
+
+The receiver does not swap on receive, so the second check is never implicit: it compares the public key of the bearer private key with the secret as 33-byte compressed encodings, as specified there. A proof that carries any other spend info is not a bearer proof, even if the receiver could spend it: a disclosed tree can hold a path that lets the payer take the proof back.
 
 A payment that passes is the receiver's: it keeps the proofs and **SHOULD** swap them as soon as it can reach the mint. Until then it is in one of two states:
 
