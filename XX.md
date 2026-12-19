@@ -14,32 +14,57 @@ Today a wallet must name its ecash to follow it: both `POST /v1/checkstate` ([NU
 
 [NUT-17][17] calls the identifiers of a subscription `filters`, and it calls a subscription class a `kind`. Here a filter is a bitmap that the mint publishes, and a `kind` is a class of object. Each kind has its own sequence of blocks, and a wallet gets only the kinds that it follows.
 
+The terms of this NUT:
+
+| Term       | Meaning                                                                  |
+| ---------- | ------------------------------------------------------------------------ |
+| element    | the 32-byte hash of a kind, an object identifier and a state             |
+| block      | one Bloom bitmap over the elements of one kind                           |
+| open block | the last block of a sequence, which still takes insertions               |
+| height     | the index of a block in its sequence, from `0`                           |
+| segment    | a run of consecutive blocks of one sequence, served as one file          |
+| sequence   | every block of one kind, in order                                        |
+| occupancy  | the part of the bits of a bitmap that are set                            |
+| baseline   | the last moment at which the mint told the wallet the state of an object |
+
 ## Specifications
+
+### Encoding
+
+Every preimage of this NUT is one text string, and each hash is over the UTF-8 bytes of that string. A colon joins the fields:
+
+- `utf8(s)` is the UTF-8 bytes of the string `s`.
+- `hex(x)` is the lowercase hex text of the bytes `x`.
+- An integer is canonical decimal text. It holds no leading zero, no sign and no separator.
+- A point and a digest are `hex`, which is the form that the wire already carries ([NUT-00][00]).
+- A field **MUST NOT** hold a colon, so the only colon in a preimage is the one that joins two fields.
+- A field can be empty, and the colon before it stays.
+
+A wallet therefore builds a string and hashes it. It decodes no hex, and it packs no integer into bytes.
 
 ### Elements
 
 An element is the hash of a kind, an object identifier and a state:
 
 ```
-E = SHA256(DOMAIN_SEPARATOR || len32(kind) || kind || len32(id) || id || len32(state) || state)
+E = SHA256(utf8(DOMAIN_SEPARATOR ":" kind ":" id ":" state))
 ```
 
 Where:
 
-- `DOMAIN_SEPARATOR` is the constant byte string `b"Cashu_StateFilter_v1"` as raw ASCII bytes. This field has no length prefix.
-- `len32(x)` is the byte length of `x` as a 32-bit unsigned integer in big-endian format
-- `kind` is one of the UTF-8 encoded strings in the table below
+- `DOMAIN_SEPARATOR` is the constant text `Cashu_StateFilter_v1`
+- `kind` is one of the strings in the table below
 - `id` is the identifier of the object, and depends on `kind`
 - `state` is the new state of the object, and depends on `kind`
 
-| `kind`            | `id`                             | `state`                               |
-| ----------------- | -------------------------------- | ------------------------------------- |
-| `proof_state`     | the compressed point `Y`         | `"UNSPENT"`, `"PENDING"` or `"SPENT"` |
-| `mint_quote`      | the mint quote ID, UTF-8 encoded | the empty string                      |
-| `melt_quote`      | the melt quote ID, UTF-8 encoded | `"UNPAID"`, `"PENDING"` or `"PAID"`   |
-| `blind_signature` | the compressed point `B_`        | the empty string                      |
+| `kind`            | `id`                        | `state`                               |
+| ----------------- | --------------------------- | ------------------------------------- |
+| `proof_state`     | `hex` of the point `Y`      | `"UNSPENT"`, `"PENDING"` or `"SPENT"` |
+| `mint_quote`      | the mint quote ID           | the empty string                      |
+| `melt_quote`      | the melt quote ID           | `"UNPAID"`, `"PENDING"` or `"PAID"`   |
+| `blind_signature` | `hex` of the point `B_`     | the empty string                      |
 
-A wallet takes `Y` as [NUT-07][07] defines it: `hash_to_curve_G1` over the secret bytes on a v3 keyset, which gives 48 bytes, and `hash_to_curve` on a pre-v3 one, which gives 33 ([NUT-00][00]).
+A wallet takes `Y` as [NUT-07][07] defines it: `hash_to_curve_G1` over the secret bytes on a v3 keyset, which gives 48 bytes, and `hash_to_curve` on a pre-v3 one, which gives 33 ([NUT-00][00]). The element takes the hex of the compressed encoding, with its prefix byte, exactly as [NUT-07][07] carries it, which is 96 characters on a v3 keyset and 66 on a pre-v3 one. `B_` takes the same form.
 
 A kind names the operation, and not the payment method. BOLT11 ([NUT-23][23]), BOLT12 ([NUT-25][25]) and onchain ([NUT-30][30]) share the melt state enum of [NUT-05][05], no mint quote carries a state enum in any method, and a quote ID is unique across the mint ([NUT-04][04]) and not per method. One sequence therefore covers every payment method of its kind. A split by method would show which method a wallet follows, and this NUT does not allow one.
 
@@ -50,17 +75,19 @@ The element includes `state`, so a match names the state that the candidate enco
 A mint that advertises a kind **MUST** insert one element for each event in the table below. Apart from the elements that the [Padding](#padding) section allows, it **MUST NOT** insert an element for any other event of that kind.
 
 | `kind`            | Insertion event                                                                                                                                                                                                                |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `proof_state`     | A proof that already exists changes into the state that the element encodes. The mint does not insert the first `UNSPENT` state, because issuance creates it. The mint does insert a change back to `UNSPENT` after `PENDING`. |
 | `mint_quote`      | A mint quote changes after the mint creates it. The mint does not insert the creation on its own.                                                                                                                              |
 | `melt_quote`      | A melt quote changes into the state that the element encodes, after the mint creates it. The mint does not insert the first state at creation.                                                                                 |
-| `blind_signature` | The mint stored the blind signature durably, and `POST /v1/restore` ([NUT-09][09]) can return it.                                                                                                                               |
+| `blind_signature` | The mint stored the blind signature durably, and `POST /v1/restore` ([NUT-09][09]) can return it.                                                                                                                              |
+
+A proof that the mint spends in one operation takes one insertion, for `SPENT`. Issuance made the `UNSPENT` state of that proof, so no element covers it.
 
 A `mint_quote` element carries the empty string as its state, so the mint inserts the same `E` again at each change of that quote. A wallet that matches one learns only that the quote changed, and it **MUST** then get `GET /v1/mint/quote/{method}/{quote_id}` to learn the current state.
 
 A mint **MUST** commit a state change or a signature durably before it shows the element for that change in any block. After a crash, a published element **MUST NOT** refer to an object that the authoritative endpoint cannot report yet.
 
-A mint **MUST** hash the quote ID in the exact form that it returned to the wallet. An implementation **MUST NOT** change the case of the ID, and **MUST NOT** remove its hyphens. A published filter lets an attacker test a quote ID that the attacker guessed. A mint that publishes filters for a quote kind therefore **MUST** make the quote IDs of that kind as [NUT-04][04] recommends: UUIDv7, with all 74 variable bits from a CSPRNG. The mint **MUST NOT** advertise a quote kind that makes its IDs in another way.
+A mint **MUST** hash the quote ID in the exact form that it returned to the wallet. An implementation **MUST NOT** change the case of the ID, and **MUST NOT** remove its hyphens. A UUIDv7 holds no colon, so a quote ID of the form below meets the colon rule above. A published filter lets an attacker test a quote ID that the attacker guessed. A mint that publishes filters for a quote kind therefore **MUST** make the quote IDs of that kind as [NUT-04][04] recommends: UUIDv7, with all 74 variable bits from a CSPRNG. The mint **MUST NOT** advertise a quote kind that makes its IDs in another way. A mint whose quote IDs come from another scheme therefore cannot advertise that kind before it changes the scheme, and this NUT gives it no way to cover the quotes of the old scheme.
 
 A `blind_signature` element carries no state, because issuance is one event and not an enum, and no amount, because an amount would disclose a value. Only the wallet that made `B_` can compute a candidate for this kind, because `B_ = Y + rG` needs the blinding factor and the secret.
 
@@ -79,19 +106,19 @@ A mint quote that takes two payments inside one block is the same case. Both cha
 
 A wallet that matched an object therefore gets the authoritative endpoint for each later change that it must know: `POST /v1/checkstate` ([NUT-07][07]) for a proof, and the quote endpoint for a quote.
 
-A terminal state keeps its value. `SPENT` does not return to another state, so a `SPENT` match stays true about that proof for the whole life of the proof. It stays probabilistic, and the rules of the match procedure below apply to it.
+A terminal state keeps its value. A mint **MUST NOT** move a proof out of `SPENT`, and it **MUST NOT** move a melt quote out of `PAID`. A `SPENT` match therefore stays true about that proof for the whole life of the proof. It stays probabilistic, and the rules of the match procedure below apply to it.
 
 ### Positions
 
 An element sets up to 16 bits in a bitmap of `size` bytes, which is `size * 8` bits. Its positions are the 16 words of two SHA-256 digests:
 
 ```
-W   = SHA256(E || u32be(0)) || SHA256(E || u32be(1))
+W   = SHA256(utf8(hex(E) ":0")) || SHA256(utf8(hex(E) ":1"))
 w_i = the i-th 32-bit big-endian word of W, for i from 0 to 15
 p_i = w_i >> (32 - b)
 ```
 
-Where `u32be(j)` is the index of the digest, `0` or `1`, as a 32-bit unsigned integer in big-endian format, and `b` is the exponent of the bitmap: `size * 8` is `2^b`. A wallet derives `b` from `size`, and `b` appears in no field that the mint publishes.
+Where `0` and `1` are the index of the digest, and `b` is the exponent of the bitmap: `size * 8` is `2^b`. A wallet derives `b` from `size`, and `b` appears in no field that the mint publishes. The size rule below holds `size * 8` between `2^8` and `2^26`, so `b` is between 8 and 26, and the shift of `32 - b` is always defined.
 
 Position `p` is bit `0x80 >> (p & 7)` of byte `p >> 3` of the bitmap. Position `0` is therefore the most significant bit of byte `0`.
 
@@ -111,33 +138,35 @@ A mint **MUST** seal a block when `count` reaches the insertion capacity for its
 C(size) = floor(size * 693147 / 2000000)
 ```
 
-The integer constant approximates ln(2). A mint **MUST** use the integer formula above, with an intermediate value of at least 64 bits. `C(size)` is the count at which about one half of the bits are set. A bitmap of any other length has no position derivation, so a wallet **MUST** reject a `size` that is not one of the 19 values in the table. The count includes every repeated insertion and every padding element. A block seals at its capacity, and not at a time. A sequence with no insertions does not rotate, and its open block stays open.
+The integer constant approximates ln(2)/2, which is the number of insertions for each byte at which 16 probes set one half of the bits. A mint **MUST** use the integer formula above, with an intermediate value of at least 64 bits. `C(size)` is the count at which about one half of the bits are set. A bitmap of any other length has no position derivation, so a wallet **MUST** reject a `size` that is not one of the 19 values in the table. The count includes every repeated insertion and every padding element. A block seals at its capacity, and not at a time. A sequence with no insertions does not rotate, and its open block stays open.
 
-| Bitmap `size` | | Insertion capacity |
-|---:|---|---:|
-| 32 |  | 11 |
-| 64 |  | 22 |
-| 128 |  | 44 |
-| 256 |  | 88 |
-| 512 |  | 177 |
-| 1,024 | 1 KiB | 354 |
-| 2,048 | 2 KiB | 709 |
-| 4,096 | 4 KiB | 1,419 |
-| 8,192 | 8 KiB | 2,839 |
-| 16,384 | 16 KiB | 5,678 |
-| 32,768 | 32 KiB | 11,356 |
-| 65,536 | 64 KiB | 22,713 |
-| 131,072 | 128 KiB | 45,426 |
-| 262,144 | 256 KiB | 90,852 |
-| 524,288 | 512 KiB | 181,704 |
-| 1,048,576 | 1 MiB | 363,408 |
-| 2,097,152 | 2 MiB | 726,817 |
-| 4,194,304 | 4 MiB | 1,453,634 |
-| 8,388,608 | 8 MiB | 2,907,269 |
+| Bitmap `size` |         | Insertion capacity |
+| ------------: | ------- | -----------------: |
+|            32 |         |                 11 |
+|            64 |         |                 22 |
+|           128 |         |                 44 |
+|           256 |         |                 88 |
+|           512 |         |                177 |
+|         1,024 | 1 KiB   |                354 |
+|         2,048 | 2 KiB   |                709 |
+|         4,096 | 4 KiB   |              1,419 |
+|         8,192 | 8 KiB   |              2,839 |
+|        16,384 | 16 KiB  |              5,678 |
+|        32,768 | 32 KiB  |             11,356 |
+|        65,536 | 64 KiB  |             22,713 |
+|       131,072 | 128 KiB |             45,426 |
+|       262,144 | 256 KiB |             90,852 |
+|       524,288 | 512 KiB |            181,704 |
+|     1,048,576 | 1 MiB   |            363,408 |
+|     2,097,152 | 2 MiB   |            726,817 |
+|     4,194,304 | 4 MiB   |          1,453,634 |
+|     8,388,608 | 8 MiB   |          2,907,269 |
+
+A kind with little traffic therefore keeps its open block for a long time. A wallet that needs a verified negative answer for a height in that block waits for the block to seal, and it uses [NUT-07][07] or the quote endpoint when it cannot wait. A rule that sealed a block on a clock would date that block, so this NUT has no such rule.
 
 A mint chooses `size` from the insertions that it expects for one kind, and not from a clock. It takes the smallest permitted size whose capacity holds the number of insertions that it wants in one block. The capacity divided by the rate of that kind estimates the time from the start of a block to its seal. That estimate is an observation about one mint, and no rule in this NUT reads a clock. No size holds more than `C(8388608)`, so a mint above that rate plans for more than one block. [NUT-XX-SUPPL][suppl] holds the worked rates.
 
-A wallet computes the 16 words one time for each candidate, and it takes the top `b` bits of each word for each size that it tests. It stops at the first clear bit, so an absent candidate costs about two byte reads in each bitmap. The chance of a false match follows the occupancy of the bitmap that the wallet holds, which the wallet takes from the popcount of that bitmap, and not from the expectation for `C(size)`. A sealed block sits near one half, where about one test in 65,536 matches a candidate that the block does not hold. A wallet that tests many blocks accumulates that chance, and [NUT-XX-SUPPL][suppl] holds the numbers.
+A wallet computes the 16 words one time for each candidate. Two segments of one sequence can take different sizes, so the wallet takes the top `b` bits of each word again for the `size` of each segment that it tests, and not for each block. It stops at the first clear bit, so an absent candidate costs about two byte reads in each bitmap. The chance of a false match follows the occupancy of the bitmap that the wallet holds, which the wallet takes from the popcount of that bitmap, and not from the expectation for `C(size)`. A sealed block sits near one half, where about one test in 65,536 matches a candidate that the block does not hold. A wallet that tests many blocks accumulates that chance, and [NUT-XX-SUPPL][suppl] holds the numbers.
 
 #### Padding
 
@@ -173,7 +202,7 @@ These rules hold through a recovery:
 - A sealed block **MUST NOT** change.
 - A mint **MAY** insert an element that it inserted before.
 - A duplicate insertion counts toward `C(size)`, in the same way as any other insertion.
-- A mint **MUST NOT** present a height as sealed before `count` for that height reaches `C(size)`.
+- A mint **MUST NOT** present a height as sealed before `count` for that height reaches `C(size)`. [Two seals](#two-seals) gives what a wallet sees of each seal.
 
 A mint that does not know where it stopped therefore replays more of its backlog than it needs. A duplicate sets no new bit, so the bitmap and the digest stay the same. The mint publishes no `count`, so no wallet can name one insertion as a duplicate. The duplicates are still visible in the sequence: each one uses capacity, so the block seals earlier and the sequence holds more blocks for the same events. The lower number of distinct elements also lowers the occupancy at the seal, and that lowers the probability of a false match.
 
@@ -194,7 +223,7 @@ A sequence is the set of blocks for one kind, in order. Each sequence numbers it
 - Sealed segments **MUST** keep the `kind` and the heights of their publication.
 - A mint **MUST NOT** restart a kind at height `0` and present it as a continuation of the earlier sequence.
 
-A wallet that still holds blocks of the old sequence can detect a restart: the heights in the index of the mint no longer reach the heights that the wallet holds, and a segment that the wallet kept returns different bytes, which the availability rule below does not allow for a sealed segment.
+A wallet that still holds blocks of the old sequence can detect a restart: the heights in the index of the mint no longer reach the heights that the wallet holds, and a segment that the wallet kept returns different bytes, which the availability rule below does not allow for a sealed segment. A wallet that kept no block of the old sequence sees a shorter sequence and nothing more. A wallet that detects a restart **MUST** discard every block that it holds for that kind, and read the sequence again from height `0`.
 
 ### Segments
 
@@ -237,7 +266,7 @@ Where a `SegmentEntry` is:
 Where:
 
 - `kind` is the kind that the wallet asked about.
-- `open_interval` is the number of seconds between two refreshes of the newest body. It is `null` when the mint does not publish an open block.
+- `open_interval` is the number of seconds between two refreshes of the newest body. A mint **SHOULD** refresh that body no more often than this value, and a wallet **SHOULD NOT** poll faster. It is `null` when the mint does not publish an open block.
 - `size` is the byte length of one block of the segment. The byte offset of block `i` in the body is `i * size`.
 - `url` is where the body of the segment is.
 - `offsets` holds the Unix timestamp at which each block of the segment opened, in order. Its length is the number of blocks in the segment.
@@ -248,21 +277,31 @@ Segments are numbered from `0` in each sequence, and the position of an entry in
 
 The rules:
 
-- `segments` **MUST** hold at least one entry, and the entries **MUST** be in segment order.
+- `segments` **MUST** hold one entry for each segment that the mint serves, in segment order. It is empty only when the mint serves no block of that kind yet.
 - `size` **MUST** be one of the 19 values of the capacity table, and every block of the segment takes that length.
 - `offsets` **MUST** hold at least one timestamp, and each one **MUST** be equal to or greater than the one before it. The last timestamp of a segment **MUST** be equal to or less than the first timestamp of the next segment.
-- The last entry is the segment that is still filling, and its last block is the open block. It **MUST NOT** hold `digest` or `signature`, because its body still changes.
-- Every other entry **MUST** hold `digest` and `signature`.
-- A mint **MUST** return `40001` for a `from_segment` above the index of the newest segment.
+- An entry **MUST** hold `digest` and `signature` when its segment sealed, and it **MUST NOT** hold either field before that.
+- The newest segment is never sealed, so its entry carries neither field. This holds when the mint withholds the open block too, because that block joins its segment at the seal.
+- A mint **MUST** return `40001` for a `from_segment` above the index of the newest segment that it serves. A mint that serves no segment answers a `from_segment` of `0` with an empty array.
 - A mint that answers a `from_segment` **MUST** start the response at that segment, and it **MUST NOT** cut one, because a wallet checks one `digest` over a whole body.
 
 A mint **MUST NOT** change the `size` or any published timestamp of `offsets` for a segment that it published. `offsets` grows while the segment is the newest one, and a mint **MUST NOT** shorten it, and **MUST NOT** extend it after the segment seals.
 
-`offsets` and the body always agree in length, so a mint publishes only the blocks that it serves. A mint that does not publish an open block therefore lists the newest segment with its sealed blocks only, and the open block appears in `offsets` when it seals. A mint whose newest segment has no sealed block yet leaves that entry out.
+`offsets` and the body always agree in length, so a mint publishes only the blocks that it serves. A mint that does not publish an open block therefore lists the newest segment with its sealed blocks only, and the open block appears in `offsets` when it seals. A mint that publishes no open block and whose newest segment holds no sealed block yet leaves that entry out, so `segments` is empty while the first block of the first segment fills. A mint that advertises a kind **MUST** still answer `GET /v1/filters/info/{kind}` in that case, with `open_interval` of `null` and an empty array.
 
 A mint chooses how many blocks a segment holds, and two segments of one sequence need not hold the same number. A segment seals when the open block inside it seals and the segment holds that number of blocks. The mint then opens the next segment. The seal of a block follows the capacity rule above, and the seal of a segment follows the choice of the mint, so a larger segment makes fewer requests and an older newest signature.
 
-`from_segment` discloses the index of the last segment that the wallet holds, which is about the time of its last sync. It discloses nothing about the objects that the wallet follows, and it says nothing about where inside that segment the wallet stopped.
+`from_segment` discloses the index of the last segment that the wallet holds. That index is a weak signal about the time of its last sync, because the rate at which segments seal follows the traffic of the mint and the size that the mint chose. It discloses nothing about the objects that the wallet follows, and it says nothing about where inside that segment the wallet stopped.
+
+#### Two seals
+
+A block seals and a segment seals. The two events are not the same, and a wallet sees them in different places:
+
+- A block seals when its `count` reaches `C(size)`. Nothing else seals it. The mint publishes no `count`, so a wallet sees that seal only when the next block appears in `offsets`.
+- A segment seals when its last block seals and the segment holds the number of blocks that the mint chose for it. A wallet sees that seal when the entry of the segment gains a `digest` and a `signature`.
+- A segment therefore cannot seal while its last block is open, and a mint **MUST NOT** publish a `digest` or a `signature` for such a segment.
+
+A bitmap does not show whether its block sealed. The index is the one source for that, so a wallet **MUST** read the sealed state of a block from the index.
 
 #### Segment bodies
 
@@ -276,7 +315,7 @@ The mint responds with `application/octet-stream`. The body is the bitmaps of th
 
 - The body length **MUST** be `size` multiplied by the length of `offsets`. A wallet **MUST** reject a body of any other length, and treat that segment as one that it does not hold.
 - A wallet **MUST** reject a body whose SHA-256 is not the `digest` of that entry, and treat that segment as one that it does not hold.
-- A wallet **MUST** hold the whole body of a sealed segment before it reads the absence of a match in any block of that segment, because the `digest` covers the body and not a part of it. A wallet **MAY** range a sealed body for a read that it does not act on, and it **MUST** then treat those bytes as unverified until it holds the whole body.
+- A wallet **MUST** hold the whole body of a sealed segment before it reads the absence of a match in any block of that segment, because the `digest` covers the body and not a part of it. A wallet **MAY** range a sealed body to size a download or to show its progress, and it **MUST** then treat those bytes as unverified until it holds the whole body.
 
 The index gives the length of every body, so a client learns the cost of a segment before it asks for the bytes and it needs no `HEAD` request.
 
@@ -291,32 +330,24 @@ A sealed segment never changes, so the mint signs it one time, and a wallet can 
 A mint that supports this NUT **MUST** publish `pubkey` in [NUT-06][06]. The scheme is BIP-340 over secp256k1, as the signing rule of [NUT-00][00] uses. A wallet verifies against the 32-byte x-only form of `pubkey`, which is that 33-byte compressed point without its prefix byte. The mint signs:
 
 ```
-offsets_digest = SHA256(u64be(offsets[0]) || ... || u64be(offsets[n-1]))
-
-M = SHA256(DOMAIN_SEPARATOR_SEGMENT
-           || len32(kind) || kind
-           || u32be(index)
-           || u32be(size)
-           || u32be(n)
-           || offsets_digest
-           || digest)
+M = SHA256(utf8(DOMAIN_SEPARATOR_SEGMENT ":" kind ":" index ":" size ":" times ":" hex(digest)))
 ```
 
 Where:
 
-- `DOMAIN_SEPARATOR_SEGMENT` is the constant byte string `b"Cashu_StateFilter_Segment_v1"` as raw ASCII bytes. This field has no length prefix.
-- `index` is the index of the segment in its sequence.
-- `n` is the length of `offsets`.
-- `digest` is the SHA-256 of the body of the segment, as raw bytes.
+- `DOMAIN_SEPARATOR_SEGMENT` is the constant text `Cashu_StateFilter_Segment_v1`
+- `index` is the index of the segment in its sequence
+- `times` is every timestamp of `offsets`, in order, as decimal text, with a comma between two of them and no space
+- `digest` is the SHA-256 of the body of the segment
 
-The message carries the label of the segment, and not the bytes alone. Over `digest` alone, a mirror could answer one segment with the body of another, and the wallet would test its candidates against blocks that the body does not hold. `size` and `n` are in `M` for the same reason: they say where each bitmap of the body starts and ends, and a wrong value makes a wallet read the wrong bits. `offsets_digest` binds the times, so a mirror cannot serve the right bytes against wrong timestamps and make a wallet date every match in that segment wrongly.
+The message carries the label of the segment, and not the bytes alone. Over `digest` alone, a mirror could answer one segment with the body of another, and the wallet would test its candidates against blocks that the body does not hold. `size` is in `M` for the same reason: with the number of timestamps it says where each bitmap of the body starts and ends, and a wrong value makes a wallet read the wrong bits. `times` binds the times, so a mirror cannot serve the right bytes against wrong timestamps and make a wallet date every match in that segment wrongly. The length of `offsets` needs no field of its own, because `times` holds one timestamp for each block.
 
 The rules for a wallet:
 
 - A wallet **MUST** check the signature of a segment before it reads the absence of a match in any block of that segment.
 - A wallet that rejects a segment holds no block of it.
 
-The index needs no signature of its own: the one value that a wallet takes from the mint is `pubkey`, from `GET /v1/info` ([NUT-06][06]).
+The index needs no signature of its own: the one value that a wallet takes from the mint is `pubkey`, from `GET /v1/info` ([NUT-06][06]). That `pubkey` carries the authenticity of the rest of the info of the mint, and this NUT does not improve on it.
 
 #### Authenticity and freshness
 
@@ -330,6 +361,10 @@ Each of those answers passes every check above, because each segment in it is a 
 
 From signed segments alone a wallet establishes two things: the bytes of each segment that it holds, and the absence of a match inside the blocks of those segments. It establishes neither that it holds every segment of the sequence, nor that no newer block exists. No signature covers the newest segment, so a wallet that needs a verified answer for a height inside it waits for that segment to seal. A wallet that needs the tip of a sequence gets the index from the mint itself. Before an action that it cannot reverse it uses [NUT-07][07] or the quote endpoint in any case, and that answer comes from the mint and carries its own freshness.
 
+> [!IMPORTANT]
+>
+> No filter answers a question that a wallet must answer before an action that it cannot reverse. A wallet **MUST** use [NUT-07][07] or the quote endpoint for each such action.
+
 #### The newest segment
 
 The newest segment holds the open block as its last bitmap, and every earlier bitmap of it is sealed. Its body grows in place: when the open block seals, `offsets` takes one more timestamp and the body takes one more bitmap. The bytes before the last bitmap do not change.
@@ -338,17 +373,18 @@ When the segment itself seals, nothing moves. Its entry gains a `digest` and a `
 
 Nothing signs the newest segment, so a range costs no verification there. A wallet that holds the first `k` bitmaps asks for bytes from `k * size` onward, and it gets the open block and every block that sealed since its last read. A bitmap does not change once it seals, so that prefix stays good and only the tail moves. A wallet that polls the whole body instead reads every earlier bitmap again at each poll, which grows with the square of the length of the segment.
 
-A wallet that stored a negative answer from the open block, and then moved past that height, never sees the elements that arrive later. The bitmap does not show whether a block is sealed. Only the index shows it: an entry with a `digest` holds sealed blocks only, and the last entry holds the open block as its last one.
+A wallet that stored a negative answer from the open block, and then moved past that height, never sees the elements that arrive later. An entry with a `digest` holds sealed blocks only, and [Two seals](#two-seals) gives where a wallet reads the sealed state of a block.
 
 A stale index is wrong in one direction only. A sealed segment stays sealed, and the newest segment can seal after the wallet reads the index. A wallet that trusts a stale index can waste one request, and it cannot read a filling body as a sealed one. Wallets **MUST NOT** read protocol state from cache headers, and mints **MUST NOT** use cache headers to carry it. The caching rules use [RFC 9110][rfc9110] and [RFC 9111][rfc9111]:
 
 - A mint **MUST NOT** serve the newest body with `immutable`, and **SHOULD** serve it with `max-age` equal to `open_interval`.
 - A mint **SHOULD** put an `ETag` on the newest body, and that `ETag` **MUST** change at every change of the body.
 - A body whose segment is no longer the newest never changes again, and a mint **SHOULD** serve it with a long-lived immutable cache policy.
-- Wallets **SHOULD** revalidate the newest body with `If-None-Match`, and mints **MAY** answer `304 Not Modified`. A wallet that holds a prefix and asks for the tail **SHOULD** send `If-Range` with the `ETag` that it holds, so that the mint answers `206` with the tail while the body still extends that prefix, and `200` with the whole body when it does not.
-- A wallet **MUST NOT** bookmark a filling body or cache it permanently. It **MUST** get that body again after its segment seals, and check the `digest` and the `signature` that the index then carries. It reads a clear bit in the open block as absence at that moment only.
+- Wallets **SHOULD** revalidate the newest body with `If-None-Match`, and mints **MAY** answer `304 Not Modified`.
+- A wallet that holds the first `k` bitmaps and wants the tail asks for `bytes=<k * size>-` with no conditional header. A wallet **MUST NOT** send `If-Range` for that read. The `ETag` changes at each append, so the condition fails at the one moment that the tail is new, and the mint answers with the whole body. The prefix needs no condition: a sealed bitmap never changes, and the `digest` of the entry covers the body when the segment seals.
+- A wallet **MUST NOT** treat a cached copy of a filling body as a sealed one. It **MUST** get that body again after its segment seals, and check the `digest` and the `signature` that the index then carries. It reads a clear bit in the open block as absence at that moment only.
 
-Mints **SHOULD** refresh the newest body at a fixed interval and not serve the bitmap as it changes, so that the response discloses the arrival time of an element to one `open_interval` and not to the poll rate of the client. Wallets **SHOULD NOT** poll faster than `open_interval`.
+Mints **SHOULD** refresh the newest body at a fixed interval and not serve the bitmap as it changes, so that the response discloses the arrival time of an element to one `open_interval` and not to the poll rate of the client. A mint that refreshes faster than it advertises discloses that arrival time more exactly, and no wallet gains from a faster poll.
 
 #### Availability
 
@@ -373,7 +409,7 @@ A wallet tests a candidate against the sequence for its kind only.
 
 A wallet needs every block from its baseline for that object to the tip, so it gets the segments that hold those blocks. The baseline is the last moment at which the mint told the wallet the state of that object:
 
-- a swap or a mint operation that the mint completed onto secrets of this wallet;
+- the response of a swap or a mint operation that the mint completed onto secrets of this wallet. A wallet that stopped before that response holds no baseline from it, and it takes one from [NUT-07][07] instead;
 - an answer from `POST /v1/checkstate` ([NUT-07][07]), or from the quote endpoint, for that object.
 
 The moment at which a wallet got a token is not a baseline. Every past holder of those proofs knows their secrets, and such a holder can spend a proof before it transfers the token. The `SPENT` element of that proof can therefore sit in a block that is older than the transfer. A wallet that swaps the proofs of a new token for its own secrets gets a baseline at the moment of that swap, and that swap is the common practice. A wallet that keeps the proofs as it got them has a baseline only from a [NUT-07][07] answer.
@@ -386,6 +422,7 @@ Wallets **MUST NOT** treat a filter as authoritative:
 
 - A match **MAY** be a false positive. The chance follows the occupancy of that block, and it is about one in 65,536 for a sealed block.
 - The absence of a match does not prove that no state change happened. A mint can delay a block or hold it back. Only the absence of a match in a sealed block covers the whole interval of that block.
+- The absence of a match in the open block holds at the moment of the read only. That block takes more elements after the read, so a wallet **MUST** test that height again after the block seals. [The newest segment](#the-newest-segment) gives the rule.
 - Nothing in this NUT proves that the mint inserted every element. The blocks of a mint that inserts no element look normal.
 
 A wallet **MUST** confirm the state through [NUT-07][07], or through the quote endpoint for that object, before each action that it cannot reverse. Two such actions are the deletion of a proof from its database and the release of goods.
@@ -409,10 +446,12 @@ A wallet that reads such a sequence as a complete record misses the signatures t
 A wallet **MAY** use the scan below only when all of these hold:
 
 - the mint advertises `blind_signature` in `kinds`;
-- the first block of that sequence opened at or before the creation of the seed, which is the first timestamp of `offsets` in the first segment;
+- the first timestamp of `offsets` in the first segment is at or before the birth time of the seed;
 - the wallet holds every segment of that sequence from that first block to the tip, and the `digest` and the `signature` of each sealed segment verify.
 
-A wallet that cannot establish all three **MUST** do the restore as [NUT-13][13] describes. Each of these takes the scan away: a rejected segment, a gap in the index, a sequence that starts after the seed, and a seed whose creation time the wallet does not know.
+The birth time of a seed is the earliest moment that the wallet itself recorded for that seed. A wallet that creates a seed records that moment. A wallet that imports a seed has a birth time only when the import carries one, and this NUT defines no transport for it.
+
+A wallet that cannot establish all three **MUST** do the restore as [NUT-13][13] describes. Each of these takes the scan away: a rejected segment, a gap in the index, a sequence that starts after the seed, and a seed with no recorded birth time.
 
 Coverage of one kind says nothing about coverage of another. A wallet **MUST** read the two indexes on their own, and it **MUST NOT** read coverage of `proof_state` as coverage of `blind_signature`, or the reverse. A mint that covers `blind_signature` and not `proof_state` supports the scan, and the wallet then does step 7 through [NUT-07][07]. A mint that covers `proof_state` and not `blind_signature` supports no scan.
 
@@ -429,7 +468,7 @@ The tip of a sequence is not the present. A signature that the mint issued after
 7. Test the `SPENT` element of each recovered proof against the `proof_state` sequence, from the first block of that sequence. Where that sequence does not cover the proof, use [NUT-07][07] instead. A match marks a proof that another party probably spent.
 8. Continue with the batch loop of [NUT-13][13] from the highest counter that step 5 recovered. That loop covers the signatures that the mint issued after the snapshot of step 3.
 
-Step 8 is the loop that [NUT-13][13] gives under "Restoring batches". The scan replaces that loop for the covered range only, and the loop still runs for the tail.
+Step 8 is the batch loop of [NUT-13][13]: the wallet restores in batches, it increments the counter for each batch, and it stops after three empty batches in a row. The scan replaces that loop for the covered range only, and the loop still runs for the tail.
 
 No wallet can remove step 5, because only the mint holds the private key. The wallet sends the amount as zero, because it does not know the amount until the mint answers. A mint answers only for a `BlindedMessage` that it signed before ([NUT-09][09]), and a mint **MUST NOT** answer a restore with a signature that it never issued.
 
@@ -515,11 +554,22 @@ The response is 98,304 bytes of `application/octet-stream`. The SHA-256 of the w
 
 Segment `2` holds one block so far, so its body is 32,768 bytes and it grows by 32,768 bytes at each seal. When that segment seals, its entry gains a `digest` and a `signature`, the body at `/v1/filters/proof_state/2.bin` is final, and the mint opens segment `3`. The bytes never move between URLs.
 
+One proof goes through the whole procedure. Its baseline is the response of the swap that made it, at 1797000600, which falls inside height 3. The wallet therefore needs heights 3 to 6:
+
+1. It gets segment `1`, and it checks the `digest` and the `signature` of that entry before it reads a bit of the body.
+2. It computes the three candidates of that proof, one for each state of the kind. It derives the 16 words of each candidate one time, and it takes the top 18 bits of each word, because 32,768 bytes hold 2^18 bits.
+3. It tests the three candidates against the blocks at heights 3, 4 and 5, and each test stops at the first clear bit.
+4. The `SPENT` candidate matches at height 4. The wallet reads that as a probable spend at or before 1797000975, with about one chance in 65,536 that the block holds no such element.
+5. It sends `POST /v1/checkstate` ([NUT-07][07]) for that proof, and it acts on that answer and never on the match.
+6. It tests height 6 in the body of segment `2` as well. A clear bit there holds for that read only, so the wallet tests height 6 again after that block seals.
+
 ## Error codes
 
 See [Error Codes][errors]:
 
 - `40001`: Unknown filter kind or segment
+
+One code covers both cases, because a wallet answers both in the same way: it reads the `kinds` array of [NUT-06][06] again, and it reads `GET /v1/filters/info/{kind}` again.
 
 ## Mint info setting
 
@@ -534,7 +584,7 @@ A mint signals support for compact state filters in [NUT-06][06], with this sett
 }
 ```
 
-A mint that sets `supported` to `true` **MUST** also publish `pubkey` in [NUT-06][06], because a wallet needs it to check the signature of a block.
+A mint that sets `supported` to `true` **MUST** also publish `pubkey` in [NUT-06][06], because a wallet needs it to check the signature of a segment.
 
 `kinds` is the array of the `kind` values that the filters of the mint cover, with one sequence for each value. A mint that advertises a kind covers that kind for every payment method that it supports, and this setting cannot express partial coverage. A mint that stops a kind **MUST** remove it from this array. A wallet discovers which kinds exist from this array only, and `GET /v1/filters/info/{kind}` is the one source for the parameters and the heights of each sequence.
 

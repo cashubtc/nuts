@@ -32,7 +32,7 @@ The backfill at migration discloses about how many records the mint holds, becau
 
 ## Design notes
 
-The length prefixes in the element make the three fields unambiguous, and they separate a v3 element from a pre-v3 one, because the two point widths give two values of `len32(id)`. A later NUT can add a kind, and that kind needs no registry of tags.
+The colon between the fields of an element makes them unambiguous, because no field holds a colon and the kinds and the states come from closed sets. It separates a v3 element from a pre-v3 one too, because hex carries the width of a point in its character count: 66 characters for 33 bytes, and 96 for 48. A later NUT can add a kind, and that kind needs no registry of tags. Such a kind must hold no colon, and it must not read as a colon joined pair of the fields that exist.
 
 A split by payment method would divide the anonymity set across smaller sequences, on top of showing which method a wallet follows. A split by kind is different: it lets the mint size each kind to the rate of that kind.
 
