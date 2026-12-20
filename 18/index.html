@@ -21,7 +21,7 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -51,7 +51,7 @@
       
     
     
-    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -2474,15 +2474,21 @@ The transport can be empty! If the transport is empty, we implicitly assume that
 <p>If not specified otherwise, the payload sent to the receiver is a <code>PaymentRequestPayload</code> JSON serialized object as follows:</p>
 <div class="codehilite"><pre><span></span><code><span class="p">{</span>
 <span class="w">  </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="err">s</span><span class="kc">tr</span><span class="w"> </span><span class="err">&lt;op</span><span class="kc">t</span><span class="err">io</span><span class="kc">nal</span><span class="err">&gt;</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">"memo"</span><span class="p">:</span><span class="w"> </span><span class="err">s</span><span class="kc">tr</span><span class="w"> </span><span class="err">&lt;op</span><span class="kc">t</span><span class="err">io</span><span class="kc">nal</span><span class="err">&gt;</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">"mint"</span><span class="p">:</span><span class="w"> </span><span class="err">s</span><span class="kc">tr</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">"unit"</span><span class="p">:</span><span class="w"> </span><span class="err">&lt;s</span><span class="kc">tr</span><span class="err">_e</span><span class="kc">nu</span><span class="err">m&gt;</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">"proofs"</span><span class="p">:</span><span class="w"> </span><span class="err">Array&lt;Proo</span><span class="kc">f</span><span class="err">&gt;</span>
+<span class="w">  </span><span class="nt">"token"</span><span class="p">:</span><span class="w"> </span><span class="err">s</span><span class="kc">tr</span>
 <span class="p">}</span>
 </code></pre></div>
 
-<p>Here, <code>id</code> is the payment id (corresponding to <code>i</code> in request), <code>memo</code> is an optional memo to be sent to the receiver with the payment, <code>mint</code> is the mint URL from which the ecash is from, <code>unit</code> is the unit of the payment, and <code>proofs</code> is an array of proofs (see <a href="../00/">NUT-00</a>).</p>
-<p>Payers SHOULD omit <code>id</code> and <code>memo</code> when they have no value, rather than encode them as JSON <code>null</code>. Receivers MUST treat a <code>null</code> <code>id</code> or <code>memo</code> as if the member were omitted.</p>
+<p>Here, <code>id</code> is the payment id (corresponding to <code>i</code> in the request), and <code>token</code> is a serialized Cashu token as defined in <a href="../00/#serialization-of-tokens">NUT-00</a> (<code>cashu[version][token]</code>, without a <code>cashu:</code> URI prefix). The mint URL, currency unit, optional memo, proofs, and any proof metadata (such as <a href="../00/#spend-info">spend info</a>) are all carried inside <code>token</code>.</p>
+<p>Payers MUST encode <code>token</code> using <a href="../00/#v4-tokens">V4 tokens</a> (<code>cashuB</code>) or a newer token version defined in <a href="../00/">NUT-00</a>.</p>
+<p>Payers SHOULD omit <code>id</code> when it has no value, rather than encode it as JSON <code>null</code>. Receivers MUST treat a <code>null</code> <code>id</code> as if the member were omitted.</p>
+<p>For backwards compatibility with wallets following <a href="../legacy/18/#payment-payload">legacy NUT-18</a>, receivers MAY also accept the legacy payload format (<code>mint</code>, <code>unit</code>, <code>proofs</code>, and optional <code>id</code> and <code>memo</code>) for pre-v3 proofs. Payments carrying v3 proofs MUST use the <code>token</code> format above, and a payload MUST NOT combine <code>token</code> with legacy payload fields (<code>mint</code>, <code>unit</code>, <code>proofs</code>, <code>memo</code>); receivers MUST reject payloads that do.</p>
+<p>For example:</p>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"a1b2c3d4"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"token"</span><span class="p">:</span><span class="w"> </span><span class="s2">"cashuBo2FtcWh0dHBzOi8vbWludC50ZXN0YXVjc2F0YXSBomFpSAIlRqsKLe6fYXCBpGFhCGFzeEIwMjQwYzE4NmYzZTE5ZjZmOGNkMDBkYjgxYzUyNjZkNWM3NGRkY2E0OGZmODQ4ZWZkMGUzZTEyNWIyODQ2ZjMwZDlhY1gwoz3U3ibqlQBgrlxFvcQI1yqvUbqfTM3u5KBA3wZ8qHx5mkBv7IjCoyi3WykOJ_e2YnNpoWFrWCCTDIitnchTHBR4YtTvnAmBIA_x9RDAqeHAJNtyWh1Wxg"</span>
+<span class="p">}</span>
+</code></pre></div>
+
 <h2 id="encoded-request">Encoded Request<a class="headerlink" href="#encoded-request" title="Permanent link">&para;</a></h2>
 <p>The payment request is serialized using CBOR, encoded in <code>base64_urlsafe</code>, together with a prefix <code>creq</code> and a version <code>A</code>:</p>
 <p><code>"creq" + "A" + base64_urlsafe(CBOR(PaymentRequest))</code></p>
