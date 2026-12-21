@@ -13,29 +13,6 @@ P: "02771fed6cb88aaac38b8b32104a942bf4b8f4696bc361171b3c7d06fa2ebddf06" # hex en
 
 ```
 
-Per NUT-11, there are up to 11 locking 'slots' in the order: `[data, ...pubkeys, ...refund]`.
-
-Slot 0 is the `data` tag. Slots 1-10 can be any combination of `pubkeys` and `refund` keys.
-
-### Example P2BK proof
-
-The following P2BK proof shows the receiver's public key (P) blinded in the `data` tag (slot `0`), and the ephemeral public key (E) in the `p2pk_e`metadata field.
-
-```json
-{
-  "amount": 64,
-  "C": "0381855ddcc434a9a90b3564f29ef78e7271f8544d0056763b418b00e88525c0ff",
-  "id": "009a1f293253e41e",
-  "secret": "[\"P2PK\",{\"nonce\":\"d4a17a88f5d0c09001f7b453c42c1f9d5a87363b1f6637a5a83fc31a6a3b7266\",\"data\":\"03b7c03eb05a0a539cfc438e81bcf38b65b7bb8685e8790f9b853bfe3d77ad5315\",\"tags\":[]}]",
-  "dleq": {
-    "s": "6178978456c42eee8eefb50830fc3146be27b05619f04e3490dc596005f0cc78",
-    "e": "23f2190b18bfd043d3a526103e15f4a938d646a6bf93b017e2bb7c85e1540b32",
-    "r": "d26a55aa39ca50957fdaf54036b01053b0de42048b96a6fb2a167e03f00d0a0f"
-  },
-  "p2pk_e": "02a8cda4cf448bfce9a9e46e588c06ea1780fcb94e3bbdf3277f42995d403a8b0c"
-}
-```
-
 ### Shared Secret (Zx)
 
 The unique shared secret between sender and receiver is: `x(e·p·G) = x(e·P) = x(p·E)`:
@@ -59,7 +36,7 @@ r6: "c39fa43b707215c163593fb8cadc0eddb4fe2f82c0c79c82a6fc2e3b6b051a7e" # scalar 
 r7: "b17d6a51396eb926f4a901e20ff760a852563f90fd4b85e193888f34fd2ee523" # scalar as hex padded 64
 r8: "4d4af85ea296457155b7ce328cf9accbe232e8ac23a1dfe901a36ab1b72ea04d" # scalar as hex padded 64
 r9: "ce311248ea9f42a73fc874b3ce351d55964652840d695382f0018b36bb089dd1" # scalar as hex padded 64
-r10 "9de35112d62e6343d02301d8f58fef87958e99bb68cfdfa855e04fe18b95b114" # scalar as hex padded 64
+r10: "9de35112d62e6343d02301d8f58fef87958e99bb68cfdfa855e04fe18b95b114" # scalar as hex padded 64
 ```
 
 ### Blinded Public Keys (P')
@@ -85,7 +62,7 @@ The following are valid blinded public keys for receiver pubkey (P), derived by 
 The following are valid derived secret keys for the receiver secret key (p), by locking slot.
 
 ```shell
-# skStd: standard derivation, (p + r0) mod n
+# skStd: standard derivation, (p + rᵢ) mod n
 0: "a174e77b25459f4809a187415af14065b49140c1408860f543444ed59261a605" # hex encoded private key
 1: "f78fcf5891dbd772cd68146ae9d740107f96b43ea7d3f34850ee7d71faa6084f" # hex encoded private key
 2: "81e0a0f6f9f36eebb3d7ffd733630270967150344203a2d2fb66bfd0466fe1a8" # hex encoded private key
@@ -98,7 +75,7 @@ The following are valid derived secret keys for the receiver secret key (p), by 
 9: "7b68faf4c2a000e5c23b25f413bc5c9a2ec9f48b4990deba0dfb8904cac76f2c" # hex encoded private key
 10: "4b1b39beae2f21825295b3193b172ecc2e123bc2a4f76adf73da4daf9b54826f" # hex encoded private key
 
-# skNeg: negated derivation, (-p + r0) mod n
+# skNeg: negated derivation, (-p + rᵢ) mod n
 0: "47051623754422cb04bc24c0cfe2c1ddc8db1fcc18f0aa4b477df4aca2adc20e" # hex encoded private key
 1: "9d1ffe00e1da5af5c882b1ea5ec8c18893e09349803c3c9e552823490af22458" # hex encoded private key
 2: "2770cf9f49f1f26eaef29d56a85483e8aabb2f3f1a6bec28ffa065a756bbfdb1" # hex encoded private key
@@ -125,3 +102,23 @@ P: "02771fed6cb88aaac38b8b32104a942bf4b8f4696bc361171b3c7d06fa2ebddf06" # hex en
 
 # Parity is mismatched (Schnorr even-Y lifted), so use negated derivation key for slot
 ```
+
+## Nutroot secrets (v3): the slot map
+
+Vectors for the [slot map](../28.md#nutroot-secrets-v3-keysets). The keys are the well-known small test keys: the receiver's static key is `3`, the leaf key owner's static key is `4`, the sender's ephemeral is `5`. Slot `0` blinds the receiver's static key into the internal key; slot `1` is the first leaf key, here tagged blind-me.
+
+```json
+{
+  "receiver_static": "02f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9",
+  "ephemeral_E": "022f8bde4d1a07209355b4a7250a5c5128e88b84bddc619ab7cba8d569b240efe4",
+  "slot0_r": "7dfb649b0edda814f7cf0feb889e5657eb2083a528aa60a3a943fe0cea066181",
+  "slot0_blinded": "03a3e12cc077e5605f36441046f50c114fcc883b079a34028bed66732e3a419e51",
+  "slot1_key": "02e493dbf1c10d80f3581e4904930b1404cc6c13900ee0758474fa94abe8c4cd13",
+  "slot1_blinded": "039ca57991c48db95252bff61e02c31cf9b1e9ec2ef27d9dee33db6f0324e6ca81",
+  "leaf_with_blinded_slot1": "000202000101040021039ca57991c48db95252bff61e02c31cf9b1e9ec2ef27d9dee33db6f0324e6ca8106000468a3be80"
+}
+```
+
+`slot0_r = SHA256("Cashu_P2BK_v1" || x(e·P_3) || 0x00)` and `slot0_blinded` is the internal key of [NUT-10's worked example](10-tests.md#worked-example-receiver-keyed-proof-with-a-refund-leaf). `slot1_blinded = P_4 + SHA256("Cashu_P2BK_v1" || x(e·P_4) || 0x01)·G`: the ECDH point differs per key and the slot index differs per position, so the same key at two slots yields unrelated blinded keys.
+
+`leaf_with_blinded_slot1` is the worked example's `after` leaf carrying `slot1_blinded` in place of the verbatim key, otherwise byte-identical. The owner of key `4` finds it by deriving its candidate for each slot in `1..N` and matching **by value**: its slot-1 candidate reproduces the key the leaf carries, at any transmitted position.

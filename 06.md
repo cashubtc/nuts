@@ -45,6 +45,8 @@ With the mint's response being of the form `GetInfoResponse`:
   ],
   "time": 1725304480,
   "tos_url": "https://mint.host/tos",
+  "max_array_length": 1000,
+  "demo": false,
   "nuts": {
     "4": {
       "methods": [
@@ -78,10 +80,8 @@ With the mint's response being of the form `GetInfoResponse`:
       "supported": true
     },
     "10": {
-      "supported": true
-    },
-    "12": {
-      "supported": true
+      "supported": true,
+      "leaves": ["0001", "0002", "0003", "0004"]
     }
   }
 }
@@ -98,6 +98,8 @@ With the mint's response being of the form `GetInfoResponse`:
 - (optional) `urls` is the list of endpoint URLs where the mint is reachable from.
 - (optional) `time` is the current time set on the server. The value is passed as a Unix timestamp integer.
 - (optional) `tos_url` is the URL pointing to the Terms of Service of the mint.
+- (optional) `max_array_length` is the maximum length the mint accepts for any array in a request, such as `inputs`, `outputs` or `Ys`. Wallets **SHOULD** split larger requests into batches no bigger than this.
+- (optional) `demo` is `true` if the mint's ecash is not backed by real funds. A mint that uses a test network or a simulated backend for any mint ([NUT-04][04]) or melt ([NUT-05][05]) method **MUST** set it to `true`. Wallets **SHOULD** warn the user before using such a mint.
 - (optional) `nuts` indicates each NUT specification that the mint supports and its settings. The settings are defined in each NUT separately.
 
 With curl:
@@ -117,5 +119,5 @@ curl -X GET https://mint.host:3338/v1/info
 [08]: 08.md
 [09]: 09.md
 [10]: 10.md
-[11]: 11.md
-[12]: 12.md
+[11]: legacy/11.md
+[12]: legacy/12.md
