@@ -123,6 +123,31 @@ Encoded:
 creqApmFpdXByZWZlcnJlZF9mZWVfbWV0aG9kc2FhGGRhdWNzYXRhbYF4GGh0dHBzOi8vbWludC5leGFtcGxlLmNvbWJtcPVic22CoWJtbmZib2x0MTGiYm1uZmJvbHQxMmJtZgU=
 ```
 
+### Request Version
+
+A payment request at version `1`. A decoder that predates `rv` reads it as the [minimal request](#minimal-payment-request).
+
+```json
+{
+  "i": "7f4a2b39",
+  "u": "sat",
+  "m": ["https://mint.example.com"],
+  "rv": 1
+}
+```
+
+Encoded:
+
+```
+creqApGFpaDdmNGEyYjM5YXVjc2F0YW2BeBhodHRwczovL21pbnQuZXhhbXBsZS5jb21icnYB
+```
+
+The same request at version `2`. A payer that knows no version above `1` MUST NOT pay it.
+
+```
+creqApGFpaDdmNGEyYjM5YXVjc2F0YW2BeBhodHRwczovL21pbnQuZXhhbXBsZS5jb21icnYC
+```
+
 ### Nutroot Locking
 
 A request for 8 sat to the payee's static key (well-known test key `3`), under a requested `after` leaf naming a co-signer key (test key `4`) that its owner tags blind-me; the payee relays the tag in `b`. The leaf bytes are the payer's to reproduce exactly ([NUT-18](../18.md#nutroot-locking-v3-keysets)). Paid with ephemeral key `5`, the resulting proof's internal key and blinded leaf are the [NUT-28 slot-map vectors](28-tests.md#nutroot-secrets-v3-the-slot-map)' `slot0_blinded` and `leaf_with_blinded_slot1`.

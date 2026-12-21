@@ -380,6 +380,33 @@ CREQB1QYQP2URJV4NX2UNJV4J97EN9V40K6ET5DPHKGUCZQQYQQQQQQQQQQQRYQVQQZQQ9QQVXSAR5WP
 
 ---
 
+### Request Version
+
+A payment request at version `1` (tag 0x0c). A decoder that predates the tag reads it as the [minimal request](#minimal-payment-request).
+
+```json
+{
+  "i": "7f4a2b39",
+  "u": "sat",
+  "m": ["https://mint.example.com"],
+  "rv": 1
+}
+```
+
+Encoded:
+
+```
+CREQB1QYQQSDMXX3SNYC3N8YPSQQGQQ5QPS6R5W3C8XW309AKKJMN59EJHSCTDWPKX2TNRDAKSCQQPQYKEF84U
+```
+
+The same request at version `2`. A payer that knows no version above `1` MUST NOT pay it.
+
+```
+CREQB1QYQQSDMXX3SNYC3N8YPSQQGQQ5QPS6R5W3C8XW309AKKJMN59EJHSCTDWPKX2TNRDAKSCQQPQG880DYM
+```
+
+---
+
 ### Nutroot Locking
 
 A payment request carrying the [NUT-18](../18.md#nutroot-locking-v3-keysets) `nutroot` option (tag 0x0b): the payee's static receiver key (sub-tag 0x01), one requested leaf (sub-tag 0x02), and one blind-me key (sub-tag 0x03). It is the [NUT-18 test vectors](18-tests.md)' nutroot request; keys and leaves are raw bytes on the wire.
