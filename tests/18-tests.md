@@ -1,6 +1,169 @@
 # NUT-18 Test Vectors
 
-## Payment Request Encoding/Decoding
+## Version C
+
+These vectors use the [version C encoding](../18.md#version-c-encoding). Each TLV value is the full request before Bech32m encoding. Acceptance below refers to decoding, before choosing a payment method.
+
+### HTTP POST
+
+```json
+{
+  "i": "a1b2c3d4",
+  "a": 8,
+  "u": "sat",
+  "m": ["https://mint.test"],
+  "t": [
+    {
+      "t": "post",
+      "a": "https://shop.test/pay"
+    }
+  ]
+}
+```
+
+```shell
+tlv=02086131623263336434040800000000000000080601000a121168747470733a2f2f6d696e742e74657374101b1a020101041568747470733a2f2f73686f702e746573742f706179
+request=CREQC1QGYXZVTZXF3NXEP5QSYQQQQQQQQQQQQGQCQSQZSJZ958GARSWVAZ7TMDD9H8GTN5V4EHGYQMRGPQZQGYZ458GARSWVAZ7TMNDPHHQTN5V4EHGTMSV9US2Q9CXD
+```
+
+The POST body is the [example payload](../18.md#payment-payload). Assume zero input fees. The payer MUST use the same envelope for pre-v3 proofs. The receiver MUST reject a missing token, a mismatched payment identifier or a body containing both `token` and `proofs`.
+
+### Custom transport with HTTP fallback
+
+This request adds a custom transport to the HTTP POST example. For this test only, kind 42 takes a two-byte target shown in hex. The example does not reserve a kind number.
+
+```json
+{
+  "i": "a1b2c3d4",
+  "a": 8,
+  "u": "sat",
+  "m": ["https://mint.test"],
+  "t": [
+    {
+      "t": 42,
+      "a": "ff01"
+    },
+    {
+      "t": "post",
+      "a": "https://shop.test/pay"
+    }
+  ]
+}
+```
+
+```shell
+tlv=02086131623263336434040800000000000000080601000a121168747470733a2f2f6d696e742e7465737410230702012a0402ff011a020101041568747470733a2f2f73686f702e746573742f706179
+request=CREQC1QGYXZVTZXF3NXEP5QSYQQQQQQQQQQQQGQCQSQZSJZ958GARSWVAZ7TMDD9H8GTN5V4EHGYPRQUPQZ2SYQTLSZXSZQYQSG9TGW368QUE69UHHX6R0WQH8GETNWSHHQCTEX945JA
+```
+
+A payer supporting kind 42 should deliver the [same JSON payload](../18.md#payment-payload) to target `ff01`. A payer supporting only POST skips the opaque target and sends that payload to `https://shop.test/pay`. Both paths preserve `id` = `a1b2c3d4`. A bare token fails validation on either path. A payer supporting neither transport MUST stop before sending payment.
+
+### Ordered alternatives
+
+```json
+{
+  "d": "Coffee",
+  "a": 100,
+  "u": "sat",
+  "s": true,
+  "m": ["https://one.test", "https://two.test"],
+  "mp": true,
+  "sm": [
+    {
+      "mn": "bolt11"
+    },
+    {
+      "mn": "onchain",
+      "mf": 50
+    }
+  ],
+  "t": [
+    {
+      "t": "nostr",
+      "a": "npub1lycg5qvjtrp3qjf5f7zl382j9x6nrjz9sdhenvyxq8c3808qxmus6gq266",
+      "g": [["n", "17"]]
+    },
+    {
+      "t": "post",
+      "a": "https://shop.test/pay"
+    }
+  ]
+}
+```
+
+```shell
+tlv=0106436f666665650408000000000000006406010008000a221068747470733a2f2f6f6e652e746573741068747470733a2f2f74776f2e746573740c000e1d080206626f6c7431311302076f6e636861696e0408000000000000003210492d0201000420f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9060605016e0231371a020101041568747470733a2f2f73686f702e746573742f706179
+request=CREQC1QYRYXMMXVEJK2PQGQQQQQQQQQQQXGPSPQQYQQZ3ZZP58GARSWVAZ7TM0DEJJUAR9WD6PQ6R5W3C8XW309A68WMEWW3JHXAQVQQ8P6ZQZQE3X7MR5XYC3XQS8DAHXX6RPD9HQGZQQQQQQQQQQQQEPQJFDQGQSQPPQLYCG5QVJTRP3QJF5F7ZL382J9X6NRJZ9SDHENVYXQ8C3808QXMUSVPS9Q9HQYVFHRGPQZQGYZ458GARSWVAZ7TMNDPHHQTN5V4EHGTMSV9USTKT95G
+```
+
+When both transports are available, prefer NIP-17. Otherwise POST is available. The NIP-17 message content and the POST body carry the same JSON object. The listed mints carry no method fee. An unlisted mint supporting only `onchain` requires 150 sat net of input fees.
+
+### Nutroot request
+
+```json
+{
+  "a": 8,
+  "u": "sat",
+  "nutroot": {
+    "k": "02f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9",
+    "l": [
+      "00020200010104002102e493dbf1c10d80f3581e4904930b1404cc6c13900ee0758474fa94abe8c4cd1306000468a3be80"
+    ],
+    "b": ["02e493dbf1c10d80f3581e4904930b1404cc6c13900ee0758474fa94abe8c4cd13"]
+  }
+}
+```
+
+```shell
+tlv=04080000000000000008060100127b022102f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f904323100020200010104002102e493dbf1c10d80f3581e4904930b1404cc6c13900ee0758474fa94abe8c4cd1306000468a3be8006222102e493dbf1c10d80f3581e4904930b1404cc6c13900ee0758474fa94abe8c4cd13
+request=CREQC1QSYQQQQQQQQQQQQGQCQSQYNMQGSS97FS3GQEYKXRZPYNGNU9LZW4Y2D4X8YYTQM0NXCGVQ03ZW7WQDHEQSERZQQZQGQQZQGYQQSS9EYNM0CUZRVQ7DVPUJGYJV93GPXVDSFEQRHQWKZ8F755405VFNGNQCQQG69RH6QQVG3PQTJF8KL3CYXCPU6CREYSFYCTZSZVCMQNJQ8WQAVYWNAFF2LGCNX3XUM0XX6
+```
+
+The [locking checks](#nutroot-locking) apply. A payer with only pre-v3 proofs MUST refuse this request.
+
+### Extension and framing tests
+
+| TLV hex                          | Result | Reason                                             |
+| -------------------------------- | ------ | -------------------------------------------------- |
+| `060100`                         | Accept | Unit sat                                           |
+| `0601001701ff`                   | Accept | Skip unknown odd type 23                           |
+| `0601001801ff`                   | Reject | Unknown even type 24                               |
+| `060100fd00fd00`                 | Accept | Skip unknown odd type 253                          |
+| `060100fd00fe00`                 | Reject | Unknown even type 254                              |
+| `0601000e060502016d0900`         | Accept | Skip odd type 9 inside a method named m            |
+| `0601000e060502016d0800`         | Reject | Unknown even type 8 inside a method                |
+| `060100060100`                   | Reject | Duplicate unit                                     |
+| `06010017001700`                 | Reject | Repeated unknown odd type                          |
+| `0800060100`                     | Reject | Decreasing types                                   |
+| `fd00060100`                     | Reject | Nonminimal type                                    |
+| `06fd000100`                     | Reject | Nonminimal length                                  |
+| `0601001702ff`                   | Reject | Truncated unknown odd record                       |
+| `0101ff060100`                   | Reject | Invalid UTF-8 in known odd type 1                  |
+| `04080000000000000008`           | Reject | Amount without unit                                |
+| `0603736174`                     | Reject | Noncanonical sat unit                              |
+| `060100080100`                   | Reject | Nonempty flag                                      |
+| `060100100a0902012a0402ff010900` | Accept | Unknown odd record inside a custom transport       |
+| `060100100a0902012a0402ff010800` | Reject | Unknown even record even if kind 42 is unsupported |
+| `0601001000`                     | Reject | Empty transport list                               |
+| `06010010020102`                 | Reject | Truncated record inside a transport                |
+| `060100100403020101`             | Reject | Missing transport target                           |
+| `06010010050402010104`           | Reject | Truncated target length                            |
+| `06010010080502010104036162`     | Reject | Target extends past list item boundary             |
+| `0601001002ff00`                 | Reject | Truncated BigSize item length                      |
+
+### Bech32m tests
+
+| Request              | Result | Reason                   |
+| -------------------- | ------ | ------------------------ |
+| `creqc1qcqsqqfldew`  | Accept | Lowercase                |
+| `CREQC1QCQSQQFLDEW`  | Accept | Uppercase                |
+| `cREQC1QCQSQQFLDEW`  | Reject | Mixed case               |
+| `CREQC1QCQSQQFLDEQ`  | Reject | Bad checksum             |
+| `creqc1qcqsq440puv`  | Reject | Original Bech32 checksum |
+| `creqc1qcqspaltcyu`  | Reject | Nonzero padding          |
+| `creqc1qcqsqq8w0m0c` | Reject | Excess padding           |
+
+## Version A
 
 The following are JSON-formatted payment requests and their encoded counterparts.
 
@@ -125,7 +288,7 @@ creqApmFpdXByZWZlcnJlZF9mZWVfbWV0aG9kc2FhGGRhdWNzYXRhbYF4GGh0dHBzOi8vbWludC5leGF
 
 ### Nutroot Locking
 
-A request for 8 sat to the payee's static key (well-known test key `3`), under a requested `after` leaf naming a co-signer key (test key `4`) that its owner tags blind-me; the payee relays the tag in `b`. The leaf bytes are the payer's to reproduce exactly ([NUT-18](../18.md#nutroot-locking-v3-keysets)). Paid with ephemeral key `5`, the resulting proof's internal key and blinded leaf are the [NUT-28 slot-map vectors](28-tests.md#nutroot-secrets-v3-the-slot-map)' `slot0_blinded` and `leaf_with_blinded_slot1`.
+A request for 8 sat to the payee's static key (well-known test key `3`), under a requested `after` leaf naming a co-signer key (test key `4`) that its owner tags blind-me; the payee relays the tag in `b`. The payer must reproduce the leaf bytes except for the designated key substitution ([NUT-10](../10.md#specified-spending-conditions)). Paid with ephemeral key `5`, the resulting proof's internal key and blinded leaf are the [NUT-28 slot-map vectors](28-tests.md#nutroot-secrets-v3-the-slot-map)' `slot0_blinded` and `leaf_with_blinded_slot1`.
 
 ```json
 {
