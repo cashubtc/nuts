@@ -42,7 +42,7 @@ All requests from the wallet to the mint are of the form of a `WsRequest`:
 }
 ```
 
-`WsRequestMethod` is a enum of strings with the supported commands `"subscribe"` and `"unsubscribe"`:
+`WsRequestMethod` is an enum of strings with the supported commands `"subscribe"` and `"unsubscribe"`:
 
 ```ts
 enum WsRequestMethod {
@@ -97,7 +97,7 @@ For example, if the wallet subscribes to a `Proof.Y` of a `Proof` that has not b
 
 #### Command: Unsubscribe
 
-The wallet should always unsubscribe any subscriptions that is isn't interested in anymore. The parameters for the `"unsubscribe"` command is only the subscription ID:
+The wallet should always unsubscribe any subscriptions that it isn't interested in anymore. The parameters for the `"unsubscribe"` command are only the subscription ID:
 
 ```json
 {
@@ -124,7 +124,7 @@ Here, the `id` corresponds to the `id` in the request (as part of the JSON-RPC s
 
 ### Notifications
 
-`WsNotification`'s are sent from the mint to the wallet and contain subscription data in the following format
+`WsNotification`s are sent from the mint to the wallet and contain subscription data in the following format
 
 ```ts
 {
@@ -150,13 +150,13 @@ Here, the `id` corresponds to the `id` in the request (as part of the JSON-RPC s
     "code": -32601,
     "message": "Human readable error message"
   },
-  "id": "1"
+  "id": 1
 }
 ```
 
 ### Example: `ProofState` subscription
 
-To subscribe to the `ProofState` of a `Proof`, the wallet establishes a websocket connection to `https://mint.com/v1/ws` and sends a `WsRequest` with a `filters` chosen to be the a `Proof.Y` value of the `Proof` (see [NUT-00][00]). Note that `filters` is an array meaning multiple subscriptions of the same `kind` can be made in the same request.
+To subscribe to the `ProofState` of a `Proof`, the wallet establishes a websocket connection to `https://mint.com/v1/ws` and sends a `WsRequest` with a `filters` chosen to be the `Proof.Y` value of the `Proof` (see [NUT-00][00]). Note that `filters` is an array meaning multiple subscriptions of the same `kind` can be made in the same request.
 
 Wallet:
 
@@ -168,7 +168,7 @@ Wallet:
   "params": {
     "kind": "proof_state",
     "filters": [
-      "02e208f9a78cd523444aadf854a4e91281d20f67a923d345239c37f14e137c7c3d"
+      "90f53b3088936b80ecfcc065a0746c5c1843ffd4527dbe3b9aba5a6109aed338ddc0f109511e9dfd37342aa99dd816d8"
     ],
     "subId": "019e6d5a-2347-7000-8afa-051ae571f334"
   }
@@ -201,9 +201,10 @@ Mint:
   "params": {
     "subId": "019e6d5a-2347-7000-8afa-051ae571f334",
     "payload": {
-      "Y": "02e208f9a78cd523444aadf854a4e91281d20f67a923d345239c37f14e137c7c3d",
+      "Y": "90f53b3088936b80ecfcc065a0746c5c1843ffd4527dbe3b9aba5a6109aed338ddc0f109511e9dfd37342aa99dd816d8",
       "state": "UNSPENT",
-      "witness": null
+      "witness": null,
+      "input_digest": null
     }
   }
 }
@@ -214,9 +215,9 @@ While leaving the websocket connection open, the wallet then spends the ecash. T
 Mint:
 
 ```json
-{"jsonrpc": "2.0", "method": "subscribe", "params": {"subId": "019e6d5a-2347-7000-8afa-051ae571f334", "payload": {"Y": "02e208f9a78cd523444aadf854a4e91281d20f67a923d345239c37f14e137c7c3d", "state": "PENDING"}}}
+{"jsonrpc": "2.0", "method": "subscribe", "params": {"subId": "019e6d5a-2347-7000-8afa-051ae571f334", "payload": {"Y": "90f53b3088936b80ecfcc065a0746c5c1843ffd4527dbe3b9aba5a6109aed338ddc0f109511e9dfd37342aa99dd816d8", "state": "PENDING", "witness": "{\"signatures\":[\"3c2ce5dc36aea01a9b9f44287ef12e67a7fb0e0113720c3a000b5942835426e6635b09c087dbd30bde77ddf03b43b87858b3d2bf29d4b3ca7895f73e4839d3c2\"]}", "input_digest": "88a664e4f25fbd76baf5846221aa8f9d95beb0341f67d5458332e4f6809abcde"}}}
 
-{"jsonrpc": "2.0", "method": "subscribe", "params": {"subId": "019e6d5a-2347-7000-8afa-051ae571f334", "payload": {"Y": "02e208f9a78cd523444aadf854a4e91281d20f67a923d345239c37f14e137c7c3d", "state": "SPENT"}}}
+{"jsonrpc": "2.0", "method": "subscribe", "params": {"subId": "019e6d5a-2347-7000-8afa-051ae571f334", "payload": {"Y": "90f53b3088936b80ecfcc065a0746c5c1843ffd4527dbe3b9aba5a6109aed338ddc0f109511e9dfd37342aa99dd816d8", "state": "SPENT", "witness": "{\"signatures\":[\"3c2ce5dc36aea01a9b9f44287ef12e67a7fb0e0113720c3a000b5942835426e6635b09c087dbd30bde77ddf03b43b87858b3d2bf29d4b3ca7895f73e4839d3c2\"]}", "input_digest": "88a664e4f25fbd76baf5846221aa8f9d95beb0341f67d5458332e4f6809abcde"}}}
 ```
 
 The wallet then unsubscribes.
@@ -266,8 +267,8 @@ Example:
             "bolt11_mint_quote",
             "bolt11_melt_quote",
             "proof_state"
-            ]
-        },
+          ]
+        }
       ]
     }
 }
@@ -284,5 +285,5 @@ Example:
 [08]: 08.md
 [09]: 09.md
 [10]: 10.md
-[11]: 11.md
-[12]: 12.md
+[11]: legacy/11.md
+[12]: legacy/12.md
