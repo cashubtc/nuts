@@ -161,7 +161,18 @@ amount + markup + fee_reserve + input_fee
 
 The mint **MUST** reject a melt whose inputs do not cover this total, with error `11005`.
 
-`markup` is not part of `fee_reserve` and is never returned as [NUT-08][08] change.
+### Change
+
+This NUT adds `markup` to `total_paid` as defined in [NUT-08][08]:
+
+```text
+total_paid = amount + markup + actual_payment_fee
+change     = inputs - input_fee - total_paid
+```
+
+`markup` is therefore never returned as change. Unused `fee_reserve` and any inputs above the required total are.
+
+`markup` does not count towards the number of blank outputs. A wallet that provides exactly the required total uses the [NUT-08][08] count. A wallet that provides more **SHOULD** calculate the count from `inputs - input_fee - amount - markup` instead of `fee_reserve`. Change that does not fit into the blank outputs provided is not returned.
 
 ## Settings
 
@@ -200,7 +211,7 @@ Mints **SHOULD** cap the total premium paid per period. `max_amount` bounds what
 ## Interaction with other NUTs
 
 - [NUT-02][02]: `input_fee_ppk` is unchanged and applies in addition to `markup`.
-- [NUT-08][08]: unchanged. Change derives from `fee_reserve` only.
+- [NUT-08][08]: `markup` is part of `total_paid` and is not returned as change.
 - [NUT-15][15]: each mint prices its own share of a multi-path payment.
 - [NUT-29][29]: unchanged. Batched minting operates on each quote's mintable amount.
 - [NUT-30][30]: unchanged. This NUT prices a payment when it is credited, and adds no rules about which payments are credited.
