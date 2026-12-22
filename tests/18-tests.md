@@ -158,7 +158,7 @@ The test payer treats the `example` lock as unknown. Its opaque data is shown in
 
 ### Nutroot request
 
-The payee requests 8 sat to static key `3` with an `after` leaf. The owner of co-signer key `4` requests blinding, so the payee includes it in `b`. The payer MUST reproduce the leaf bytes except for the designated key substitution ([NUT-10](../10.md#specified-spending-conditions)). Paid with ephemeral key `5`, the resulting proof's internal key and blinded leaf are the [NUT-28 slot-map vectors](28-tests.md#nutroot-secrets-v3-the-slot-map)' `slot0_blinded` and `leaf_with_blinded_slot1`.
+The payee requests 8 sat to static key `3` with an `after` leaf. The owner of co-signer key `4` requests blinding, so the payee includes it in `b`. The payer MUST reproduce the leaf bytes except for the designated key substitution ([NUT-18](../18.md#nutroot-locking-v3-keysets)). Paid with ephemeral key `5`, the resulting proof's internal key and blinded leaf are the [NUT-28 slot-map vectors](28-tests.md#nutroot-secrets-v3-the-slot-map)' `slot0_blinded` and `leaf_with_blinded_slot1`.
 
 ```json
 {
