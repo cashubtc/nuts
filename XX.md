@@ -18,7 +18,7 @@ Prices are stated from the mint's point of view. The mint bids to receive liquid
 
 `par` is one unit of ecash for one unit received or sent by the mint, changing the mint's liquidity position for a specific payment method. Prices are stated as a deviation from par, in parts per million (ppm).
 
-`received` is the amount of liquidity the mint obtains in settlement of a mint quote's `request`. For `bolt11` this is the settled invoice amount, for `bolt12` the sum of payments to the offer, and for `onchain` the sum of output values paying the address in eligible transactions. Network fees the payer spends to deliver a payment never reach the mint and are not part of `received`.
+`received` is the amount of liquidity the mint obtains in settlement of a mint quote's `request`. For `bolt11` this is the settled invoice amount, for `bolt12` the sum of payments to the offer, and for `onchain` the sum of output values paying the address in eligible transactions. Network fees the payer spends to deliver a payment never reach the mint and are not part of `received`. The total `received` for a mint quote is its `amount_paid` ([NUT-04][04]).
 
 ## Prices
 
@@ -41,7 +41,7 @@ def markup(amount: int, ask_ppm: int) -> int:
 
 Both are computed on the payment method side of the operation, never on the ecash side: `received` when minting, and the `amount` delivered to `request` when melting.
 
-Computing a premium on `amount_paid` instead, or a markup on the inputs provided, would put the bid and the ask on different scales and make a round trip through a single method profitable by roughly `bid_ppm * ask_ppm`.
+Computing a premium on the mintable amount instead, or a markup on the inputs provided, would put the bid and the ask on different scales and make a round trip through a single method profitable by roughly `bid_ppm * ask_ppm`.
 
 Rounding is always toward the mint. The amount due on a sum is never less than the sum of the amounts due, so splitting an operation cannot produce a gain.
 
@@ -65,14 +65,14 @@ A taker also pays network costs on both operations and [NUT-02][02] input fees o
 
 A mint's price for a method-unit pair **MUST** depend only on the pair, the amount, and the time. It **MUST NOT** depend on the identity of the requester, on authentication, or on any other property of who is asking.
 
-Prices **MAY** change at any time. A change does not affect an amount already fixed by a quote (see [Quote guarantees](#quote-guarantees)).
+Prices **MAY** change at any time. A change does not affect a rate or amount already fixed by a quote (see [Quote guarantees](#quote-guarantees)).
 
 The fields defined here carry one rate per method-unit pair, so they cannot express a price that varies with the amount. A mint using them prices independently of amount.
 
 ## Quote guarantees
 
 - **Melt quotes are binding.** `markup` is fixed at quote creation. The mint **MUST NOT** change it before the quote's `expiry`.
-- **Mint quotes for a single payment of a fixed amount are binding.** `premium` is fixed at quote creation. The mint **MUST** credit it when the request is paid in full.
+- **Mint quotes for a single payment of a fixed amount are binding.** `bid_ppm` is fixed at quote creation. The mint **MUST** credit the premium at that rate when the request is paid in full.
 - **All other mint quotes are indicative.** No premium is guaranteed. Each payment is priced when it is credited, and only the quote response after crediting determines the premium.
 
 > [!IMPORTANT]
@@ -81,49 +81,55 @@ The fields defined here carry one rate per method-unit pair, so they cannot expr
 
 ## Minting
 
-A mint quote response ([NUT-04][04]) includes `premium`, an unsigned amount in the quote's `unit`. The premium is credited on top of what the mint receives:
-
-```text
-premium     = premium(received, bid_ppm)
-amount_paid = received + premium
-```
-
-`amount_paid` keeps its [NUT-04][04] role as the amount the wallet may issue against. Every NUT-04 rule on it still applies. Under this NUT it is the amount credited to the quote, which is no longer the amount received.
-
-This NUT does not change the `request`. A payment method that fixes an amount creates a request for exactly that amount, as it does today.
-
-### When the amount is fixed at quote creation
-
-Some payment methods fix the amount to be paid in the quote request, such as [NUT-23][23]. For these, `received` is known when the quote is created, so `premium` is too.
-
-Once the request is paid in full, the mint credits `amount_paid = amount + premium`.
-
-With `bid_ppm = 5000`, a quote for `amount = 10000` has a `premium` of 50. The wallet pays the request for 10000 and may issue 10050.
-
-### When the payer chooses the amount or can pay repeatedly
-
-Other payment methods let the payer choose the amount or pay more than once, such as [NUT-30][30] and [NUT-25][25]. For these, `received` is unknown at quote creation, so the quote response **MUST** also include `bid_ppm`:
+A mint quote response ([NUT-04][04]) **MUST** include two additional fields:
 
 ```json
 {
   "quote": <str>,
-  "premium": <int>,
   "bid_ppm": <int>,
+  "premium": <int>,
   "amount_paid": <int>,
   "amount_issued": <int>,
   ...
 }
 ```
 
-Each payment is priced when it is credited. For a credited payment of amount `r`, the mint adds `premium(r, bid_ppm)` to `premium` and `r + premium(r, bid_ppm)` to `amount_paid`.
+- `bid_ppm` is the rate at which a payment to this quote is priced.
+- `premium` is the total premium credited to this quote so far, an unsigned amount in the quote's `unit`. It starts at `0` and never decreases.
 
-`premium` is therefore cumulative and starts at `0`.
+When the mint credits a payment of amount `r`, it adds `r` to `amount_paid` and `premium(r, bid_ppm)` to `premium`, in one atomic step and subject to the [cap](#capping-the-premium). `amount_paid` does not include the premium.
 
-`bid_ppm` in a quote response is the rate that would apply to a payment credited now, and **MAY** differ from the rate shown when the quote was created.
+This NUT adds `premium` to the mintable amount defined in [NUT-04][04]:
+
+```text
+mintable amount = amount_paid + premium - amount_issued
+```
+
+`amount_issued` can therefore exceed `amount_paid`, by at most `premium`.
+
+A wallet unaware of this NUT mints up to `amount_paid - amount_issued`. The premium stays mintable on the quote.
+
+This NUT does not change the `request`. A payment method that fixes an amount creates a request for exactly that amount, as it does today.
+
+### When the amount is fixed at quote creation
+
+Some payment methods fix the amount to be paid in the quote request, such as [NUT-23][23]. For these, `received` is known when the quote is created, and `bid_ppm` is fixed. The wallet can compute the premium it will earn, `premium(amount, bid_ppm)`, before paying.
+
+With `bid_ppm = 5000`, a quote for `amount = 10000` starts with `premium = 0`. Once the request is paid in full, the quote has `amount_paid = 10000` and `premium = 50`, and the wallet may issue 10050.
+
+### When the payer chooses the amount or can pay repeatedly
+
+Other payment methods let the payer choose the amount or pay more than once, such as [NUT-30][30] and [NUT-25][25]. For these, `received` is unknown at quote creation, and each payment is priced when it is credited.
+
+`bid_ppm` in the quote response is the rate that would apply to a payment credited now, and **MAY** differ from the rate shown when the quote was created.
 
 This NUT adds no rules about `expiry`. A bid is never below par, so a payment credited late can earn a different premium but can never be charged.
 
-With `bid_ppm = 5000`, credited payments of 100000 and 30000 give `premium = 650` and `amount_paid = 130650`.
+With `bid_ppm = 5000`, credited payments of 100000 and 30000 give `amount_paid = 130000` and `premium = 650`, and the wallet may issue 130650.
+
+### Amount limits
+
+`min_amount` and `max_amount` ([NUT-04][04]) do not count the premium. A mint **MUST NOT** reject a mint request because the premium takes its total above `max_amount`.
 
 ### Capping the premium
 
@@ -179,10 +185,10 @@ Published prices are valid only at the point of requesting them. They **MAY** ch
 ## Wallet behaviour
 
 - Wallets **MUST** include `markup` in the inputs of a melt.
-- Wallets **SHOULD** display a non-zero `premium` or `markup`.
+- Wallets **SHOULD** display a non-zero `premium` or `markup`, separately from the amount paid.
 - Wallets **SHOULD** compare quoted amounts against published prices, and warn when a `markup` is higher than the published ask predicts.
 - Wallets **MAY** use published prices to choose a payment method before requesting a quote.
-- Wallets **SHOULD** treat a quote's `bid_ppm` as current rather than guaranteed, and re-check it before sending further payments to a long-lived request.
+- Wallets **SHOULD** treat the `bid_ppm` of an indicative quote as current rather than guaranteed, and re-check it before sending further payments to a long-lived request.
 - Wallets **SHOULD** present the premium on an indicative quote as an estimate until the payment is credited.
 
 ## Mint behaviour
@@ -196,7 +202,7 @@ Mints **SHOULD** cap the total premium paid per period. `max_amount` bounds what
 - [NUT-02][02]: `input_fee_ppk` is unchanged and applies in addition to `markup`.
 - [NUT-08][08]: unchanged. Change derives from `fee_reserve` only.
 - [NUT-15][15]: each mint prices its own share of a multi-path payment.
-- [NUT-29][29]: unchanged. Batched minting operates on `amount_paid - amount_issued`.
+- [NUT-29][29]: unchanged. Batched minting operates on each quote's mintable amount.
 - [NUT-30][30]: unchanged. This NUT prices a payment when it is credited, and adds no rules about which payments are credited.
 
 [02]: 02.md
