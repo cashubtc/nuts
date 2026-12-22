@@ -2,7 +2,9 @@
 
 `optional`
 
-`depends on: NUT-06, NUT-10`
+`depends on: NUT-06`
+
+`uses: NUT-22`
 
 ---
 
@@ -20,10 +22,10 @@ message         = tagged_hash("Cashu_MintResponse_v1", request_digest || respons
 
 where:
 
-- `authorized_request_container` is the [NUT-10][10] request transcript container (`0x05`: `01` method, `02` target, `03` body hash) built from the request as the mint received it.
+- `authorized_request_container` is the [NUT-22][22] authorized-request container (`0xF1`: `01` method, `02` target, `03` body hash) built from the request as the mint received it.
 - `request_digest` is the request's plain content hash, the value a [NUT-22][22] blind authentication token signs under its own tag.
 - `response_body` is the exact bytes of the HTTP response body. An empty body hashes the empty byte string.
-- `tagged_hash` is the [BIP-340] tagged hash: `SHA256(SHA256(tag) || SHA256(tag) || msg)`.
+- `tagged_hash` is [NUT-00][00]'s.
 
 The mint signs `message` with its identity key using [BIP-340] Schnorr over secp256k1 and returns the 64-byte signature, lowercase hex-encoded, in the response header:
 
@@ -63,8 +65,8 @@ Support is announced in the `nuts` field of the `GetInfoResponse` ([NUT-06][06])
 
 [NUT-17][17] WebSocket messages carry no HTTP headers and are not covered. Replacement of the identity key is not covered: to a wallet, a mint with a new identity key is a new mint ([NUT-06][06]).
 
+[00]: 00.md
 [06]: 06.md
-[10]: 10.md
 [17]: 17.md
 [19]: 19.md
 [22]: 22.md
