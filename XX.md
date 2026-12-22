@@ -174,6 +174,20 @@ change     = inputs - input_fee - total_paid
 
 `markup` does not count towards the number of blank outputs. A wallet that provides exactly the required total uses the [NUT-08][08] count. A wallet that provides more **SHOULD** calculate the count from `inputs - input_fee - amount - markup` instead of `fee_reserve`. Change that does not fit into the blank outputs provided is not returned.
 
+## Nutroot transactions (v3 keysets)
+
+This NUT adds `markup` to the amount a melt quote output binds in the [transaction transcript](00.md#the-transaction-transcript):
+
+```text
+amount + markup + fee_reserve
+```
+
+A v3 input signed without the `markup` therefore fails verification. This protects a wallet that ignores `markup` but provides enough inputs to cover it. Pre-v3 inputs do not have this protection.
+
+Mint quote inputs are unchanged. They bind the amount being issued, which includes any premium issued. `bid_ppm` and `premium` are not bound separately.
+
+See the [test vectors](tests/XX-tests.md).
+
 ## Settings
 
 A mint publishes its current prices in its [NUT-06][06] info response. It **MUST NOT** apply a non-zero price to a method-unit pair it does not publish.
