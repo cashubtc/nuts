@@ -65,9 +65,19 @@ A taker also pays network costs on both operations and [NUT-02][02] input fees o
 
 A mint's price for a method-unit pair **MUST** depend only on the pair, the amount, and the time. It **MUST NOT** depend on the identity of the requester, on authentication, or on any other property of who is asking.
 
-Prices **MAY** change at any time. A rate published or quoted earlier does not bind a payment priced later.
+Prices **MAY** change at any time. A change does not affect an amount already fixed by a quote (see [Quote guarantees](#quote-guarantees)).
 
 The fields defined here carry one rate per method-unit pair, so they cannot express a price that varies with the amount. A mint using them prices independently of amount.
+
+## Quote guarantees
+
+- **Melt quotes are binding.** `markup` is fixed at quote creation. The mint **MUST NOT** change it before the quote's `expiry`.
+- **Mint quotes for a single payment of a fixed amount are binding.** `premium` is fixed at quote creation. The mint **MUST** credit it when the request is paid in full.
+- **All other mint quotes are indicative.** No premium is guaranteed. Each payment is priced when it is credited, and only the quote response after crediting determines the premium.
+
+> [!IMPORTANT]
+>
+> With an indicative quote, a payer can receive only par, even if a non-zero `bid_ppm` was displayed when the payment was sent. This includes onchain payments awaiting confirmation.
 
 ## Minting
 
@@ -90,9 +100,9 @@ Once the request is paid in full, the mint credits `amount_paid = amount + premi
 
 With `bid_ppm = 5000`, a quote for `amount = 10000` has a `premium` of 50. The wallet pays the request for 10000 and may issue 10050.
 
-### When the payer chooses the amount
+### When the payer chooses the amount or can pay repeatedly
 
-Other payment methods let the payer choose the amount, such as [NUT-30][30] and [NUT-25][25]. For these, `received` is unknown at quote creation, so the quote response **MUST** also include `bid_ppm`:
+Other payment methods let the payer choose the amount or pay more than once, such as [NUT-30][30] and [NUT-25][25]. For these, `received` is unknown at quote creation, so the quote response **MUST** also include `bid_ppm`:
 
 ```json
 {
@@ -125,7 +135,7 @@ The cap is cumulative over the quote, not per payment.
 
 A mint **MUST NOT** apply a non-zero `bid_ppm` to a method-unit pair for which it publishes no `max_amount`.
 
-The largest premium a quote can earn is therefore `premium(max_amount, bid_ppm)`, which a wallet can compute before paying.
+At the current rate, a quote can earn at most `premium(max_amount, bid_ppm)`. For an indicative quote this is an estimate, not a bound: the rate can rise or fall before a payment is credited.
 
 ## Melting
 
@@ -164,7 +174,7 @@ A mint publishes its current prices in its [NUT-06][06] info response. It **MUST
 
 A pair that is absent has a `bid_ppm` and `ask_ppm` of `0`. Its ask of `0` is then crossed by any published bid above `0`, which is a standing offer the operator may not have intended to make. A mint that publishes a bid **SHOULD** publish every method-unit pair it supports for that unit.
 
-Published prices are valid only at the point of requesting them. They **MAY** change between two requests. Wallets **MUST** use the quote to decide what they pay or receive.
+Published prices are valid only at the point of requesting them. They **MAY** change between two requests. Wallets **MUST** use the quote, not published prices, to determine a `markup` or `premium`, subject to [Quote guarantees](#quote-guarantees).
 
 ## Wallet behaviour
 
@@ -173,6 +183,7 @@ Published prices are valid only at the point of requesting them. They **MAY** ch
 - Wallets **SHOULD** compare quoted amounts against published prices, and warn when a `markup` is higher than the published ask predicts.
 - Wallets **MAY** use published prices to choose a payment method before requesting a quote.
 - Wallets **SHOULD** treat a quote's `bid_ppm` as current rather than guaranteed, and re-check it before sending further payments to a long-lived request.
+- Wallets **SHOULD** present the premium on an indicative quote as an estimate until the payment is credited.
 
 ## Mint behaviour
 
