@@ -49,10 +49,16 @@ A payment request using HTTP POST transport.
 }
 ```
 
-Encoded:
+Version A requires a POST body with `id` set to `a2c12f45`, `mint`, `unit`, and `proofs`. A payer with only v3 proofs MUST NOT send the POST.
 
 ```
 creqApWF0gaJhdGRwb3N0YWF4H2h0dHBzOi8vYXBpLmV4YW1wbGUuY29tL3JlY2VpdmVhaWhhMmMxMmY0NWFhGDJhdWNzYXRhbYF4GWh0dHBzOi8vY2FzaHUuZXhhbXBsZS5jb20=
+```
+
+Version C encodes the same request fields but requires a POST body with `id` set to `a2c12f45` and `token`, even for pre-v3 proofs.
+
+```
+creqCpWF0gaJhdGRwb3N0YWF4H2h0dHBzOi8vYXBpLmV4YW1wbGUuY29tL3JlY2VpdmVhaWhhMmMxMmY0NWFhGDJhdWNzYXRhbYF4GWh0dHBzOi8vY2FzaHUuZXhhbXBsZS5jb20=
 ```
 
 ### Nostr Transport Payment Request
