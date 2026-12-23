@@ -151,3 +151,23 @@ The per-quote digests and signatures; neither signature verifies against the sha
   }
 ]
 ```
+
+### Batch with a legacy unlocked quote
+
+Repeat the batch above with `quote-mint-0003` originally unlocked. Only its lock key in field `03` changes to the [legacy quote key](../04.md#legacy-unlocked-quotes). Both input digests change. The signatures use 32 zero bytes of BIP340 auxiliary randomness.
+
+```json
+{
+  "digest": "6ba4574939eb9e842511731df7e6fc438cd7628cec8ca0dea4fc74cd34f8818b",
+  "input_digests": [
+    "5038787492d7905bdf98efd6f7b57b666a8943b004d14222436c4f973a68f994",
+    "295c4f9352100f12ed5421923f8c7c9a3463ff39e74feeadfb14987d0b6dbc15"
+  ],
+  "signatures": [
+    "847ea03217cea2d6054e3e55c7ac35605fe94cb82668e48616f6d4325cefdcaad8b58521b679715da75c4d9e078b01e72826402ec14b3b811e7655be41f7169e",
+    "32266a01deaef40af2bfe00adc6a1c831e24fd3d5e67f9ef7fc3fbf7bf076ea6185f4cbad15f62f05babf0a2409a8832e49a38e93670372f69f4f38391285065"
+  ]
+}
+```
+
+The mint **MUST** reject the entire batch if either signature is missing, if the legacy key signs for the locked quote, or if the mint's records show that `quote-mint-0003` was locked to its original key above.
