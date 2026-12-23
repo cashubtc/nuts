@@ -122,7 +122,7 @@ Expected behavior:
 
 ## Nutroot batch mint (v3 keysets)
 
-A [v3 batch](../29.md#nutroot-transactions-v3-keysets) is one transaction with every quote as an input, so `signatures[i]` signs quote `i`'s own [NUT-00 input digest](00-tests.md#transaction-transcripts) over the shared transcript. Combining two locked quotes (`quote-mint-0002` for 5 sats, `quote-mint-0003` for 3 sats) into the [NUT-00 mint vector](00-tests.md#transaction-transcripts)'s 8-sat output, locked to the private keys `8140af6b627ddf38f9148c7266dca12d396de9266859648df699727c5b205a99` and `5980da641d9391abed79f528dbea0b85a61cff419bc93bce744d105779413b7a`:
+A [v3 batch](../29.md#nutroot-transactions-v3-keysets) is one transaction with every quote as an input, so each locked quote signs its own [NUT-00 input digest](00-tests.md#transaction-transcripts) over the shared transcript. Combining two locked quotes (`quote-mint-0002` for 5 sats, `quote-mint-0003` for 3 sats) into the [NUT-00 mint vector](00-tests.md#transaction-transcripts)'s 8-sat output, locked to the private keys `8140af6b627ddf38f9148c7266dca12d396de9266859648df699727c5b205a99` and `5980da641d9391abed79f528dbea0b85a61cff419bc93bce744d105779413b7a`:
 
 ```json
 {
@@ -150,4 +150,17 @@ The per-quote digests and signatures; neither signature verifies against the sha
     "signature": "f272dca3c46470511b4ac1ab47a2135d1c7a6af4b6b49ec7c1d120f7704888cce5af8f2026c548a2d5201aebe384f2b798a2c1e439c89d9decc915bc890a4474"
   }
 ]
+```
+
+In the same batch with `quote-mint-0003` unlocked, its input omits field `03`. The first quote signs over the updated transcript.
+
+```json
+{
+  "unlocked_input": "1200190100010302000f71756f74652d6d696e742d30303033040000",
+  "digest": "bfd752edbfbb37bba40489f963233c6981bd7a4f9ec5b89e362bfbe31b1b2ffe",
+  "signatures": [
+    "9580c545f00da6d592dd481ccfa436d0fc96531782bcd575c3e67112cf41ed6fd3600432b8ac3c5e064bf968f62b32f00b0aba0e186366c276b4c5f37a18da3a",
+    null
+  ]
+}
 ```
