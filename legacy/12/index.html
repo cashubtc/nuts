@@ -2141,30 +2141,30 @@
 <h1 id="the-dleq-proof">The DLEQ proof<a class="headerlink" href="#the-dleq-proof" title="Permanent link">&para;</a></h1>
 <p>The purpose of this DLEQ is to prove that the mint has used the same private key <code>a</code> for creating its public key <code>A</code> (<a href="../01/">NUT-01</a>) and for signing the BlindedMessage <code>B'</code>. <code>Bob</code> returns the DLEQ proof in addition to the blind signature <code>C'</code> for a mint or swap operation.</p>
 <p>The complete DLEQ proof reads</p>
-<div class="codehilite"><pre><span></span><code><span class="err">#</span><span class="w"> </span><span class="nt">DLEQ</span><span class="w"> </span><span class="nt">Proof</span>
+<div class="codehilite"><pre><span></span><code><span class="gh">#</span> DLEQ Proof
 
-<span class="o">(</span><span class="nt">These</span><span class="w"> </span><span class="nt">steps</span><span class="w"> </span><span class="nt">occur</span><span class="w"> </span><span class="nt">when</span><span class="w"> </span><span class="nt">Bob</span><span class="w"> </span><span class="nt">returns</span><span class="w"> </span><span class="nt">C</span><span class="s1">')</span>
+(These steps occur when Bob returns C')
 
-<span class="s1">Bob:</span>
-<span class="s1">r = HMAC-SHA256(key=a, data="Cashu_DLEQ_R_v1" || A || B'</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nt">C</span><span class="s1">' || ctr) # Deterministic nonce</span>
-<span class="s1">R1 = r*G</span>
-<span class="s1">R2 = r*B'</span>
-<span class="nt">e</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nt">hash</span><span class="o">(</span><span class="nt">R1</span><span class="o">,</span><span class="nt">R2</span><span class="o">,</span><span class="nt">A</span><span class="o">,</span><span class="nt">C</span><span class="s1">')</span>
-<span class="s1">s = (r + e*a) mod n</span>
-<span class="s1">return e, s</span>
+Bob:
+r = HMAC-SHA256(key=a, data="Cashu_DLEQ_R_v1" || A || B' || C' || ctr) # Deterministic nonce
+R1 = r*G
+R2 = r*B'
+e = hash(R1,R2,A,C')
+s = (r + e*a) mod n
+return e, s
 
-<span class="s1">Alice:</span>
-<span class="s1">R1 = s*G - e*A</span>
-<span class="s1">R2 = s*B'</span><span class="w"> </span><span class="nt">-</span><span class="w"> </span><span class="nt">e</span><span class="o">*</span><span class="nt">C</span><span class="s1">'</span>
-<span class="s1">e == hash(R1,R2,A,C'</span><span class="o">)</span>
+Alice:
+R1 = s*G - e*A
+R2 = s*B' - e*C'
+e == hash(R1,R2,A,C')
 
-<span class="nt">If</span><span class="w"> </span><span class="nt">true</span><span class="o">,</span><span class="w"> </span><span class="nt">a</span><span class="w"> </span><span class="nt">in</span><span class="w"> </span><span class="nt">A</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nt">a</span><span class="o">*</span><span class="nt">G</span><span class="w"> </span><span class="nt">must</span><span class="w"> </span><span class="nt">be</span><span class="w"> </span><span class="nt">equal</span><span class="w"> </span><span class="nt">to</span><span class="w"> </span><span class="nt">a</span><span class="w"> </span><span class="nt">in</span><span class="w"> </span><span class="nt">C</span><span class="s1">' = a*B'</span>
+If true, a in A = a*G must be equal to a in C' = a*B'
 
-<span class="nt">where</span><span class="o">:</span>
-<span class="w">  </span><span class="nt">G</span><span class="o">,</span><span class="w"> </span><span class="nt">n</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nt">secp256k1</span><span class="w"> </span><span class="nt">generator</span><span class="w"> </span><span class="nt">point</span><span class="o">,</span><span class="w"> </span><span class="nt">and</span><span class="w"> </span><span class="nt">curve</span><span class="w"> </span><span class="nt">order</span>
-<span class="w">  </span><span class="nt">a</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nt">mint</span><span class="s1">'s amount-i private key, as 32-byte big-endian (HMAC key)</span>
-<span class="s1">  A, B'</span><span class="o">,</span><span class="w"> </span><span class="nt">C</span><span class="err">'</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nt">uncompressed</span><span class="w"> </span><span class="o">(</span><span class="nt">65</span><span class="w"> </span><span class="nt">byte</span><span class="o">)</span><span class="w"> </span><span class="nt">SEC1</span><span class="w"> </span><span class="nt">public</span><span class="w"> </span><span class="nt">points</span><span class="w"> </span><span class="nt">as</span><span class="w"> </span><span class="nt">raw</span><span class="w"> </span><span class="nt">bytes</span>
-<span class="w">  </span><span class="nt">ctr</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nt">nonce</span><span class="w"> </span><span class="nt">counter</span><span class="w"> </span><span class="nt">byte</span><span class="o">;</span><span class="w"> </span><span class="nt">set</span><span class="w"> </span><span class="nt">to</span><span class="w"> </span><span class="nt">0x00</span><span class="w"> </span><span class="nt">initially</span><span class="o">,</span><span class="w"> </span><span class="nt">increment</span><span class="w"> </span><span class="nt">and</span><span class="w"> </span><span class="nt">retry</span><span class="w"> </span><span class="nt">if</span><span class="w"> </span><span class="nt">r</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="nt">0</span><span class="w"> </span><span class="nt">or</span><span class="w"> </span><span class="nt">r</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="nt">n</span><span class="w"> </span><span class="o">(</span><span class="nt">max</span><span class="w"> </span><span class="nt">256</span><span class="w"> </span><span class="nt">tries</span><span class="o">)</span>
+where:
+  G, n = secp256k1 generator point, and curve order
+  a = mint's amount-i private key, as 32-byte big-endian (HMAC key)
+  A, B', C' = uncompressed (65 byte) SEC1 public points as raw bytes
+  ctr = nonce counter byte; set to 0x00 initially, increment and retry if r == 0 or r &gt;= n (max 256 tries)
 </code></pre></div>
 
 <blockquote>

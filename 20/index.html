@@ -2255,6 +2255,10 @@
 <li><code>20'</code> is the wallet derivation index for NUT-20 quote locking keys.</li>
 <li><code>{counter}</code> is an incrementing, non-hardened BIP32 child index.</li>
 </ul>
+<blockquote>
+<p>[!CAUTION]</p>
+<p><code>{counter}</code> is a non-hardened index: the extended public key (XPUB) at <code>m/129373'/20'/0'/0'</code> and any one quote locking private key together reveal every quote locking private key. A wallet that shares that XPUB <strong>MUST</strong> keep every quote locking private key to itself.</p>
+</blockquote>
 <p>The wallet <strong>SHOULD</strong> use a new counter value for each mint quote request. The NUT-20 quote locking counter is independent from NUT-13 keyset counters and other wallet derivation counters.</p>
 <p>The wallet uses the compressed secp256k1 public key derived from the private key as the quote <code>pubkey</code>. This allows a wallet to restore the private key needed to sign for unpaid or paid NUT-20 locked mint quotes during a recovery process.</p>
 <p>A wallet <strong>MAY</strong> instead derive quote lock keys per <a href="../13/#v3-message">NUT-13</a> (<code>derivation_type_byte</code> <code>0x04</code>).</p>
