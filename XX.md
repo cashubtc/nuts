@@ -180,6 +180,8 @@ This NUT adds `markup` to the amount a melt quote output binds in the [transacti
 amount + markup + fee_reserve
 ```
 
+`fee_reserve` is the fee reserve the request selects, as in [NUT-00](00.md#the-transaction-transcript). Input fees are not part of this amount.
+
 A v3 input signed without the `markup` therefore fails verification. This protects a wallet that ignores `markup` but provides enough inputs to cover it.
 
 Pre-v3 inputs do not bind the `markup`. A mint **MUST** reject a melt with a non-zero `markup` if none of its inputs is on a v3 keyset, with error `10001`. A wallet that holds only pre-v3 proofs can swap them to a v3 keyset first.
