@@ -43,7 +43,7 @@ Both are computed on the payment method side of the operation, never on the ecas
 
 Computing a premium on the mintable amount instead, or a markup on the inputs provided, would put the bid and the ask on different scales and make a round trip through a single method profitable by roughly `bid_ppm * ask_ppm`.
 
-Rounding is always toward the mint. The amount due on a sum is never less than the sum of the amounts due, so splitting an operation cannot produce a gain.
+Rounding is always toward the mint. Splitting an operation never increases the total premium and never reduces the total markup, so it cannot produce a gain.
 
 ### The pricing rule
 
@@ -53,7 +53,11 @@ For every method-unit pair, a mint **MUST** publish and apply:
 bid_ppm <= ask_ppm
 ```
 
-This alone prevents profitable cycles. No sequence of mint and melt operations that returns a taker to the method-unit pair it started from can profit, whatever the path, because returning liquidity costs the spread of every pair it passes through.
+For any fixed snapshot of prices, this rule prevents profitable cycles. No sequence of mint and melt operations at those prices that returns a taker to the method-unit pair it started from can profit, whatever the path, because returning liquidity costs the spread of every pair it passes through.
+
+The rule does not prevent profit from price changes between operations, or from carrying ecash over time.
+
+This includes [binding quotes](#quote-guarantees), which keep an earlier price after a change. A taker can hold a quote and execute it only if prices move in its favour. Mints **SHOULD** give binding quotes a short `expiry`, and **SHOULD** consider unexpired ones when they lower an ask or raise a bid.
 
 A mint's prices are typically set from outside the mint. The mint **MUST** validate every price change against this rule before applying it, and **MUST** reject the change as a whole if any method-unit pair would violate it, keeping the prices previously in force. How prices are submitted to the mint is out of scope of the protocol.
 
