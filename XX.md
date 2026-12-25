@@ -57,7 +57,7 @@ For any fixed snapshot of prices, this rule prevents profitable cycles. No seque
 
 The rule does not prevent profit from price changes between operations, or from carrying ecash over time.
 
-This includes [binding quotes](#quote-guarantees), which keep an earlier price after a change. A taker can hold a quote and execute it only if prices move in its favour. Mints **SHOULD** give binding quotes a short `expiry`, and **SHOULD** consider unexpired ones when they lower an ask or raise a bid.
+This includes melt quotes, which [keep their `markup`](#quote-guarantees) after a price change. A taker can hold a melt quote and execute it only if a bid rises. Mints **SHOULD** give melt quotes a short `expiry`, and **SHOULD** consider unexpired ones when they raise a bid.
 
 A mint's prices are typically set from outside the mint. The mint **MUST** validate every price change against this rule before applying it, and **MUST** reject the change as a whole if any method-unit pair would violate it, keeping the prices previously in force. How prices are submitted to the mint is out of scope of the protocol.
 
@@ -69,19 +69,20 @@ A taker also pays network costs on both operations and [NUT-02][02] input fees o
 
 A mint's price for a method-unit pair **MUST** depend only on the pair, the amount, and the time. It **MUST NOT** depend on the identity of the requester, on authentication, or on any other property of who is asking.
 
-Prices **MAY** change at any time. A change does not affect a rate or amount already fixed by a quote (see [Quote guarantees](#quote-guarantees)).
+Prices **MAY** change at any time. A change does not affect the `markup` of an existing melt quote (see [Quote guarantees](#quote-guarantees)).
 
 The fields defined here carry one rate per method-unit pair, so they cannot express a price that varies with the amount. A mint using them prices independently of amount.
 
 ## Quote guarantees
 
 - **Melt quotes are binding.** `markup` is fixed at quote creation. The mint **MUST NOT** change it before the quote's `expiry`.
-- **Mint quotes for a single payment of a fixed amount are binding.** `bid_ppm` is fixed at quote creation. The mint **MUST** credit the premium at that rate when the request is paid in full.
-- **All other mint quotes are indicative.** No premium is guaranteed. Each payment is priced when it is credited, and only the quote response after crediting determines the premium.
+- **Mint quotes are indicative**, for every payment method. No premium is guaranteed. Each payment is priced when it is credited, and only the quote response after crediting determines the premium.
 
 > [!IMPORTANT]
 >
-> With an indicative quote, a payer can receive only par, even if a non-zero `bid_ppm` was displayed when the payment was sent. This includes onchain payments awaiting confirmation.
+> A payer can receive only par, even if a non-zero `bid_ppm` was displayed when the payment was sent. This includes onchain payments awaiting confirmation.
+
+Mint quotes are free to create. If they guaranteed a premium, unpaid quotes could exhaust the mint's [premium budget](#safeguards) or commit it beyond that budget.
 
 ## Minting
 
@@ -98,10 +99,10 @@ A mint quote response ([NUT-04][04]) **MUST** include two additional fields:
 }
 ```
 
-- `bid_ppm` is the rate at which a payment to this quote is priced.
+- `bid_ppm` is the rate that would apply to a payment credited now. It **MAY** differ from the rate shown when the quote was created.
 - `premium` is the total premium credited to this quote so far, an unsigned amount in the quote's `unit`. It starts at `0` and never decreases.
 
-When the mint credits a payment of amount `r`, it adds `r` to `amount_paid` and `premium(r, bid_ppm)` to `premium`, in one atomic step and subject to the [cap](#capping-the-premium). `amount_paid` does not include the premium.
+When the mint credits a payment of amount `r`, it adds `r` to `amount_paid` and `premium(r, bid_ppm)` to `premium`, in one atomic step and subject to the [cap](#capping-the-premium) and the [premium budget](#safeguards). `amount_paid` does not include the premium.
 
 This NUT adds `premium` to the mintable amount defined in [NUT-04][04]:
 
@@ -113,21 +114,13 @@ mintable amount = amount_paid + premium - amount_issued
 
 This NUT does not change the `request`. A payment method that fixes an amount creates a request for exactly that amount, as it does today.
 
-### When the amount is fixed at quote creation
+### Examples
 
-Some payment methods fix the amount to be paid in the quote request, such as [NUT-23][23]. For these, `received` is known when the quote is created, and `bid_ppm` is fixed. The wallet can compute the premium it will earn, `premium(amount, bid_ppm)`, before paying.
+Some payment methods fix the amount to be paid in the quote request, such as [NUT-23][23]. The wallet can estimate the premium, `premium(amount, bid_ppm)`, before paying. A quote for `amount = 10000` starts with `premium = 0`. If `bid_ppm` is `5000` when the payment is credited, the quote has `amount_paid = 10000` and `premium = 50`, and the wallet may issue 10050.
 
-With `bid_ppm = 5000`, a quote for `amount = 10000` starts with `premium = 0`. Once the request is paid in full, the quote has `amount_paid = 10000` and `premium = 50`, and the wallet may issue 10050.
+Other payment methods let the payer choose the amount or pay more than once, such as [NUT-30][30] and [NUT-25][25]. Payments of 100000 and 30000, both credited at `bid_ppm = 5000`, give `amount_paid = 130000` and `premium = 650`, and the wallet may issue 130650.
 
-### When the payer chooses the amount or can pay repeatedly
-
-Other payment methods let the payer choose the amount or pay more than once, such as [NUT-30][30] and [NUT-25][25]. For these, `received` is unknown at quote creation, and each payment is priced when it is credited.
-
-`bid_ppm` in the quote response is the rate that would apply to a payment credited now, and **MAY** differ from the rate shown when the quote was created.
-
-This NUT adds no rules about `expiry`. A bid is never below par, so a payment credited late can earn a different premium but can never be charged.
-
-With `bid_ppm = 5000`, credited payments of 100000 and 30000 give `amount_paid = 130000` and `premium = 650`, and the wallet may issue 130650.
+This NUT adds no rules about the `expiry` of a mint quote. A bid is never below par, so a payment credited late can earn a different premium but can never be charged.
 
 ### Amount limits
 
@@ -143,7 +136,7 @@ The cap is cumulative over the quote, not per payment.
 
 A mint **MUST NOT** apply a non-zero `bid_ppm` to a method-unit pair for which it publishes no `max_amount`.
 
-At the current rate, a quote can earn at most `premium(max_amount, bid_ppm)`. For an indicative quote this is an estimate, not a bound: the rate can rise or fall before a payment is credited.
+At the current rate, a quote can earn at most `premium(max_amount, bid_ppm)`. This is an estimate, not a bound: the rate can rise or fall before a payment is credited.
 
 ## Melting
 
@@ -221,14 +214,22 @@ Published prices are valid only at the point of requesting them. They **MAY** ch
 - Wallets **SHOULD** display a non-zero `premium` or `markup`, separately from the amount paid.
 - Wallets **SHOULD** compare quoted amounts against published prices, and warn when a `markup` is higher than the published ask predicts.
 - Wallets **MAY** use published prices to choose a payment method before requesting a quote.
-- Wallets **SHOULD** treat the `bid_ppm` of an indicative quote as current rather than guaranteed, and re-check it before sending further payments to a long-lived request.
-- Wallets **SHOULD** present the premium on an indicative quote as an estimate until the payment is credited.
+- Wallets **SHOULD** treat the `bid_ppm` of a mint quote as current rather than guaranteed, and re-check it before paying.
+- Wallets **SHOULD** present the premium on a mint quote as an estimate until the payment is credited.
 
 ## Mint behaviour
 
 How bids and asks are computed is out of scope. The mint validates the protocol invariants and applies the prices.
 
-Mints **SHOULD** cap the total premium paid per period. `max_amount` bounds what a single quote can earn, not the sum across quotes.
+### Safeguards
+
+Prices can be wrong because of an operator error, a faulty or compromised pricing source, or manipulated inventory. Mints **SHOULD** enforce the following limits, and **SHOULD NOT** allow them to be changed through the interface that submits prices:
+
+- **Maximum rates:** a highest `bid_ppm` and `ask_ppm` per method-unit pair. A price change that exceeds them is rejected as a whole.
+- **Premium budget:** a limit on premiums credited per unit and period, net of markups collected. A premium is an expense of the mint and is not backed by newly received reserves.
+- **Price lifetime:** if prices are not refreshed in time, every `bid_ppm` falls to `0`.
+
+A mint that sets a premium budget **MUST** check and debit it atomically with crediting the payment, and **MUST NOT** credit more premium than remains. Once the budget is exhausted, `bid_ppm` is `0`. The premium counts when it is credited, not when it is issued.
 
 ## Compatibility
 
