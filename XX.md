@@ -107,8 +107,6 @@ mintable amount = amount_paid + premium - amount_issued
 
 `amount_issued` can therefore exceed `amount_paid`, by at most `premium`.
 
-A wallet unaware of this NUT mints up to `amount_paid - amount_issued`. The premium stays mintable on the quote.
-
 This NUT does not change the `request`. A payment method that fixes an amount creates a request for exactly that amount, as it does today.
 
 ### When the amount is fixed at quote creation
@@ -159,7 +157,7 @@ The wallet **MUST** provide inputs of at least:
 amount + markup + fee_reserve + input_fee
 ```
 
-The mint **MUST** reject a melt whose inputs do not cover this total, with error `11005`.
+The mint **MUST** reject a melt whose inputs do not cover this total, with error `11005`, even if a signature is also invalid. The inputs are not spent.
 
 ### Change
 
@@ -182,7 +180,11 @@ This NUT adds `markup` to the amount a melt quote output binds in the [transacti
 amount + markup + fee_reserve
 ```
 
-A v3 input signed without the `markup` therefore fails verification. This protects a wallet that ignores `markup` but provides enough inputs to cover it. Pre-v3 inputs do not have this protection.
+A v3 input signed without the `markup` therefore fails verification. This protects a wallet that ignores `markup` but provides enough inputs to cover it.
+
+Pre-v3 inputs do not bind the `markup`. A mint **MUST** reject a melt with a non-zero `markup` if none of its inputs is on a v3 keyset, with error `10001`. A wallet that holds only pre-v3 proofs can swap them to a v3 keyset first.
+
+A mint **MUST NOT** apply a non-zero `ask_ppm` to a unit for which it has no active v3 keyset. By the [pricing rule](#the-pricing-rule), its `bid_ppm` is then also `0`.
 
 Mint quote inputs are unchanged. They bind the amount being issued, which includes any premium issued. `bid_ppm` and `premium` are not bound separately.
 
@@ -221,6 +223,18 @@ Published prices are valid only at the point of requesting them. They **MAY** ch
 How bids and asks are computed is out of scope. The mint validates the protocol invariants and applies the prices.
 
 Mints **SHOULD** cap the total premium paid per period. `max_amount` bounds what a single quote can earn, not the sum across quotes.
+
+## Compatibility
+
+A wallet unaware of this NUT never pays a `markup`. It:
+
+- can mint, up to `amount_paid - amount_issued`. The premium stays mintable on the quote.
+- can melt when `markup` is `0`.
+- cannot melt when `markup` is non-zero. The melt is rejected and nothing is spent: with `11005` if the inputs do not cover the `markup`, and otherwise because a v3 signature does not bind it or because no input is on a v3 keyset.
+
+There is no capability negotiation. A mint **MAY** return a non-zero `markup` to any client, and **MUST NOT** price a quote by whether the client supports this NUT (see [Price uniformity](#price-uniformity)).
+
+A wallet that recognises `markup` but does not support paying it **SHOULD NOT** execute a quote with a non-zero `markup`.
 
 ## Interaction with other NUTs
 
