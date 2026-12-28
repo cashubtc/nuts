@@ -43,7 +43,6 @@ Wallets and mints that support [v3 keysets](02.md#keyset-id-v3) `MUST` implement
 | [28][28] | Pay to Blinded Key (P2BK)         | [cdk], [cashu-ts][ts]                                                                 | -                     |
 | [29][29] | Batched Mint                      | [cdk], [cashu-ts][ts]                                                                 | [cdk-mintd]           |
 | [30][30] | Payment Method: Onchain           | [cdk], [cashu-ts][ts], [Cashu.me][cashume]                                            | [cdk-mintd]           |
-| [XX][XX] | Bech32m Encoding of Cashu Tokens  | -                                                                                     | -                     |
 
 #### Wallets
 
@@ -108,4 +107,3 @@ Wallets and mints that support [v3 keysets](02.md#keyset-id-v3) `MUST` implement
 [28]: 28.md
 [29]: 29.md
 [30]: 30.md
-[XX]: XX.md
