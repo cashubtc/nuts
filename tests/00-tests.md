@@ -33,6 +33,12 @@ The same token with the last bit of `s` flipped (`s` = `3d95314be677c1edc8f1b9a8
 cashuBo2FtcWh0dHBzOi8vbWludC50ZXN0YXVjc2F0YXSBomFpSAKuZY3oUO22YXCBpWFhAWFzeEIwMjc5YmU2NjdlZjlkY2JiYWM1NWEwNjI5NWNlODcwYjA3MDI5YmZjZGIyZGNlMjhkOTU5ZjI4MTViMTZmODE3OThhY1ghAjNl01-Su5uGD26cssjIbgXE67R2VkRdQfNDDgsQux3EYWSjYWVYINQIrV9I5uegYiMeptCZUH_U2dFdKABOe0MpFrRCb7qnYXNYID2VMUvmd8HtyPG5qHd_9JgtI3mR4INUz18wHsf9ZltHYXJYIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADYnNpoWFrWCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ
 ```
 
+The first token with `r` replaced by `r + n` (`fffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364144`): the same blinding factor modulo `n`, but outside `[1, n-1]`. Its DLEQ proof does not verify, and a wallet **MUST** reject it:
+
+```
+cashuBo2FtcWh0dHBzOi8vbWludC50ZXN0YXVjc2F0YXSBomFpSAKuZY3oUO22YXCBpWFhAWFzeEIwMjc5YmU2NjdlZjlkY2JiYWM1NWEwNjI5NWNlODcwYjA3MDI5YmZjZGIyZGNlMjhkOTU5ZjI4MTViMTZmODE3OThhY1ghAjNl01-Su5uGD26cssjIbgXE67R2VkRdQfNDDgsQux3EYWSjYWVYINQIrV9I5uegYiMeptCZUH_U2dFdKABOe0MpFrRCb7qnYXNYID2VMUvmd8HtyPG5qHd_9JgtI3mR4INUz18wHsf9ZltGYXJYIP____________________66rtzmr0igO7_SXozQNkFEYnNpoWFrWCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ
+```
+
 ## V4 tokens with spend info
 
 One 8-sat proof per token, mint `https://mint.test`, unit `sat`, keyset id `02ae658de850edb6c577cabf95bcada9c75094b60ffde4b10b8424fda9a8f40871`. Each shape's `C` is its own proof's signature.
