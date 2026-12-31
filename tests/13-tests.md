@@ -21,7 +21,7 @@ The values derived for counters `0` to `3` are:
     "secret": "03f4756ca9ec4ec4666358a0b80e2111128404653b821b660129bca3cc84965ea8",
     "blinding_factor": "66d8868dc137ebee82b35ce7967eac254d8c77be903b426fc5bb5858dc2fb929",
     "nums_offset": "67fd4bb51a72a479f007b34037ca6f471877c6ff07b9435c9d3d76f78850fe60",
-    "Y": "0267cfdcab0c4a7e6153f319f845717c8af6505b1d2893857a1cad7c7a7b4a51fe"
+    "Y": "02db7b60481674741f693d7d397233d2dabe4e653992c06d84dd35b847657b313c"
   },
   {
     "counter": 1,
