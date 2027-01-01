@@ -2,73 +2,46 @@
 
 Each vector is an independent exchange against fresh mint state.
 
-### BLS12-381 round-trip
+## BDHKE round-trip
 
-Test vectors for `hash_to_curve_G1`, multiplicative blinding `B_ = r·Y`, blind signing `C_ = a·B_`, and unblinding `C = r⁻¹·C_` (see [Pairing-based BLS blind signatures](../00.md#pairing-based-bls-blind-signatures)).
-
-```shell
-# Test 1
-secret: "test_message"                                                                                                                                                                            # UTF-8 bytes
-r: 0000000000000000000000000000000000000000000000000000000000000003 # scalar in Fr
-a: 0000000000000000000000000000000000000000000000000000000000000002 # mint secret in Fr
-Y: 860d58e5aeda1376185436ed96412313424cc079e056d1dab595e6db4c2c9685fec7da052c8db68d88985b75a42388ad # G1 compressed
-K: aa4edef9c1ed7f729f520e47730a124fd70662a904ba1074728114d1031e1572c6c886f6b57ec72a6178288c47c335771638533957d540a9d2370f17cc7ed5863bc0b995b8825e0ee1ea1e1e4d00dbae81f14b0bf3611b78c952aacab827a053 # G2 compressed
-B_: 8e88c5f6a93f653784a66b033a00e52128499e18b095c2a56f080d1c2a937ffc9ef4600804a48d087bbd1f662f6b068f # G1 compressed
-C_: 8d52d7a6cbe5e99858d5c15c092d11a0c387c78917471211082a6e5afc2a79680dfa188fafe5d4a51c5398ce160e7a16 # G1 compressed
-C: b7a4881059133fd91a8753600d9a5e524c65d6224f6fe2d5aef9e59f1507fdad90b3b4d48ee46da5c8dfaa0b88e28b69 # G1 compressed
-```
-
-`hash_to_curve_G1` uses the DST `CASHU_BLS12_381_G1_XMD:SHA-256_SSWU_RO_` (ASCII bytes, no trailing null). `Y = hash_to_curve_G1(secret)`, `K = a·g2`, and the pairing equality `e(C, g2) == e(Y, K)` holds.
-
-### BLS12-381 batch verification
-
-Test vector for the multi-pairing batch check with deterministic weight derivation (see [Batch Verification](../00.md#optional-batch-verification)). Two proofs signed under the same mint key `K = 2·g2`.
+Test vector for `hash_to_curve`, blinding `B_ = Y + r*G`, blind signing `C_ = a*B_` with its DLEQ proof, and unblinding `C = C_ - r*K` (see [BDHKE](../00.md#blind-diffie-hellman-key-exchange-bdhke)). The mint key is the amount `1` key of keyset `02ae658de850edb6c577cabf95bcada9c75094b60ffde4b10b8424fda9a8f40871` ([NUT-02 vector 1](02-tests.md#vector-1)).
 
 ```shell
-K: aa4edef9c1ed7f729f520e47730a124fd70662a904ba1074728114d1031e1572c6c886f6b57ec72a6178288c47c335771638533957d540a9d2370f17cc7ed5863bc0b995b8825e0ee1ea1e1e4d00dbae81f14b0bf3611b78c952aacab827a053
-
-# Proof 1
-secret_1: "batch_proof_1" # UTF-8 bytes
-C_1: acebf797506a7031cef3189904715cb22792528f1ea0e6ab25341401d245539438ed97122f00e38ee6185cc20b09ba11 # unblinded signature, G1 compressed
-
-# Proof 2
-secret_2: "batch_proof_2" # UTF-8 bytes
-C_2: 9776497ad47a00f8a56233fb88f939b0572cf174a4c6d2446c0b1060434e305fae6845fd1f68b70376ba53ffe67f0414 # unblinded signature, G1 compressed
-
-# Derived
-challenge: 539b5df396e82adab0760459590d38122d2552bc74f6bd860e915ff3b95e550a
-weight_1:  0e7ff8be2ccb756d4ef390991bdd77eb65e8db624a2729fa1657c3cf8d7d4b55
-weight_2:  6d026a181a6215b233e73b121d01908a1a1eb6911955bea5130bbf2f2966554d
-
-verify: true
+secret: 0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798 # 33 bytes, the key of k = 1
+r: 0000000000000000000000000000000000000000000000000000000000000003 # blinding factor
+a: 0000000000000000000000000000000000000000000000000000000000000007 # mint private key
+Y: 0230848d48aa8bbcd7d53e73b242a52d9471cfcd012da717dcfbecb23b07a5a0ab
+K: 025cbdf0646e5db4eaa398f365f2ea7a0e3d419b7e0330e39ce92bddedcac4f9bc
+B_: 03d2a30953470794b541adb5a82e0d927c3bb3347d9f3a06e5805e8262081ef32e
+C_: 03db343b2009605aed9b93af919b3f30b9f718fbb31ce3986e3ed3e45a09262ad7
+e: d408ad5f48e6e7a062231ea6d099507fd4d9d15d28004e7b432916b4426fbaa7
+s: 3d95314be677c1edc8f1b9a8777ff4982d237991e08354cf5f301ec7fd665b46
+C: 023365d35f92bb9b860f6e9cb2c8c86e05c4ebb47656445d41f3430e0b10bb1dc4
 ```
 
-This vector intentionally exercises both code paths. `weight_1` accepts at `ctr = 4` and `weight_2` accepts at `ctr = 0`.
+`Y = hash_to_curve(secret)` over the secret's [decoded 33 bytes](../00.md#secret-bytes), `K = a*G`, and `C == a*Y`. `e` and `s` are the [DLEQ proof](../00.md#dleq-proof) under the deterministic nonce (`ctr = 0`).
 
-The same check over two v3 secrets, the [token vectors](#v4-tokens-with-spend-info)' bearer and receiver-keyed secrets, blinded with `r = 5` and `r = 7` under the same `K`. Each `secret_i` in the transcript is the [decoded 33 bytes](../00.md#secret-bytes), not the hex string.
+The same proof as a bearer token that carries its DLEQ proof (`d` holds `e`, `s` and `r`, `si.k` is `k`). A holder rebuilds `B_` and `C_` from `C` and `r`, and the proof verifies:
 
-```shell
-# Proof 1
-secret_1: 0240c186f3e19f6f8cd00db81c5266d5c74ddca48ff848efd0e3e125b2846f30d9 # 33 bytes
-C_1: a34dbfad742c0f97cd4b6ca0249b3353a8a0eb4cbdb4d8cf83fe8b22d39b1a6205623ca819b4985238968ad0328caeba # unblinded signature, G1 compressed
-
-# Proof 2
-secret_2: 03a3e12cc077e5605f36441046f50c114fcc883b079a34028bed66732e3a419e51 # 33 bytes
-C_2: a2bf34cf329d2cffca9442224279c261c6d47f1236d4b6aafd4ddcade73c25f719a55d747b0935c9fc182343067514b7 # unblinded signature, G1 compressed
-
-# Derived
-challenge: c8eac68470172516ac2290ccf3b345fca136e2e5d74adaf16b05d6389e3867c9
-weight_1:  5b3c830c6690f9494e1b8a3b9e4a75aa21af4d55eb158444aa5e0a4118187851
-weight_2:  26cf70a127f195374a3d0b0086e809592c2624cee02312bdf095a2fed775fa13
-
-verify: true
+```
+cashuBo2FtcWh0dHBzOi8vbWludC50ZXN0YXVjc2F0YXSBomFpSAKuZY3oUO22YXCBpWFhAWFzeEIwMjc5YmU2NjdlZjlkY2JiYWM1NWEwNjI5NWNlODcwYjA3MDI5YmZjZGIyZGNlMjhkOTU5ZjI4MTViMTZmODE3OThhY1ghAjNl01-Su5uGD26cssjIbgXE67R2VkRdQfNDDgsQux3EYWSjYWVYINQIrV9I5uegYiMeptCZUH_U2dFdKABOe0MpFrRCb7qnYXNYID2VMUvmd8HtyPG5qHd_9JgtI3mR4INUz18wHsf9ZltGYXJYIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADYnNpoWFrWCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ
 ```
 
-`weight_1` accepts at `ctr = 0` and `weight_2` at `ctr = 2`.
+The same token with the last bit of `s` flipped (`s` = `3d95314be677c1edc8f1b9a8777ff4982d237991e08354cf5f301ec7fd665b47`). Its DLEQ proof does not verify, and a wallet **MUST** reject it:
+
+```
+cashuBo2FtcWh0dHBzOi8vbWludC50ZXN0YXVjc2F0YXSBomFpSAKuZY3oUO22YXCBpWFhAWFzeEIwMjc5YmU2NjdlZjlkY2JiYWM1NWEwNjI5NWNlODcwYjA3MDI5YmZjZGIyZGNlMjhkOTU5ZjI4MTViMTZmODE3OThhY1ghAjNl01-Su5uGD26cssjIbgXE67R2VkRdQfNDDgsQux3EYWSjYWVYINQIrV9I5uegYiMeptCZUH_U2dFdKABOe0MpFrRCb7qnYXNYID2VMUvmd8HtyPG5qHd_9JgtI3mR4INUz18wHsf9ZltHYXJYIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADYnNpoWFrWCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ
+```
+
+The first token with `r` replaced by `r + n` (`fffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364144`): the same blinding factor modulo `n`, but outside `[1, n-1]`. Its DLEQ proof does not verify, and a wallet **MUST** reject it:
+
+```
+cashuBo2FtcWh0dHBzOi8vbWludC50ZXN0YXVjc2F0YXSBomFpSAKuZY3oUO22YXCBpWFhAWFzeEIwMjc5YmU2NjdlZjlkY2JiYWM1NWEwNjI5NWNlODcwYjA3MDI5YmZjZGIyZGNlMjhkOTU5ZjI4MTViMTZmODE3OThhY1ghAjNl01-Su5uGD26cssjIbgXE67R2VkRdQfNDDgsQux3EYWSjYWVYINQIrV9I5uegYiMeptCZUH_U2dFdKABOe0MpFrRCb7qnYXNYID2VMUvmd8HtyPG5qHd_9JgtI3mR4INUz18wHsf9ZltGYXJYIP____________________66rtzmr0igO7_SXozQNkFEYnNpoWFrWCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ
+```
 
 ## V4 tokens with spend info
 
-One 8-sat proof per token, mint `https://mint.test`, unit `sat`, keyset id `022546ab0a2dee9f79510f4e20a4e3d9e894a97361047c594902573a7e64f9d701`. Each shape's `C` is its own proof's signature.
+One 8-sat proof per token, mint `https://mint.test`, unit `sat`, keyset id `02ae658de850edb6c577cabf95bcada9c75094b60ffde4b10b8424fda9a8f40871`. Each shape's `C` is its own proof's signature.
 
 Tokens use the short keyset id form. Each shape decodes to the stated `spend_info` fields and re-encodes to the same string.
 
@@ -76,12 +49,12 @@ Bearer (`si.k`, secret is the bare key of `k`):
 
 ```json
 {
-  "secret": "0240c186f3e19f6f8cd00db81c5266d5c74ddca48ff848efd0e3e125b2846f30d9",
-  "C": "a33dd4de26ea950060ae5c45bdc408d72aaf51ba9f4ccdeee4a040df067ca87c799a406fec88c2a328b75b290e27f7b6",
+  "secret": "03f4756ca9ec4ec4666358a0b80e2111128404653b821b660129bca3cc84965ea8",
+  "C": "0284f2a8f12fa666bd8235ab1844439b2ab651e5ec335642dc91e6d50bcb3498bd",
   "spend_info": {
-    "k": "930c88ad9dc8531c147862d4ef9c0981200ff1f510c0a9e1c024db725a1d56c6"
+    "k": "d7a8ee8c26ff0225bbc8812a810cd93b02de778838a052578009f95a32ce7573"
   },
-  "token": "cashuBo2FtcWh0dHBzOi8vbWludC50ZXN0YXVjc2F0YXSBomFpSAIlRqsKLe6fYXCBpGFhCGFzeEIwMjQwYzE4NmYzZTE5ZjZmOGNkMDBkYjgxYzUyNjZkNWM3NGRkY2E0OGZmODQ4ZWZkMGUzZTEyNWIyODQ2ZjMwZDlhY1gwoz3U3ibqlQBgrlxFvcQI1yqvUbqfTM3u5KBA3wZ8qHx5mkBv7IjCoyi3WykOJ_e2YnNpoWFrWCCTDIitnchTHBR4YtTvnAmBIA_x9RDAqeHAJNtyWh1Wxg"
+  "token": "cashuBo2FtcWh0dHBzOi8vbWludC50ZXN0YXVjc2F0YXSBomFpSAKuZY3oUO22YXCBpGFhCGFzeEIwM2Y0NzU2Y2E5ZWM0ZWM0NjY2MzU4YTBiODBlMjExMTEyODQwNDY1M2I4MjFiNjYwMTI5YmNhM2NjODQ5NjVlYThhY1ghAoTyqPEvpma9gjWrGERDmyq2UeXsM1ZC3JHm1QvLNJi9YnNpoWFrWCDXqO6MJv8CJbvIgSqBDNk7At53iDigUleACflaMs51cw"
 }
 ```
 
@@ -90,11 +63,11 @@ Receiver-keyed, no conditions (`si.e` only):
 ```json
 {
   "secret": "03a3e12cc077e5605f36441046f50c114fcc883b079a34028bed66732e3a419e51",
-  "C": "8ebb4624404a3ea52ae2eed274c2997ad6c698505cacf2011e521c915c59690981c36c1a2cb8453e37de7d4ce58b2336",
+  "C": "02ede6eab4d4412dfe6f588688fa87ddc4e5ddeeda9e3c46b9b4518acd23359f5e",
   "spend_info": {
     "E": "022f8bde4d1a07209355b4a7250a5c5128e88b84bddc619ab7cba8d569b240efe4"
   },
-  "token": "cashuBo2FtcWh0dHBzOi8vbWludC50ZXN0YXVjc2F0YXSBomFpSAIlRqsKLe6fYXCBpGFhCGFzeEIwM2EzZTEyY2MwNzdlNTYwNWYzNjQ0MTA0NmY1MGMxMTRmY2M4ODNiMDc5YTM0MDI4YmVkNjY3MzJlM2E0MTllNTFhY1gwjrtGJEBKPqUq4u7SdMKZetbGmFBcrPIBHlIckVxZaQmBw2waLLhFPjfefUzliyM2YnNpoWFlWCECL4veTRoHIJNVtKclClxRKOiLhL3cYZq3y6jVabJA7-Q"
+  "token": "cashuBo2FtcWh0dHBzOi8vbWludC50ZXN0YXVjc2F0YXSBomFpSAKuZY3oUO22YXCBpGFhCGFzeEIwM2EzZTEyY2MwNzdlNTYwNWYzNjQ0MTA0NmY1MGMxMTRmY2M4ODNiMDc5YTM0MDI4YmVkNjY3MzJlM2E0MTllNTFhY1ghAu3m6rTUQS3-b1iGiPqH3cTl3e7anjxGubRRis0jNZ9eYnNpoWFlWCECL4veTRoHIJNVtKclClxRKOiLhL3cYZq3y6jVabJA7-Q"
 }
 ```
 
@@ -103,14 +76,14 @@ Receiver-keyed with a disclosed tree (`si.e` + `si.t`; the receiver derives `K` 
 ```json
 {
   "secret": "02d310a4d661e3158e7d360617e739d6bacbf015431b24a43168db0ab99ef8f828",
-  "C": "84da102b0f13957bbea4a92665c31bff64a8c7a5c00867c3f54dae1579ad7c641ba87c35de54db0868934a0b966e3d4c",
+  "C": "031bc353588d9ca23d652c91586332afa973c17c2ad13b48c9e4199dacb382ee63",
   "spend_info": {
     "E": "022f8bde4d1a07209355b4a7250a5c5128e88b84bddc619ab7cba8d569b240efe4",
     "tree": [
       "00020200010104002102e493dbf1c10d80f3581e4904930b1404cc6c13900ee0758474fa94abe8c4cd1306000468a3be80"
     ]
   },
-  "token": "cashuBo2FtcWh0dHBzOi8vbWludC50ZXN0YXVjc2F0YXSBomFpSAIlRqsKLe6fYXCBpGFhCGFzeEIwMmQzMTBhNGQ2NjFlMzE1OGU3ZDM2MDYxN2U3MzlkNmJhY2JmMDE1NDMxYjI0YTQzMTY4ZGIwYWI5OWVmOGY4MjhhY1gwhNoQKw8TlXu-pKkmZcMb_2Sox6XACGfD9U2uFXmtfGQbqHw13lTbCGiTSguWbj1MYnNpomFlWCECL4veTRoHIJNVtKclClxRKOiLhL3cYZq3y6jVabJA7-RhdIFYMQACAgABAQQAIQLkk9vxwQ2A81geSQSTCxQEzGwTkA7gdYR0-pSr6MTNEwYABGijvoA"
+  "token": "cashuBo2FtcWh0dHBzOi8vbWludC50ZXN0YXVjc2F0YXSBomFpSAKuZY3oUO22YXCBpGFhCGFzeEIwMmQzMTBhNGQ2NjFlMzE1OGU3ZDM2MDYxN2U3MzlkNmJhY2JmMDE1NDMxYjI0YTQzMTY4ZGIwYWI5OWVmOGY4MjhhY1ghAxvDU1iNnKI9ZSyRWGMyr6lzwXwq0TtIyeQZnayzgu5jYnNpomFlWCECL4veTRoHIJNVtKclClxRKOiLhL3cYZq3y6jVabJA7-RhdIFYMQACAgABAQQAIQLkk9vxwQ2A81geSQSTCxQEzGwTkA7gdYR0-pSr6MTNEwYABGijvoA"
 }
 ```
 
@@ -119,14 +92,14 @@ A disclosed tree with an explicit internal key (`si.i` + `si.t`; no key handed o
 ```json
 {
   "secret": "02d310a4d661e3158e7d360617e739d6bacbf015431b24a43168db0ab99ef8f828",
-  "C": "84da102b0f13957bbea4a92665c31bff64a8c7a5c00867c3f54dae1579ad7c641ba87c35de54db0868934a0b966e3d4c",
+  "C": "031bc353588d9ca23d652c91586332afa973c17c2ad13b48c9e4199dacb382ee63",
   "spend_info": {
     "K": "03a3e12cc077e5605f36441046f50c114fcc883b079a34028bed66732e3a419e51",
     "tree": [
       "00020200010104002102e493dbf1c10d80f3581e4904930b1404cc6c13900ee0758474fa94abe8c4cd1306000468a3be80"
     ]
   },
-  "token": "cashuBo2FtcWh0dHBzOi8vbWludC50ZXN0YXVjc2F0YXSBomFpSAIlRqsKLe6fYXCBpGFhCGFzeEIwMmQzMTBhNGQ2NjFlMzE1OGU3ZDM2MDYxN2U3MzlkNmJhY2JmMDE1NDMxYjI0YTQzMTY4ZGIwYWI5OWVmOGY4MjhhY1gwhNoQKw8TlXu-pKkmZcMb_2Sox6XACGfD9U2uFXmtfGQbqHw13lTbCGiTSguWbj1MYnNpomFpWCEDo-EswHflYF82RBBG9QwRT8yIOweaNAKL7WZzLjpBnlFhdIFYMQACAgABAQQAIQLkk9vxwQ2A81geSQSTCxQEzGwTkA7gdYR0-pSr6MTNEwYABGijvoA"
+  "token": "cashuBo2FtcWh0dHBzOi8vbWludC50ZXN0YXVjc2F0YXSBomFpSAKuZY3oUO22YXCBpGFhCGFzeEIwMmQzMTBhNGQ2NjFlMzE1OGU3ZDM2MDYxN2U3MzlkNmJhY2JmMDE1NDMxYjI0YTQzMTY4ZGIwYWI5OWVmOGY4MjhhY1ghAxvDU1iNnKI9ZSyRWGMyr6lzwXwq0TtIyeQZnayzgu5jYnNpomFpWCEDo-EswHflYF82RBBG9QwRT8yIOweaNAKL7WZzLjpBnlFhdIFYMQACAgABAQQAIQLkk9vxwQ2A81geSQSTCxQEzGwTkA7gdYR0-pSr6MTNEwYABGijvoA"
 }
 ```
 
@@ -134,22 +107,22 @@ Script-only (`si.i` + `si.u` + `si.t`). `u` is fixed for a stable vector; a real
 
 ```json
 {
-  "secret": "035f02db4e3b429de04669e8fba1e786719de8336cedeff3048e944ebcfaf08e23",
-  "C": "96a00e75fb006e1ebbeae860e0a0953c9da1aef46ba4616611c99191a31a96edf2a809cf365de4a4febc26413cb914cf",
+  "secret": "02fd624911903c21f1d6f7eb109187ef34c0db83490977a990119c75604fcd9186",
+  "C": "0282cfcd6eef3ce3aa78128c30d292e7b9f3e9a42999ab62f29a813f5a68e893fb",
   "spend_info": {
-    "K": "031ed5e2846820073c39cca136f69aa3509b88b8f7f0e9f30159dea1178fa725f5",
-    "u": "c4b697b346799e55a80ba7a0b6f7670a7f62a985c97de685dc693e87dc6d137a",
+    "K": "038e410e1132178660579000d092bdb20d0dec92dce4acf2dc536dd901355c844e",
+    "u": "67fd4bb51a72a479f007b34037ca6f471877c6ff07b9435c9d3d76f78850fe60",
     "tree": [
       "00020200010104002102e493dbf1c10d80f3581e4904930b1404cc6c13900ee0758474fa94abe8c4cd1306000468a3be80"
     ]
   },
-  "token": "cashuBo2FtcWh0dHBzOi8vbWludC50ZXN0YXVjc2F0YXSBomFpSAIlRqsKLe6fYXCBpGFhCGFzeEIwMzVmMDJkYjRlM2I0MjlkZTA0NjY5ZThmYmExZTc4NjcxOWRlODMzNmNlZGVmZjMwNDhlOTQ0ZWJjZmFmMDhlMjNhY1gwlqAOdfsAbh676uhg4KCVPJ2hrvRrpGFmEcmRkaMalu3yqAnPNl3kpP68JkE8uRTPYnNpo2FpWCEDHtXihGggBzw5zKE29pqjUJuIuPfw6fMBWd6hF4-nJfVhdVggxLaXs0Z5nlWoC6egtvdnCn9iqYXJfeaF3Gk-h9xtE3phdIFYMQACAgABAQQAIQLkk9vxwQ2A81geSQSTCxQEzGwTkA7gdYR0-pSr6MTNEwYABGijvoA"
+  "token": "cashuBo2FtcWh0dHBzOi8vbWludC50ZXN0YXVjc2F0YXSBomFpSAKuZY3oUO22YXCBpGFhCGFzeEIwMmZkNjI0OTExOTAzYzIxZjFkNmY3ZWIxMDkxODdlZjM0YzBkYjgzNDkwOTc3YTk5MDExOWM3NTYwNGZjZDkxODZhY1ghAoLPzW7vPOOqeBKMMNKS57nz6aQpmati8pqBP1po6JP7YnNpo2FpWCEDjkEOETIXhmBXkADQkr2yDQ3sktzkrPLcU23ZATVchE5hdVggZ_1LtRpypHnwB7NAN8pvRxh3xv8HuUNcnT1294hQ_mBhdIFYMQACAgABAQQAIQLkk9vxwQ2A81geSQSTCxQEzGwTkA7gdYR0-pSr6MTNEwYABGijvoA"
 }
 ```
 
 ## Transaction transcripts
 
-`input_digest` is [`tagged_hash`](../00.md#tagged-hashes) under `Cashu_TransactionInput`, with `SHA256("Cashu_TransactionInput")` = `4996fee585f625e6a33865ce975efc32c42d2b1b95328385ce45f5209a16e9ec`. Signatures use BIP-340 with auxiliary randomness fixed to 32 zero bytes; verifiers **MUST** accept any valid signature. Keyset `022546ab0a2dee9f79510f4e20a4e3d9e894a97361047c594902573a7e64f9d701`, [NUT-02](02-tests.md#version-3) V3 vector 1, whose mint scalars are `7`, `13`, `29` and `71` for amounts `1`, `2`, `4` and `8`. Proofs use [NUT-13 V3](13-tests.md) counter `0`, and `1` in the multi-input vector. `digest` is the transaction digest. A blinded output's container carries `SHA256(B_)`, so a request shows `B_` where its transcript shows the hash.
+`input_digest` is [`tagged_hash`](../00.md#tagged-hashes) under `Cashu_TransactionInput`, with `SHA256("Cashu_TransactionInput")` = `4996fee585f625e6a33865ce975efc32c42d2b1b95328385ce45f5209a16e9ec`. Signatures use BIP-340 with auxiliary randomness fixed to 32 zero bytes; verifiers **MUST** accept any valid signature. Keyset `02ae658de850edb6c577cabf95bcada9c75094b60ffde4b10b8424fda9a8f40871`, [NUT-02](02-tests.md#version-3) V3 vector 1, whose mint scalars are `7`, `13`, `29` and `71` for amounts `1`, `2`, `4` and `8`. Proofs use [NUT-13 V3](13-tests.md) counter `0`, and `1` in the multi-input vector. `digest` is the transaction digest. A blinded output's container carries `SHA256(B_)`, so a request shows `B_` where its transcript shows the hash.
 
 **Swap.** A `PostSwapRequest` ([NUT-03](../03.md)) spending one 8-sat proof into two 4-sat outputs:
 
@@ -158,21 +131,21 @@ Script-only (`si.i` + `si.u` + `si.t`). `u` is fixed for a stable vector; a real
   "inputs": [
     {
       "amount": 8,
-      "id": "022546ab0a2dee9f79510f4e20a4e3d9e894a97361047c594902573a7e64f9d701",
-      "secret": "0240c186f3e19f6f8cd00db81c5266d5c74ddca48ff848efd0e3e125b2846f30d9",
-      "C": "a33dd4de26ea950060ae5c45bdc408d72aaf51ba9f4ccdeee4a040df067ca87c799a406fec88c2a328b75b290e27f7b6"
+      "id": "02ae658de850edb6c577cabf95bcada9c75094b60ffde4b10b8424fda9a8f40871",
+      "secret": "03f4756ca9ec4ec4666358a0b80e2111128404653b821b660129bca3cc84965ea8",
+      "C": "0284f2a8f12fa666bd8235ab1844439b2ab651e5ec335642dc91e6d50bcb3498bd"
     }
   ],
   "outputs": [
     {
       "amount": 4,
-      "id": "022546ab0a2dee9f79510f4e20a4e3d9e894a97361047c594902573a7e64f9d701",
-      "B_": "b42a0bcc39598db1dca617aeea6bc367f2566636826dc961a54faae15b3b8d10afc1cb0206e70ab3b0e12c2b9478cd55"
+      "id": "02ae658de850edb6c577cabf95bcada9c75094b60ffde4b10b8424fda9a8f40871",
+      "B_": "02e68f07f532bd4322d8bde2acf6098bab5f227af44dcc8e2d5c3130158c626d3d"
     },
     {
       "amount": 4,
-      "id": "022546ab0a2dee9f79510f4e20a4e3d9e894a97361047c594902573a7e64f9d701",
-      "B_": "a14669f181e074cc466e2a165c47ab7db5b3939e42b349f1201874033943ef279f36476e627ab1c937e8ea6a76448fc2"
+      "id": "02ae658de850edb6c577cabf95bcada9c75094b60ffde4b10b8424fda9a8f40871",
+      "B_": "02c4a71e7b9af699bc4acd0825c2108f025b738013f71534f8d2e7af0962bb6b1c"
     }
   ]
 }
@@ -182,10 +155,10 @@ serializes to the following transcript and digest:
 
 ```json
 {
-  "transcript": "11008e01000108020021022546ab0a2dee9f79510f4e20a4e3d9e894a97361047c594902573a7e64f9d70103003090f53b3088936b80ecfcc065a0746c5c1843ffd4527dbe3b9aba5a6109aed338ddc0f109511e9dfd37342aa99dd816d8040030a33dd4de26ea950060ae5c45bdc408d72aaf51ba9f4ccdeee4a040df067ca87c799a406fec88c2a328b75b290e27f7b621004b01000104020021022546ab0a2dee9f79510f4e20a4e3d9e894a97361047c594902573a7e64f9d701030020567b4ba980dd0c51c80919633b384c0764b30e5250c4a8b8e3957c9f4208cdee21004b01000104020021022546ab0a2dee9f79510f4e20a4e3d9e894a97361047c594902573a7e64f9d7010300200081a8744c8f3309419a09b08f3ae7e8cdaaaaad64309b78f6fd91f61dfaf502",
-  "digest": "e88d16feadb0abc0cf4a08a7f5929a3a7c5e595f8d4e659d9ba66086aead402e",
-  "input_id": "194bd20817e5806bbe198206e63938c8f0ad38a0d89af2179bb517e24caf1db2",
-  "input_digest": "88a664e4f25fbd76baf5846221aa8f9d95beb0341f67d5458332e4f6809abcde"
+  "transcript": "1100700100010802002102ae658de850edb6c577cabf95bcada9c75094b60ffde4b10b8424fda9a8f4087103002102db7b60481674741f693d7d397233d2dabe4e653992c06d84dd35b847657b313c0400210284f2a8f12fa666bd8235ab1844439b2ab651e5ec335642dc91e6d50bcb3498bd21004b0100010402002102ae658de850edb6c577cabf95bcada9c75094b60ffde4b10b8424fda9a8f40871030020b03915f44903b7cb0e51e767737f547542fbc88c0815593971414c06039d38c721004b0100010402002102ae658de850edb6c577cabf95bcada9c75094b60ffde4b10b8424fda9a8f40871030020357165cbf1f63a985928524bc5a268612fe8f7b123c6985def535179e7314f90",
+  "digest": "d4c85513184fe493d5d26f9992fca865f9774947aaf18eb6fb624b9bae10c8bb",
+  "input_id": "1e702307b99e60dd0063ad74e82e2284e72958bb3dd3712782cedef85d8688af",
+  "input_digest": "c3c4344eec78bb9f4ed638ab5eb05667c63aeae05f0625b784cf86fb9787d79b"
 }
 ```
 
@@ -194,7 +167,7 @@ and the input's key-path witness over its `input_digest` is:
 ```json
 {
   "signatures": [
-    "3c2ce5dc36aea01a9b9f44287ef12e67a7fb0e0113720c3a000b5942835426e6635b09c087dbd30bde77ddf03b43b87858b3d2bf29d4b3ca7895f73e4839d3c2"
+    "341fb0c5ce85becc3ce981ccc4ec398d5a64e650fa0ee31fb5b5b7d8a27883989d4cacb6433bd50b233c0769198ebc4546687a3f3a47729bcb3a48d2a0ad38a8"
   ]
 }
 ```
@@ -203,8 +176,8 @@ The same witness with a member the verifier does not recognize, or with a `null`
 
 ```json
 {
-  "unknown_member": "{\"signatures\":[\"3c2ce5dc36aea01a9b9f44287ef12e67a7fb0e0113720c3a000b5942835426e6635b09c087dbd30bde77ddf03b43b87858b3d2bf29d4b3ca7895f73e4839d3c2\"],\"memo\":\"x\"}",
-  "null_member": "{\"signatures\":[\"3c2ce5dc36aea01a9b9f44287ef12e67a7fb0e0113720c3a000b5942835426e6635b09c087dbd30bde77ddf03b43b87858b3d2bf29d4b3ca7895f73e4839d3c2\"],\"leaf\":null}"
+  "unknown_member": "{\"signatures\":[\"341fb0c5ce85becc3ce981ccc4ec398d5a64e650fa0ee31fb5b5b7d8a27883989d4cacb6433bd50b233c0769198ebc4546687a3f3a47729bcb3a48d2a0ad38a8\"],\"memo\":\"x\"}",
+  "null_member": "{\"signatures\":[\"341fb0c5ce85becc3ce981ccc4ec398d5a64e650fa0ee31fb5b5b7d8a27883989d4cacb6433bd50b233c0769198ebc4546687a3f3a47729bcb3a48d2a0ad38a8\"],\"leaf\":null}"
 }
 ```
 
@@ -213,9 +186,9 @@ The same witness with a member the verifier does not recognize, or with a `null`
 ```json
 {
   "amount": 4,
-  "id": "022546ab0a2dee9f79510f4e20a4e3d9e894a97361047c594902573a7e64f9d701",
-  "secret": "0385fe6eb0608c6b5241e0fd86ebbd5dd30a6a97a0014a110c0c6297001147e5be",
-  "C": "84c2b06e690cf434f38bca886cfe2ca2d8739231f14b350d907bd4dd62ef901c0c99453d30651d43727cdbb2f07fd1b3"
+  "id": "02ae658de850edb6c577cabf95bcada9c75094b60ffde4b10b8424fda9a8f40871",
+  "secret": "039a30b03fb6b43a511aa718c71aae285ba0ae280567f9e124d1f2fb887bbba64a",
+  "C": "02a75b3f4b95b6a07da39a6dbbff303a6624147d1e83e0790baeb9dd4410e06fce"
 }
 ```
 
@@ -223,17 +196,17 @@ The transaction and per-input digests, with each proof's key-path signature:
 
 ```json
 {
-  "digest": "9430a89c2db9df2a8c645369ea6f8ca1100f21b3c365ac0bb153422d2fd7e483",
+  "digest": "1b408c32a541b748affa15177ed842661b60924c11c4193becd95d30d02b28e9",
   "inputs": [
     {
-      "input_id": "194bd20817e5806bbe198206e63938c8f0ad38a0d89af2179bb517e24caf1db2",
-      "input_digest": "56a8a7ea8c0e785f2c4b77b99648daca04f7e110dac4c86b2d6372a34ce9393e",
-      "signature": "d390c4ad38c949c3dceb1d6a75de4bbb68291e2a72a4abef26ea3a0d373a24840572aef6d4359f8baea1ae2ed62336c8d833e91aaf3e78f32c7cf9c0581c3552"
+      "input_id": "1e702307b99e60dd0063ad74e82e2284e72958bb3dd3712782cedef85d8688af",
+      "input_digest": "d24cc5a6d5dd782d0426d4967d54aa97d0b404db34f65f8c9f6990879e5f1c15",
+      "signature": "62da8d404c10af0887c528e3e509f31d4727c60dd83ad1cdd339de4e1257ab1e91ce32498b5adfe9fedcbbfe4a0197f7f8f3569b8a979374ef814eb263233cd8"
     },
     {
-      "input_id": "810d7cc016b5e6af4dff55b4c96ee7ed397c5e845058abf04ecd479edc50b69a",
-      "input_digest": "681a5a9f1881a685e5e8fb0d33dabd7c8987bf78a1e9424bb4535d124dfe6877",
-      "signature": "f608bb156579e85c5788de9e7d89e10a0aeb39ba6983bc352583406cd8eab1743cdb1eb0b7fb31f2679a2f0c4138b72cfbc92888d409af26c4109016a378a74a"
+      "input_id": "3477e4a5f2e8ab58d42308270dc1ec6590d6281bac6f7aa10b03ae6bd404fd93",
+      "input_digest": "20f20d95debf6282b5e1d66967306e717553bff779dc76849533dca57b6c5191",
+      "signature": "82df398c7fc0c2cddf05c85585effd015b7bb85524f3f34e84557833cc6c01005e33e76b5cb274859d04b60ce84c78e72d06e2e80e08571f83c168898fdbbe66"
     }
   ]
 }
@@ -248,9 +221,9 @@ Each signature **MUST** verify only against its corresponding `input_digest`; ne
   "inputs": [
     {
       "amount": 8,
-      "id": "022546ab0a2dee9f79510f4e20a4e3d9e894a97361047c594902573a7e64f9d701",
-      "secret": "0240c186f3e19f6f8cd00db81c5266d5c74ddca48ff848efd0e3e125b2846f30d9",
-      "C": "a33dd4de26ea950060ae5c45bdc408d72aaf51ba9f4ccdeee4a040df067ca87c799a406fec88c2a328b75b290e27f7b6"
+      "id": "02ae658de850edb6c577cabf95bcada9c75094b60ffde4b10b8424fda9a8f40871",
+      "secret": "03f4756ca9ec4ec4666358a0b80e2111128404653b821b660129bca3cc84965ea8",
+      "C": "0284f2a8f12fa666bd8235ab1844439b2ab651e5ec335642dc91e6d50bcb3498bd"
     },
     {
       "amount": 2,
@@ -262,13 +235,13 @@ Each signature **MUST** verify only against its corresponding `input_digest`; ne
   "outputs": [
     {
       "amount": 8,
-      "id": "022546ab0a2dee9f79510f4e20a4e3d9e894a97361047c594902573a7e64f9d701",
-      "B_": "b42a0bcc39598db1dca617aeea6bc367f2566636826dc961a54faae15b3b8d10afc1cb0206e70ab3b0e12c2b9478cd55"
+      "id": "02ae658de850edb6c577cabf95bcada9c75094b60ffde4b10b8424fda9a8f40871",
+      "B_": "02e68f07f532bd4322d8bde2acf6098bab5f227af44dcc8e2d5c3130158c626d3d"
     },
     {
       "amount": 2,
-      "id": "022546ab0a2dee9f79510f4e20a4e3d9e894a97361047c594902573a7e64f9d701",
-      "B_": "a14669f181e074cc466e2a165c47ab7db5b3939e42b349f1201874033943ef279f36476e627ab1c937e8ea6a76448fc2"
+      "id": "02ae658de850edb6c577cabf95bcada9c75094b60ffde4b10b8424fda9a8f40871",
+      "B_": "02c4a71e7b9af699bc4acd0825c2108f025b738013f71534f8d2e7af0962bb6b1c"
     }
   ]
 }
@@ -280,11 +253,11 @@ Each input's `Y` and container record, then the transcript and digests. Only the
 {
   "inputs": [
     {
-      "Y": "90f53b3088936b80ecfcc065a0746c5c1843ffd4527dbe3b9aba5a6109aed338ddc0f109511e9dfd37342aa99dd816d8",
-      "container": "11008e01000108020021022546ab0a2dee9f79510f4e20a4e3d9e894a97361047c594902573a7e64f9d70103003090f53b3088936b80ecfcc065a0746c5c1843ffd4527dbe3b9aba5a6109aed338ddc0f109511e9dfd37342aa99dd816d8040030a33dd4de26ea950060ae5c45bdc408d72aaf51ba9f4ccdeee4a040df067ca87c799a406fec88c2a328b75b290e27f7b6",
-      "input_id": "194bd20817e5806bbe198206e63938c8f0ad38a0d89af2179bb517e24caf1db2",
-      "input_digest": "94a0d329d7c66c55e0c968bbb680fbb4c7f4d01f6a29f93d6a5975dd15812776",
-      "signature": "d5e861c7ee7635fa2b8dc58aabe2ceb0997651a6e1e85cc3aed31aad42871f4d2444707ad20337a21da5f35e561ca83ec36880ecb2fd8c25eccf33856b99ca93"
+      "Y": "02db7b60481674741f693d7d397233d2dabe4e653992c06d84dd35b847657b313c",
+      "container": "1100700100010802002102ae658de850edb6c577cabf95bcada9c75094b60ffde4b10b8424fda9a8f4087103002102db7b60481674741f693d7d397233d2dabe4e653992c06d84dd35b847657b313c0400210284f2a8f12fa666bd8235ab1844439b2ab651e5ec335642dc91e6d50bcb3498bd",
+      "input_id": "1e702307b99e60dd0063ad74e82e2284e72958bb3dd3712782cedef85d8688af",
+      "input_digest": "5a2dcca7bdf28d4ba4f4c2afab4052d00884fd91fab34c708c390139cb6a148d",
+      "signature": "6b02917ce9e6ce1200a8fe37477e4096ec360f05a459e9b48b25c7da4fe910b4ea1121235b90db0d9b18eb3c1664f2e8e564a8346c689efd209afcc3c10d3306"
     },
     {
       "Y": "029ef117210f475254efd911de93a9d22d471e356f5b1e3f00df8c24bbb37bd3ae",
@@ -292,8 +265,8 @@ Each input's `Y` and container record, then the transcript and digests. Only the
       "input_id": "efbdd5d14874cb021fc962d93a9848553ca65ae101e9b57f6678aa37ffe1ebd9"
     }
   ],
-  "transcript": "11008e01000108020021022546ab0a2dee9f79510f4e20a4e3d9e894a97361047c594902573a7e64f9d70103003090f53b3088936b80ecfcc065a0746c5c1843ffd4527dbe3b9aba5a6109aed338ddc0f109511e9dfd37342aa99dd816d8040030a33dd4de26ea950060ae5c45bdc408d72aaf51ba9f4ccdeee4a040df067ca87c799a406fec88c2a328b75b290e27f7b61100570100010202000800456a94ab4e1c46030021029ef117210f475254efd911de93a9d22d471e356f5b1e3f00df8c24bbb37bd3ae04002102a9acc1e48c25eeeb9289b5031cc57da9fe72f3fe2861d264bdc074209b107ba221004b01000108020021022546ab0a2dee9f79510f4e20a4e3d9e894a97361047c594902573a7e64f9d701030020567b4ba980dd0c51c80919633b384c0764b30e5250c4a8b8e3957c9f4208cdee21004b01000102020021022546ab0a2dee9f79510f4e20a4e3d9e894a97361047c594902573a7e64f9d7010300200081a8744c8f3309419a09b08f3ae7e8cdaaaaad64309b78f6fd91f61dfaf502",
-  "digest": "c08be9ca9632ce753c31227e470ecb38ff19df071fd828d1818eb14ea4da489f"
+  "transcript": "1100700100010802002102ae658de850edb6c577cabf95bcada9c75094b60ffde4b10b8424fda9a8f4087103002102db7b60481674741f693d7d397233d2dabe4e653992c06d84dd35b847657b313c0400210284f2a8f12fa666bd8235ab1844439b2ab651e5ec335642dc91e6d50bcb3498bd1100570100010202000800456a94ab4e1c46030021029ef117210f475254efd911de93a9d22d471e356f5b1e3f00df8c24bbb37bd3ae04002102a9acc1e48c25eeeb9289b5031cc57da9fe72f3fe2861d264bdc074209b107ba221004b0100010802002102ae658de850edb6c577cabf95bcada9c75094b60ffde4b10b8424fda9a8f40871030020b03915f44903b7cb0e51e767737f547542fbc88c0815593971414c06039d38c721004b0100010202002102ae658de850edb6c577cabf95bcada9c75094b60ffde4b10b8424fda9a8f40871030020357165cbf1f63a985928524bc5a268612fe8f7b123c6985def535179e7314f90",
+  "digest": "ef1e58c9ea91a491d0ae5b5a6715fbc4a6dbe2c8bad9e6194fc0c076686ddcf7"
 }
 ```
 
@@ -306,8 +279,8 @@ An output on the pre-v3 keyset hashes its 33-byte `B_`: for the 2-sat output wit
   "outputs": [
     {
       "amount": 8,
-      "id": "022546ab0a2dee9f79510f4e20a4e3d9e894a97361047c594902573a7e64f9d701",
-      "B_": "b42a0bcc39598db1dca617aeea6bc367f2566636826dc961a54faae15b3b8d10afc1cb0206e70ab3b0e12c2b9478cd55"
+      "id": "02ae658de850edb6c577cabf95bcada9c75094b60ffde4b10b8424fda9a8f40871",
+      "B_": "02e68f07f532bd4322d8bde2acf6098bab5f227af44dcc8e2d5c3130158c626d3d"
     }
   ]
 }
@@ -315,10 +288,10 @@ An output on the pre-v3 keyset hashes its 33-byte `B_`: for the 2-sat output wit
 
 ```json
 {
-  "transcript": "12003d0100010802000f71756f74652d6d696e742d303030310300210292905560a6a511a13e383ee27e220aeffc85b7a7bc293e6935b1d3678d20981204000021004b01000108020021022546ab0a2dee9f79510f4e20a4e3d9e894a97361047c594902573a7e64f9d701030020567b4ba980dd0c51c80919633b384c0764b30e5250c4a8b8e3957c9f4208cdee",
-  "digest": "37e64e944b7580653f44cfa06b416fac9a548d5bbf372e6545c9c982e5a3a70f",
+  "transcript": "12003d0100010802000f71756f74652d6d696e742d303030310300210292905560a6a511a13e383ee27e220aeffc85b7a7bc293e6935b1d3678d20981204000021004b0100010802002102ae658de850edb6c577cabf95bcada9c75094b60ffde4b10b8424fda9a8f40871030020b03915f44903b7cb0e51e767737f547542fbc88c0815593971414c06039d38c7",
+  "digest": "34e9b34045a4b88bfad3b2fe705a5eff6ddee3568ebae1860e9e4c44434e4b3c",
   "input_id": "d294012dd54976b05eb3e36eb218b9a6d66b19d79ec122944a35b99b8ddd8839",
-  "input_digest": "b8218d99fe1d3138c16230ed0b119a8ea8a17975131fedd9b7459f2af9aa483a"
+  "input_digest": "5d36f2dacab0b9f2b41cc03844a05cf8242b3b2721ffc8ec2651ff6f1ab9c7e5"
 }
 ```
 
@@ -330,12 +303,12 @@ An output on the pre-v3 keyset hashes its 33-byte `B_`: for the 2-sat output wit
 
 ```json
 {
-  "transcript": "12003e0100010402000f71756f74652d6d696e742d303030340300210292905560a6a511a13e383ee27e220aeffc85b7a7bc293e6935b1d3678d2098120400010321004b01000104020021022546ab0a2dee9f79510f4e20a4e3d9e894a97361047c594902573a7e64f9d701030020567b4ba980dd0c51c80919633b384c0764b30e5250c4a8b8e3957c9f4208cdee",
-  "digest": "90d943e1f02938e5d50a7ead9f04ec1a633bc207bf7976f54569632db62d8d4d",
+  "transcript": "12003e0100010402000f71756f74652d6d696e742d303030340300210292905560a6a511a13e383ee27e220aeffc85b7a7bc293e6935b1d3678d2098120400010321004b0100010402002102ae658de850edb6c577cabf95bcada9c75094b60ffde4b10b8424fda9a8f40871030020b03915f44903b7cb0e51e767737f547542fbc88c0815593971414c06039d38c7",
+  "digest": "a3948b130d84b604da7496fd1a63074df884790edcfe124cf3845cb6d25444fb",
   "lock_pubkey": "0292905560a6a511a13e383ee27e220aeffc85b7a7bc293e6935b1d3678d209812",
   "input_id": "c2e4168d079d7ccc6c9fc80c480e75a255282ec41e660afad42cf743c95f14e3",
-  "input_digest": "7754960e452ae522213f1112c6eb5946b0bac278b0a307e38927d59531ed558e",
-  "signature": "c6709751b0d3c14fef333326f4cd9d45c7af327ea4659a7b4637e92d9a82b0f6c25a4bce9e99385f40f39ea6fe26af9ba07bfaf2c378f2f47a1eb2d474a0a7a6"
+  "input_digest": "47e8397abf3d9591c9172472757be1e7ebd05a559dfd1996696397e9947f0dd8",
+  "signature": "e7fd4482a77e6a8640553bc2959ea200980d8161b5106b39eb33dac031dfd06ec8cbd7d3466538334157e35748427c9f1f80e3ef7c8fe537fa2953ffc19c9853"
 }
 ```
 
@@ -346,8 +319,12 @@ The signature **MUST NOT** verify over a transcript that commits amount `8` or `
   "signatures": [
     {
       "amount": 4,
-      "id": "022546ab0a2dee9f79510f4e20a4e3d9e894a97361047c594902573a7e64f9d701",
-      "C_": "98a471f36a34323f96a1b5783bd98829f9fc69687a9c4f6774c23d89b8f0f2c93e8510992c7942e1980746138c90ae26"
+      "id": "02ae658de850edb6c577cabf95bcada9c75094b60ffde4b10b8424fda9a8f40871",
+      "C_": "0393fc9b0eadd5af9cda818390655e51e7bdf6d57c3f637d1dbb7013a23eceef84",
+      "dleq": {
+        "e": "e0337371b4a9add1026da4a93a4cb9d5d03f080c89b66c9d2a3474f41bd5ea06",
+        "s": "50e58d1a57fffba32698979f578149aa727c49e5a78a637e70e263bfb3b49568"
+      }
     }
   ]
 }
@@ -357,7 +334,7 @@ The signature **MUST NOT** verify over a transcript that commits amount `8` or `
 
 ```json
 {
-  "signature": "{\"signatures\":[\"c6709751b0d3c14fef333326f4cd9d45c7af327ea4659a7b4637e92d9a82b0f6c25a4bce9e99385f40f39ea6fe26af9ba07bfaf2c378f2f47a1eb2d474a0a7a6\"]}"
+  "signature": "{\"signatures\":[\"e7fd4482a77e6a8640553bc2959ea200980d8161b5106b39eb33dac031dfd06ec8cbd7d3466538334157e35748427c9f1f80e3ef7c8fe537fa2953ffc19c9853\"]}"
 }
 ```
 
@@ -366,12 +343,12 @@ The mint vector with its quote locked to a script-only key, spent by a script-pa
 ```json
 {
   "lock_pubkey": "034b15129a9c665f37fbe9f6c80a7fe6ec0c809f34edde98d298aff94a1e8af276",
-  "transcript": "12003d0100010802000f71756f74652d6d696e742d30303031030021034b15129a9c665f37fbe9f6c80a7fe6ec0c809f34edde98d298aff94a1e8af27604000021004b01000108020021022546ab0a2dee9f79510f4e20a4e3d9e894a97361047c594902573a7e64f9d701030020567b4ba980dd0c51c80919633b384c0764b30e5250c4a8b8e3957c9f4208cdee",
-  "digest": "33d8def7c0f5235c150863773e105568d44d079aa2f1d59149bb72254dc6df05",
+  "transcript": "12003d0100010802000f71756f74652d6d696e742d30303031030021034b15129a9c665f37fbe9f6c80a7fe6ec0c809f34edde98d298aff94a1e8af27604000021004b0100010802002102ae658de850edb6c577cabf95bcada9c75094b60ffde4b10b8424fda9a8f40871030020b03915f44903b7cb0e51e767737f547542fbc88c0815593971414c06039d38c7",
+  "digest": "223692247d705b4341789340feb61ef0505ba9300c5ef4857bda3dc35e76c0f6",
   "input_id": "a639745001afaad8964370e8ddc1406bbf14d478c6d56819f188c9b10392fe45",
-  "input_digest": "7c0b3967b3b7ba4e5daa7e8ea11607cff36062d6ff24863c8bdf31ee8346f8e4",
-  "script_digest": "d522db4366f326e882d0a83986b918e3c618ced7b0a503201a5254ace168141f",
-  "signature": "{\"leaf\":\"00010200010104002102f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\",\"control\":{\"K\":\"028edfebd6fdea3e1d89359af20868a2e76315b36cdb1a79de497a1757ca7bd407\",\"path\":[]},\"signatures\":[\"96cc784d9030631c04fab051b404f070fa42dcf856f99f31dcc420b1f3876c27fd36f3360fe92ba532e54330be9cbc26cd6c8581fec4ff4e2ba65dfa5ce7cd3c\"]}"
+  "input_digest": "9f3e3a6d698a7a87171a88031ea37f236334c780be24acfbbdd28309d8214218",
+  "script_digest": "a9879b61b3f1f065c5866edd7fa486e38992a121615f9c7ca0f31bf9c9ac6288",
+  "signature": "{\"leaf\":\"00010200010104002102f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\",\"control\":{\"K\":\"028edfebd6fdea3e1d89359af20868a2e76315b36cdb1a79de497a1757ca7bd407\",\"path\":[]},\"signatures\":[\"fedb69406ffae3581549b443e00b9fb1d8ad76087c766ca622b350df28c117de6fa4ad5f6aa9a04dcadd5519b9d211d34255ec9fa11bbfe0ed694b1e8d00efe5\"]}"
 }
 ```
 
@@ -379,7 +356,7 @@ The same key's signature over `input_digest` instead of `script_digest` **MUST N
 
 ```json
 {
-  "signature": "{\"leaf\":\"00010200010104002102f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\",\"control\":{\"K\":\"028edfebd6fdea3e1d89359af20868a2e76315b36cdb1a79de497a1757ca7bd407\",\"path\":[]},\"signatures\":[\"b0656dbde143bd6825e141551cae68f1428a62ee1d74c0f8df8f735d5841471d6f20f3946658bdad225b6b30dc90cea956a0aede132edf6eb1415f95afb30ca2\"]}"
+  "signature": "{\"leaf\":\"00010200010104002102f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\",\"control\":{\"K\":\"028edfebd6fdea3e1d89359af20868a2e76315b36cdb1a79de497a1757ca7bd407\",\"path\":[]},\"signatures\":[\"06305f8b2a063990407dc758555a18c1e01b8c28c3546f2a58664929d1b628be918360dbbad03e28bcaa015c1cb13766e8bb06c69b588c960d48e702d02afd7d\"]}"
 }
 ```
 
@@ -392,22 +369,22 @@ The same key's signature over `input_digest` instead of `script_digest` **MUST N
 
 ```json
 {
-  "transcript": "12003d0100010502000f71756f74652d6d696e742d303030320300210292905560a6a511a13e383ee27e220aeffc85b7a7bc293e6935b1d3678d20981204000012003d0100010302000f71756f74652d6d696e742d3030303303002102b357c1ec7bdd73e4ede25d68619ee607c632409e89bcc518a82370b3f499615d04000021004b01000108020021022546ab0a2dee9f79510f4e20a4e3d9e894a97361047c594902573a7e64f9d701030020567b4ba980dd0c51c80919633b384c0764b30e5250c4a8b8e3957c9f4208cdee",
-  "digest": "8203006b339dd16a3f6293c0f300bebb3c9ad620755477b1372c0fa479540c72",
+  "transcript": "12003d0100010502000f71756f74652d6d696e742d303030320300210292905560a6a511a13e383ee27e220aeffc85b7a7bc293e6935b1d3678d20981204000012003d0100010302000f71756f74652d6d696e742d3030303303002102b357c1ec7bdd73e4ede25d68619ee607c632409e89bcc518a82370b3f499615d04000021004b0100010802002102ae658de850edb6c577cabf95bcada9c75094b60ffde4b10b8424fda9a8f40871030020b03915f44903b7cb0e51e767737f547542fbc88c0815593971414c06039d38c7",
+  "digest": "d66aa381b2cd123c12e5112d7f834301fcf2fec1e1a94bb139100f70e04e0bf2",
   "inputs": [
     {
       "quote_id": "quote-mint-0002",
       "lock_pubkey": "0292905560a6a511a13e383ee27e220aeffc85b7a7bc293e6935b1d3678d209812",
       "input_id": "8c7f916779dfba1b7ea2e0d3e69d1ee7eed1895af2891406fe8bdb7fbe0f39aa",
-      "input_digest": "5b87defd8dadbd2b0faf359f53b00a74b0642e5b91dd4046e0183738a812ed13",
-      "signature": "badda23b373f0d1da963af4d424dbbbccce933ba0c81bc3e2c8ade13decdad8df57ca75efcb4eaa2e02eee9bd43066fce76fee22599f4a513354c138efa6bfb6"
+      "input_digest": "e95260ffc6afce73e595878b418405298bf42346ed606db272104df6bc1b6372",
+      "signature": "46988bc450173462c5e2f873804c8df11312b0525c13ca1ddc5a7c622930e1f28c3297cd70c2c2ba6437872bd5b0ce5a2d4f39ef997af1c3ea4f0a1a4ea62ea9"
     },
     {
       "quote_id": "quote-mint-0003",
       "lock_pubkey": "02b357c1ec7bdd73e4ede25d68619ee607c632409e89bcc518a82370b3f499615d",
       "input_id": "f7a60306c44e910fd5dea355541c4a4bb251220690688279bf08e7d19b3e9e45",
-      "input_digest": "ac0d58749a343394a0fe5605771be16466ece1ecb331fa1aae0c92ac00136c13",
-      "signature": "f272dca3c46470511b4ac1ab47a2135d1c7a6af4b6b49ec7c1d120f7704888cce5af8f2026c548a2d5201aebe384f2b798a2c1e439c89d9decc915bc890a4474"
+      "input_digest": "319d2c6467cc3ef9005b1eca1f4000a6361fe7c7957c5d8ec637b66bbb1b15e7",
+      "signature": "ae12f4ba1941f776a28c1ada8c472e1858016a01b1f07e36b7b81c78c40c919d7adfe3fc6616a0e542944b6ef106918b887b293ab9d98b0d815e29ed88c55f37"
     }
   ]
 }
@@ -417,10 +394,10 @@ The same key's signature over `input_digest` instead of `script_digest` **MUST N
 
 ```json
 {
-  "transcript": "11008e01000108020021022546ab0a2dee9f79510f4e20a4e3d9e894a97361047c594902573a7e64f9d70103003090f53b3088936b80ecfcc065a0746c5c1843ffd4527dbe3b9aba5a6109aed338ddc0f109511e9dfd37342aa99dd816d8040030a33dd4de26ea950060ae5c45bdc408d72aaf51ba9f4ccdeee4a040df067ca87c799a406fec88c2a328b75b290e27f7b62200160100010802000f71756f74652d6d656c742d30303031",
-  "digest": "f2fd9eaf27d572e47d776bd09856f760b3bb18338a9b497bee18b5ebec804048",
-  "input_id": "194bd20817e5806bbe198206e63938c8f0ad38a0d89af2179bb517e24caf1db2",
-  "input_digest": "e5bde063cdeb9187aafc8e521a63c3463188836ff8e1c6575e60c5a045f620b6"
+  "transcript": "1100700100010802002102ae658de850edb6c577cabf95bcada9c75094b60ffde4b10b8424fda9a8f4087103002102db7b60481674741f693d7d397233d2dabe4e653992c06d84dd35b847657b313c0400210284f2a8f12fa666bd8235ab1844439b2ab651e5ec335642dc91e6d50bcb3498bd2200160100010802000f71756f74652d6d656c742d30303031",
+  "digest": "27bffed7a16fe0774dc00923a9e4d2622639ecba013c2fea6585030f426c4805",
+  "input_id": "1e702307b99e60dd0063ad74e82e2284e72958bb3dd3712782cedef85d8688af",
+  "input_digest": "30f7f2dab25f181a9772fbbb6bd8873133dbf537c5d0a08cf1a4fb991d844233"
 }
 ```
 
@@ -430,10 +407,10 @@ The melt shares the swap's `input_id` but not its `input_digest`, so neither wit
 
 ```json
 {
-  "transcript": "11008e01000108020021022546ab0a2dee9f79510f4e20a4e3d9e894a97361047c594902573a7e64f9d70103003090f53b3088936b80ecfcc065a0746c5c1843ffd4527dbe3b9aba5a6109aed338ddc0f109511e9dfd37342aa99dd816d8040030a33dd4de26ea950060ae5c45bdc408d72aaf51ba9f4ccdeee4a040df067ca87c799a406fec88c2a328b75b290e27f7b621004a010000020021022546ab0a2dee9f79510f4e20a4e3d9e894a97361047c594902573a7e64f9d701030020567b4ba980dd0c51c80919633b384c0764b30e5250c4a8b8e3957c9f4208cdee21004a010000020021022546ab0a2dee9f79510f4e20a4e3d9e894a97361047c594902573a7e64f9d7010300200081a8744c8f3309419a09b08f3ae7e8cdaaaaad64309b78f6fd91f61dfaf5022200160100010802000f71756f74652d6d656c742d30303032",
-  "digest": "6649c7b016115b0d7f94fecef9af59ed616a32bb3e9f0313222427d29d087b80",
-  "input_id": "194bd20817e5806bbe198206e63938c8f0ad38a0d89af2179bb517e24caf1db2",
-  "input_digest": "b30a18aa22aabb380329dbf7e2c7915662b26a6f4b901f8799b068fb4ec2fc2f"
+  "transcript": "1100700100010802002102ae658de850edb6c577cabf95bcada9c75094b60ffde4b10b8424fda9a8f4087103002102db7b60481674741f693d7d397233d2dabe4e653992c06d84dd35b847657b313c0400210284f2a8f12fa666bd8235ab1844439b2ab651e5ec335642dc91e6d50bcb3498bd21004a01000002002102ae658de850edb6c577cabf95bcada9c75094b60ffde4b10b8424fda9a8f40871030020b03915f44903b7cb0e51e767737f547542fbc88c0815593971414c06039d38c721004a01000002002102ae658de850edb6c577cabf95bcada9c75094b60ffde4b10b8424fda9a8f40871030020357165cbf1f63a985928524bc5a268612fe8f7b123c6985def535179e7314f902200160100010802000f71756f74652d6d656c742d30303032",
+  "digest": "7fe46515a24f173814352dc5aa62dab44d462c02d2de7795fbefdc282c17627a",
+  "input_id": "1e702307b99e60dd0063ad74e82e2284e72958bb3dd3712782cedef85d8688af",
+  "input_digest": "7d0eacec17d4a920ec8cf341712fa75927fbc82cedbf23ded999f9af88e0f2bc"
 }
 ```
 
@@ -442,7 +419,7 @@ and the input's key-path witness over its `input_digest` is:
 ```json
 {
   "signatures": [
-    "8129d244fa8d370a70c511f934788f2327f35739b8a60dac4545f190882a72774a947323ef6399d3e5e16e8687810549c19dcaab054f700caf05cbcd2e9c457b"
+    "5ea73e180fd413e8465e82d3cbd533c3a7b042a2ca7a4d18f52213197df6c628ec7b092524d0b295c6a40a73f4979ad14ec17f39a9481dab2279ff65581cfb36"
   ]
 }
 ```
@@ -454,13 +431,21 @@ The payment costs no fee, so the mint returns the 3-sat reserve as change on the
   "change": [
     {
       "amount": 1,
-      "id": "022546ab0a2dee9f79510f4e20a4e3d9e894a97361047c594902573a7e64f9d701",
-      "C_": "b8323ba04c279ce45cfd572020ceedd2925f5112769fdc97f8669f9b0e9080d78cc28c1846d59157f8fa6e329c90ad3d"
+      "id": "02ae658de850edb6c577cabf95bcada9c75094b60ffde4b10b8424fda9a8f40871",
+      "C_": "03405e32a6824bed5a463c80e892be532fbe16e6298e92e1c7c82d0a9262038c84",
+      "dleq": {
+        "e": "082f346d1caac98bf9de57ddef19fdb177de45df32515ec548ddfcf3e30fdd7b",
+        "s": "4d4cf1b8016f541435de1e43c05a6c504b2d0f3f9ea06c0811abf69cb37fd6ec"
+      }
     },
     {
       "amount": 2,
-      "id": "022546ab0a2dee9f79510f4e20a4e3d9e894a97361047c594902573a7e64f9d701",
-      "C_": "a5845c6eff7c6eb2a1b17e7579ed880c1b335e137f1527c143b82c7e606f366bee79d7f9937799fb9941f1e9a060c752"
+      "id": "02ae658de850edb6c577cabf95bcada9c75094b60ffde4b10b8424fda9a8f40871",
+      "C_": "037527728f15b31650d50a3b7110be6d7d077272b771d24f4256a20f5cb901a555",
+      "dleq": {
+        "e": "2c3a8e42cdd12bac1badc515065caff42cf1774d28247c74e64b106523d7a9c3",
+        "s": "6b3abfb6d29844f4c83ea8b1d0f2fda1195e97587624cc79ece8cc0caa155536"
+      }
     }
   ]
 }
@@ -491,10 +476,10 @@ Both selections commit amount `8`, so only the fee index field tells them apart.
 
 ```json
 {
-  "transcript": "11008e01000108020021022546ab0a2dee9f79510f4e20a4e3d9e894a97361047c594902573a7e64f9d70103003090f53b3088936b80ecfcc065a0746c5c1843ffd4527dbe3b9aba5a6109aed338ddc0f109511e9dfd37342aa99dd816d8040030a33dd4de26ea950060ae5c45bdc408d72aaf51ba9f4ccdeee4a040df067ca87c799a406fec88c2a328b75b290e27f7b62200190100010802000f71756f74652d6d656c742d30303033030000",
-  "digest": "ce3fff2131053b7a062c0edd1c3f8b0f63d32b272802b4926e148aa1c811c938",
-  "input_id": "194bd20817e5806bbe198206e63938c8f0ad38a0d89af2179bb517e24caf1db2",
-  "input_digest": "ff335ab70d725a2c0120bcb5ac0cf123bae1782d33945c4e9f2740fc9f1caa98"
+  "transcript": "1100700100010802002102ae658de850edb6c577cabf95bcada9c75094b60ffde4b10b8424fda9a8f4087103002102db7b60481674741f693d7d397233d2dabe4e653992c06d84dd35b847657b313c0400210284f2a8f12fa666bd8235ab1844439b2ab651e5ec335642dc91e6d50bcb3498bd2200190100010802000f71756f74652d6d656c742d30303033030000",
+  "digest": "899837f2cef528a35001345f3306d62521e8782cf3d9e1346d4c48a737a64782",
+  "input_id": "1e702307b99e60dd0063ad74e82e2284e72958bb3dd3712782cedef85d8688af",
+  "input_digest": "7a914ab53422772a2fa15e83eda1ce89220e545dc7c7995fdc1da8b5512ac12b"
 }
 ```
 
@@ -506,9 +491,9 @@ Selecting `fee_index` `1`:
 
 ```json
 {
-  "transcript": "11008e01000108020021022546ab0a2dee9f79510f4e20a4e3d9e894a97361047c594902573a7e64f9d70103003090f53b3088936b80ecfcc065a0746c5c1843ffd4527dbe3b9aba5a6109aed338ddc0f109511e9dfd37342aa99dd816d8040030a33dd4de26ea950060ae5c45bdc408d72aaf51ba9f4ccdeee4a040df067ca87c799a406fec88c2a328b75b290e27f7b622001a0100010802000f71756f74652d6d656c742d3030303303000101",
-  "digest": "333e212a256868bca7624df989a90a55e812b173269dd5e42ab9845b11179f9f",
-  "input_id": "194bd20817e5806bbe198206e63938c8f0ad38a0d89af2179bb517e24caf1db2",
-  "input_digest": "645620b705612d2164dec1a1f4d36777acd247288f63e19dc07de30846855575"
+  "transcript": "1100700100010802002102ae658de850edb6c577cabf95bcada9c75094b60ffde4b10b8424fda9a8f4087103002102db7b60481674741f693d7d397233d2dabe4e653992c06d84dd35b847657b313c0400210284f2a8f12fa666bd8235ab1844439b2ab651e5ec335642dc91e6d50bcb3498bd22001a0100010802000f71756f74652d6d656c742d3030303303000101",
+  "digest": "7a6c8b000eaf3b3d65bf83b03ac9b555ab762bfb65a849cc0e851869f1737bcf",
+  "input_id": "1e702307b99e60dd0063ad74e82e2284e72958bb3dd3712782cedef85d8688af",
+  "input_digest": "6e8308d50a69783e5506eb830f267495bda984b047ba444fce87e5bc57dc76a3"
 }
 ```

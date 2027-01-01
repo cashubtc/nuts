@@ -7,7 +7,7 @@ Using [NUT-13](../13.md#v3-message) derivation procedure for V3 with the followi
 ```json
 {
   "seed_hex": "6e757431332076332074657374207365656400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
-  "keyset_id": "022546ab0a2dee9f79510f4e20a4e3d9e894a97361047c594902573a7e64f9d701"
+  "keyset_id": "02ae658de850edb6c577cabf95bcada9c75094b60ffde4b10b8424fda9a8f40871"
 }
 ```
 
@@ -17,39 +17,39 @@ The values derived for counters `0` to `3` are:
 [
   {
     "counter": 0,
-    "secret_key": "930c88ad9dc8531c147862d4ef9c0981200ff1f510c0a9e1c024db725a1d56c6",
-    "secret": "0240c186f3e19f6f8cd00db81c5266d5c74ddca48ff848efd0e3e125b2846f30d9",
-    "blinding_factor": "4381a54d5fb006bf9cd63a30e857f0ef4b58a5a123c7cd8909099abe77d5736e",
-    "nums_offset": "c4b697b346799e55a80ba7a0b6f7670a7f62a985c97de685dc693e87dc6d137a",
-    "Y": "90f53b3088936b80ecfcc065a0746c5c1843ffd4527dbe3b9aba5a6109aed338ddc0f109511e9dfd37342aa99dd816d8"
+    "secret_key": "d7a8ee8c26ff0225bbc8812a810cd93b02de778838a052578009f95a32ce7573",
+    "secret": "03f4756ca9ec4ec4666358a0b80e2111128404653b821b660129bca3cc84965ea8",
+    "blinding_factor": "66d8868dc137ebee82b35ce7967eac254d8c77be903b426fc5bb5858dc2fb929",
+    "nums_offset": "67fd4bb51a72a479f007b34037ca6f471877c6ff07b9435c9d3d76f78850fe60",
+    "Y": "02db7b60481674741f693d7d397233d2dabe4e653992c06d84dd35b847657b313c"
   },
   {
     "counter": 1,
-    "secret_key": "a2ac179175fc3bb7c8cf05542193017a0d33b3316ea5d8a97777c7660d2a55b6",
-    "secret": "0385fe6eb0608c6b5241e0fd86ebbd5dd30a6a97a0014a110c0c6297001147e5be",
-    "blinding_factor": "2349fa461401f98e1ffa80d34baf1c11bbe62014bbd076985229f0706cda83f1",
-    "nums_offset": "1b864ba8bba906c1bd1b56e58c1b0fe4ee8d3bea42849309102c81a8854f312d"
+    "secret_key": "db0fee121da642793ccc4733908029e4fb46a887e37fdf296db2083d41b8935e",
+    "secret": "039a30b03fb6b43a511aa718c71aae285ba0ae280567f9e124d1f2fb887bbba64a",
+    "blinding_factor": "696fdf95bf418aef35f2c2bf6b81f8805a85767b4f05b47e38c690d51dc083c8",
+    "nums_offset": "aca8947cbb30d4b92df6a86f244ddea16c2164302c68904fab20764d8d84158c"
   },
   {
     "counter": 2,
-    "secret_key": "fec1f9c77a85ea144b6ea2ecd90a61a226855b4ed692a7e8c7db7afb600f7205",
-    "secret": "0390617487ad222beef9f247dbfbd5993313a2d5235add388bd868969c594794a2",
-    "blinding_factor": "7121cd4ce638011afaea356eefe1834b03a86080064c7c28f1eab45c32d7b06e",
-    "nums_offset": "b19ab48593e7ad6fc3c68c23697b6b2544920a1949ca234a6d10a2cdb6455922"
+    "secret_key": "56e69c6729aeecdcb4f5e581d458c8d2c9bf9a89c243d744c97f6514b79c31cf",
+    "secret": "02ae4c28dd5ed133cee120287ac109d7ee208174aed027a152fcda50b11fd79285",
+    "blinding_factor": "bbaae0feabf51c887e13ffbfa0ff2ea93e1b409ee94a799f13f9bafa2e2cab79",
+    "nums_offset": "1b24bf9e4da1dd2caa7d0db068c2629bd8dff5f69f19d7838d01c7ff2cfec467"
   },
   {
     "counter": 3,
-    "secret_key": "1aa7018e67ac4655d3d6dd120a2c715adb6bcd6b54dbf90a685ae452916edb61",
-    "secret": "039e49f114e0ab5f616b996e93f04ae265e29282df093c08996c093f1fcbb4385f",
-    "blinding_factor": "46186ec0f98f00aaf51a7cb59472c65e35a33f94e2785b6b384d1666b9c1759c",
-    "nums_offset": "3ee8a5612ad8ff4a6f5b7bcf5b6bef7c7a2379fc789401e8e03afbf32da6dfad"
+    "secret_key": "309c694c8a9bc8fae821b38b61359fb3e0f686e4a969555ae6bd25f512c87279",
+    "secret": "02eed4cad327a0bf4721c296c808817042a1a1ce50541db9cb934fe40ba6e12e65",
+    "blinding_factor": "53bd3a8feb3885b31d72e3557fff891cea38a6d5bfc61261b6040bdac1bc6ce5",
+    "nums_offset": "569aa439284b063d76efaa699d854119c2f1089f393425da0d56f0c6e7b60352"
   }
 ]
 ```
 
-For counters `0` to `3` the `0x00` branch accepts at attempts `0, 0, 0, 0` and the `0x01` branch at attempts `0, 3, 0, 1` (earlier attempts produce `x >= BLS_FR_ORDER`). An implementation that omits the loop, skips the length framing, or reuses the V2 message computes different values and fails these vectors.
+For counters `0` to `3` both the `0x00` and the `0x01` branch accept at attempt `0`: a digest outside `[1, SECP256K1_N - 1]` is a ~2^-128 event, so no vector reaches a second attempt. An implementation that skips the length framing or reuses the V2 message computes different values and fails these vectors.
 
-Counter `0` also carries `Y = hash_to_curve_G1(secret_bytes)` over the **decoded 33 bytes** of the secret, pinning the binary-secret hashing rule ([NUT-00](../00.md#secret-bytes)).
+Counter `0` also carries `Y = hash_to_curve(secret_bytes)` over the **decoded 33 bytes** of the secret, pinning the binary-secret hashing rule ([NUT-00](../00.md#secret-bytes)).
 
 The **leaf keys** (type `0x03`) at counter `0`, with the index suffix `u32_BE(i)`:
 
@@ -58,27 +58,27 @@ The **leaf keys** (type `0x03`) at counter `0`, with the index suffix `u32_BE(i)
   {
     "counter": 0,
     "index": 0,
-    "privkey": "e6573de10fb740e60350346f7a90e15dfff01efb476c745018f59b6ab5132644",
-    "pubkey": "036ed2c40140c79e5080a15e88cb55f7c08c0107b465cfef8ddcfe66a2ba3532f9"
+    "privkey": "bb2994ad0018fe531349a1d30d21011849f400e0ffd880327daf5808c5cbc616",
+    "pubkey": "036d121a027877dbc2db721269aa61daade3e47cf4d5575c5b7301bfb236eddf73"
   },
   {
     "counter": 0,
     "index": 1,
-    "privkey": "2ab582bed4c0a4c0d746b8bfbe906cf7d7becf88f4dfe66cd194851c64d44bb1",
-    "pubkey": "0369e4632867bd810a4a7065494b48c7fda2dd6ec4eba4fd93ce545bd32d5c45df"
+    "privkey": "4531a193484a17c7d4bf6ae53e06bf1dd286ef01af78f161bf6e54fc692cae33",
+    "pubkey": "03f1bf432127f04265b8d30513d95e1bd95c9d04b556009e4e1e89c57c65d53119"
   },
   {
     "counter": 0,
     "index": 2,
-    "privkey": "520f39607492fad03cf0b2c44929680ef3b0955adf20a9b2d9b64b18bffaeaa4",
-    "pubkey": "037864253663cfeadc8bd3d5d573ca1858378951bbd7fe971712940f38c4c47c86"
+    "privkey": "b0a5c79ab6605d30af21453a1d814391947e6e45186ca1dceeaf8d88a81a13e5",
+    "pubkey": "024c9286b83f2d63a83c8378baff17a3239cb9808b0d8cddd6f385a47ead024b94"
   }
 ]
 ```
 
 **NOTE**:`i` is not a leaf's position: recover by deriving candidates and matching the tree's keys by value.
 
-The keyset's short ID `022546ab0a2dee9f` is not a 33-byte scope, so derivation of any type **MUST** be refused for it.
+The keyset's short ID `02ae658de850edb6` is not a 33-byte scope, so derivation of any type **MUST** be refused for it.
 
 Type `0x04` (quote lock key) frames the mint's [NUT-06](../06.md) identity `pubkey` as `scope_bytes` instead of a keyset id, and has a quote counter of its own. With the same seed and this mint identity:
 

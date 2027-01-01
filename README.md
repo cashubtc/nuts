@@ -70,6 +70,8 @@ Wallets and mints that support [v3 keysets](02.md#keyset-id-v3) `MUST` implement
 | [12](legacy/12.md) | DLEQ proofs                       | [Nutshell][py], [cashu-ts][ts], [cdk], [Minibits]                                        | [Nutshell][py], [cdk-mintd], [nutmix] |
 | [14](legacy/14.md) | Hashed Timelock Contracts (HTLCs) | [Nutshell][py], [cashu-ts][ts], [cdk]                                                    | [Nutshell][py], [cdk-mintd], [nutmix] |
 
+On v3 keysets, DLEQ proofs are specified in [NUT-00](00.md#dleq-proof).
+
 [py]: https://github.com/cashubtc/nutshell
 [cashume]: https://cashu.me
 [ts]: https://github.com/cashubtc/cashu-ts
